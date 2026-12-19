@@ -221,13 +221,13 @@ create() {
 
 image() {
 	if [ $FULL = 2 ]; then
-		SIZE=40000000000
+		SIZE=$((40 * 1024 * 1024 * 1024))
 	else
-		SIZE=20000000000
+		SIZE=$((20 * 1024 * 1024 * 1024))
 	fi
 	IMGF=${IMG}/maxi$([ $FULL = 2 ] && echo '-full')-arm64.img
-	echo "Max img size: $((SIZE * 4)) MiB = $((SIZE * 4 / 1024)) GiB"
-	truncate -s $((SIZE * 4 * 1024 * 1024)) ${IMGF}
+	echo "Max img size: $((SIZE / 1024 / 1024 / 1024)) GiB"
+	truncate -s $SIZE ${IMGF}
 	dd if=${IMG}/sdcard-bootdelay1-m-s of=${IMGF} bs=$((1024 * 1024)) conv=notrunc
 	losetup --show ${LOSETUP} ${IMGF}
 	sfdisk -f ${LOSETUP} << EOF
@@ -272,13 +272,22 @@ EOF
 	umount ${LOSETUP}* || umount ${LOSETUP}*
 	e2fsck -f -p ${LOSETUP}p2
 	# Shrink rootfs to its real minimum (-M, not the -P estimate), grow it to fill 4 MiB alignment, then partition 2,
-	# then the image file. No margin: nothing writes to it before the initramfs grows it at first boot
-	if ! resize2fs -M ${LOSETUP}p2; then
-		echo "resize2fs -M failed"
-		exit 1
-	fi
+	# then the image file. No margin: nothing writes to it before the initramfs grows it at first boot.
+	# -M only estimates the minimum with safety slack (~2 GiB left free on a 12 GiB fs): each pass starts
+	# from the smaller layout, so repeat until the block count stops shrinking (capped at 8 passes)
+	BC=0
+	for PASS in 1 2 3 4 5 6 7 8; do
+		if ! resize2fs -M ${LOSETUP}p2; then
+			echo "resize2fs -M failed"
+			exit 1
+		fi
+		NBC=$(dumpe2fs -h ${LOSETUP}p2 2>/dev/null | awk -F: '/^Block count/ {print $2 + 0}')
+		echo "resize2fs -M pass ${PASS}: ${NBC} blocks"
+		[ "$BC" != 0 ] && [ "$NBC" -ge "$BC" ] && break
+		BC=$NBC
+	done
+	BC=$NBC
 	BS=$(dumpe2fs -h ${LOSETUP}p2 2>/dev/null | awk -F: '/^Block size/ {print $2 + 0}')
-	BC=$(dumpe2fs -h ${LOSETUP}p2 2>/dev/null | awk -F: '/^Block count/ {print $2 + 0}')
 	FSMB=$(((BC * BS + 4194303) / 4194304 * 4))
 	resize2fs ${LOSETUP}p2 ${FSMB}M
 	echo ",$((FSMB * 2048))" | sfdisk -f -N 2 ${LOSETUP}
