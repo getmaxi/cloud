@@ -246,7 +246,7 @@ installModule() {
 
 installModulesByType() {
 	echo "################################"
-	echo "Install: Type $1"
+	echo "Install:Type $1"
 	echo "################################"
 	for NAME in $INSTALL_LIST; do
 		TYPE=`jq -r .installMethod $PP/modules/$NAME`
