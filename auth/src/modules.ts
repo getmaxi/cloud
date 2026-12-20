@@ -338,7 +338,7 @@ async function modulesSuspend(force: boolean) {
 		const namesC = Object.keys(modulesDefault).filter(containerized);
 		const runningS = await modulesActive(namesS, (name) => children(modulesDefault[name]?.services));
 		// Scenario hardware: their fc-<module> unit runs here
-		// Scenario server, in the _os_ container (server_run on Firecracker, agent socket on gVisor): the units are the host's,
+		// Scenario server, in a gVisor _os_ (agent socket): the units are the host's,
 		// container.sh -l asks it
 		const osIsContainerized = osContainerized();
 		let runningC: string[] = [];

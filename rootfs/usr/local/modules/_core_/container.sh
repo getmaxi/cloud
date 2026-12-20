@@ -1,6 +1,7 @@
 #!/bin/sh
 
-ENGINE=firecracker
+# Engine of new containers: gvisor, set to firecracker by run.sh -i on a scenario server host with /dev/kvm
+ENGINE=gvisor
 # For debugging: "--debug --debug-log=/var/log/runsc/"
 RUNSC_DEBUG=""
 GVISOR_OS_MASKED="hardware-app rpi-eeprom-update openipmi smartmontools NetworkManager NetworkManager-wait-online NetworkManager-dispatcher avahi-daemon wpa_supplicant docker containerd"
@@ -162,7 +163,7 @@ firecracker() {
 			if [ -n "$RUN" ]; then
 				BOOT_ARG="-- $(printf '%s' "$RUN" | base64 -w0)"
 			else
-				BOOT_ARG="server_run=1 -- systemd"
+				BOOT_ARG="-- systemd"
 			fi
 			# Drives in the order of the initramfs: vda the storage (upper), then vdb, vdc the squashfs (lowers)
 			DRIVES=""
@@ -462,15 +463,13 @@ motor() {
 
 # Idle containers are found by better-auth (modulesIdleWatch), which runs -l (scenario server) and -s
 
-# Scenario server, inside the cloud VM: module VMs are run by the host, not here. Send "<action> <module>"
-# to the host, where fcagent-<cloud>.socket starts run.sh -a <cloud>, which runs container.sh on the host
-# and answers on the same connection (#status lines are applied here, the rest is printed)
-# Firecracker: vsock port 5000 (server_run in the cmdline), relayed by Firecracker to the host socket vsock_5000
-# gVisor: that host socket vsock_5000 is bind-mounted at /run/maxi-agent.sock (gvisorConfig, runsc --host-uds=open)
-if [ -z "$CLOUD" ] && { grep -qw "server_run" /proc/cmdline || [ -S /run/maxi-agent.sock ]; }; then
-	AGENT="VSOCK-CONNECT:2:5000"
-	[ -S /run/maxi-agent.sock ] && AGENT="UNIX-CONNECT:/run/maxi-agent.sock"
-	echo "$ACTION $MODULE" | socat -t 900 - "$AGENT" | while read -r LINE; do
+# Scenario server, inside a gVisor _os_ (no gVisor in gVisor): module containers are run by the host, not here.
+# Send "<action> <module>" to the host, where fcagent-<cloud>.socket starts run.sh -a <cloud>, which runs container.sh
+# on the host and answers on the same connection (#status lines are applied here, the rest is printed). The host
+# socket vsock_5000 is bind-mounted at /run/maxi-agent.sock (gvisorConfig, runsc --host-uds=open)
+# A Firecracker _os_ runs its module containers itself (gVisor in the VM), as scenario hardware
+if [ -S /run/maxi-agent.sock ]; then
+	echo "$ACTION $MODULE" | socat -t 900 - UNIX-CONNECT:/run/maxi-agent.sock | while read -r LINE; do
 		case "$LINE" in
 			"#status "*) status "${LINE#"#status "}";;
 			*) echo "$LINE";;
@@ -549,7 +548,6 @@ flock 9
 
 # From here, ENGINE is the engine of the existing container, NEW_ENGINE the one of a creation
 NEW_ENGINE=$ENGINE
-[ -z "$CLOUD" ] && NEW_ENGINE=gvisor
 if [ -f "$DIR/engine" ]; then
 	read -r ENGINE < "$DIR/engine"
 elif [ -f "$DIR/vm.json" ]; then
