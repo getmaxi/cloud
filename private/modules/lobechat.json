@@ -62,7 +62,9 @@
 		"config": true,
 		"dependencies": [
 			"redis",
-			"postgresql"
+			"postgresql",
+			"minio",
+			"minios3"
 		],
 		"enabled": true,
 		"localPort": 9490,
