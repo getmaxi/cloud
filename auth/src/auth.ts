@@ -955,7 +955,7 @@ export const auth = betterAuth({
 		admin(),
 		jwt({
 			jwt: {
-				expirationTime: "1w",
+				expirationTime: "1d",
 				definePayload: ({ user }) => {
 					return {
 						role: user["role"],
