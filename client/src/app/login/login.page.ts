@@ -155,7 +155,7 @@ show_Login() {
 async doLogin() {
 	this.progress = true;
 	this.errorSt = null;
-	const data = { password: this.password1.value, rememberme: this.rememberme1.value };
+	const data = { password: this.password1.value, rememberMe: this.rememberme1.value };
 	const isEmail = this.email1.value.indexOf("@") != -1;
 	if (isEmail)
 		data["email"] = this.email1.value;
