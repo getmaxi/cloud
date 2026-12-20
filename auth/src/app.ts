@@ -53,4 +53,6 @@ function main() {
 		modulesSetup2Resume();
 		console.log("Server running at http://localhost: " + port + " (" + (process.env.PRODUCTION === "true" ? "production" : "development") + ")");
 	});
+	// localhost can resolve to ::1 only (boot: IPv6 link-local up, no IPv4 yet, getaddrinfo ADDRCONFIG drops 127.0.0.1)
+	app.listen(port, "::1").on("error", (error) => console.log("No listen on ::1: " + error.message));
 }

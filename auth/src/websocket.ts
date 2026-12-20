@@ -64,23 +64,29 @@ function appSocketInit() {
 	server.listen(appSocketPath, () => chmodSync(appSocketPath, 0o600));
 }
 
+function websocketConnection(ws, req) {
+	if (req.url === "/ws/") {
+		webClients.add(ws);
+		if (webClients.size == 1)
+			appSend({ a:"connection", v:1 });
+	}
+	ws.on("message", (msg) => communicationReceive(msg.toString(), req.url === "/" ? "script" : "websocket"));
+	ws.on("close", () => {
+		if (webClients.delete(ws) && webClients.size == 0)
+			appSend({ a:"connection", v:0 });
+	});
+	ws.on("error", (e) => console.error("websocket.ts: " + e.message));
+}
+
 export function websocketInit() {
 	const wss = new WebSocketServer({ host:"127.0.0.1", port:websocketPort });
-	wss.on("connection", (ws, req) => {
-		if (req.url === "/ws/") {
-			webClients.add(ws);
-			if (webClients.size == 1)
-				appSend({ a:"connection", v:1 });
-		}
-		ws.on("message", (msg) => communicationReceive(msg.toString(), req.url === "/" ? "script" : "websocket"));
-		ws.on("close", () => {
-			if (webClients.delete(ws) && webClients.size == 0)
-				appSend({ a:"connection", v:0 });
-		});
-		ws.on("error", (e) => console.error("websocket.ts: " + e.message));
-	});
+	wss.on("connection", websocketConnection);
 	wss.on("error", (e) => console.error("websocket.ts: " + e.message));
 	wss.on("listening", () => console.log("websocket.ts: OK"));
+	// localhost can resolve to ::1 only at boot (see app.ts): reset scripts use ws://localhost
+	const wss6 = new WebSocketServer({ host:"::1", port:websocketPort });
+	wss6.on("connection", websocketConnection);
+	wss6.on("error", (e) => console.log("websocket.ts: no listen on ::1: " + e.message));
 	// Apache2 (Timeout 300) and frp close a proxied websocket without traffic: a browser idle for 5 minutes missed the end of a reset
 	setInterval(() => {
 		for (const client of webClients)
