@@ -11,4 +11,5 @@ WGET https://raw.githubusercontent.com/apache/superset/${VERSION}/requirements/b
 grep -E "^[A-Za-z0-9._-]+==" /home/ai/build/superset-${VERSION}-base.txt > /home/ai/build/superset-constraints.txt
 # PyPI only: piwheels lists wheels whose metadata it doesn't serve (404 on cattrs)
 PIP_CONFIG_FILE=/dev/null $DIR/bin/pip install -c /home/ai/build/superset-constraints.txt apache-superset==$VERSION gunicorn rich cachetools || exit 1
-$DIR/bin/superset --help > /dev/null || exit 1
+# Superset 6 refuses to start without a SECRET_KEY: the real one comes with the reset
+SUPERSET_SECRET_KEY=check $DIR/bin/superset --help > /dev/null || exit 1
