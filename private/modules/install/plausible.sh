@@ -9,8 +9,8 @@ WGET https://github.com/plausible/analytics/archive/refs/tags/${VERSION}.tar.gz 
 rm -rf /home/ai/build/$MODULE
 mkdir /home/ai/build/$MODULE
 tar -xzf $FILE -C /home/ai/build/$MODULE --strip-components=1
-# erlang-dev: the leex include of parsetools (floki), else installed only by a later module
-apt-get -y install build-essential brotli erlang-dev
+# erlang-dev: the leex include of parsetools (floki), erlang-syntax-tools: x509. Else installed only by a later module (erlang-nox)
+apt-get -y install build-essential brotli erlang-dev erlang-syntax-tools
 cd /home/ai/build/$MODULE
 export MIX_ENV=ce NODE_ENV=production NODE_OPTIONS=--openssl-legacy-provider
 mix local.hex --force || exit 1
