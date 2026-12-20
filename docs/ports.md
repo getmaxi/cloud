@@ -42,7 +42,7 @@ Main apps ports that are reverse proxied:
 |**6969**|[Whisparr](https://github.com/Whisparr/Whisparr)|✅||✅|http||
 |**7400**|[frp](https://github.com/fatedier/frp)|✅||✅|http||
 |**7878**|[Radarr](https://github.com/Radarr/Radarr)|✅||✅|http||
-|**8080**|[NGINX](https://github.com/nginx/nginx)|✅||✅|http||
+|**8080**|[NGINX](https://github.com/nginx/nginx)||✅|✅|http|`listen 8080` without address, also serves the hosts of Nginx Proxy Manager|
 |**8089**|[MeTube](https://github.com/alexta69/metube)|✅||✅|http, ws||
 |**8090**|[Trilium Notes](https://github.com/TriliumNext/Trilium)|✅||✅|http||
 |**8092**|[Audiobookshelf](https://github.com/advplyr/audiobookshelf)|✅||✅|http, ws||
@@ -57,8 +57,7 @@ Main apps ports that are reverse proxied:
 |**8104**|[Shields.io](https://github.com/badges/shields)|✅||✅|http||
 |**8105**|[Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF)|✅||✅|http||
 |**8106**|[MicroBin](https://github.com/szabodanika/microbin)|✅||✅|http||
-|**8108**|[Typesense](https://github.com/typesense/typesense)|✅||✅|http||
-|**8108**|[Typesense Dashboard](https://github.com/bfritscher/typesense-dashboard)|✅||✅|http||
+|**8108**|[Typesense](https://github.com/typesense/typesense)|✅||✅|http|Also proxied by Typesense Dashboard (/api)|
 |**8109**|[qBittorrent](https://github.com/qbittorrent/qBittorrent)|✅||✅|http||
 |**8110**|[Pi-hole](https://github.com/pi-hole/pi-hole)||✅|✅|http|pihole-FTL binds all interfaces|
 |**8111**|[SearXNG](https://github.com/searxng/searxng)|✅||✅|http||
@@ -73,7 +72,7 @@ Main apps ports that are reverse proxied:
 |**8122**|[Navidrome](https://github.com/navidrome/navidrome)|✅||✅|http||
 |**8123**|[Home Assistant](https://github.com/home-assistant/core)||✅|✅|http, ws|Default server_host, to verify|
 |**8124**|[Grafana](https://github.com/grafana/grafana)|✅||✅|http, ws||
-|**8125**|[Gitea](https://github.com/go-gitea/gitea)|✅||✅|http|Conflicts with the statsd port of netdata (see below)|
+|**8125**|[Gitea](https://github.com/go-gitea/gitea)|✅||✅|http|statsd of netdata disabled (same default port)|
 |**8126**|[Memos](https://github.com/usememos/memos)|✅||✅|http||
 |**8127**|[Gotify](https://github.com/gotify/server)|✅||✅|http, ws||
 |**8128**|[WriteFreely](https://github.com/writefreely/writefreely)|✅||✅|http||
@@ -181,9 +180,7 @@ Main apps ports that are reverse proxied:
 |**8787**|[Portkey](https://github.com/portkey-ai/gateway)|✅||✅|http||
 |**8880**|[OmniVoice](https://github.com/k2-fsa/OmniVoice)|✅||✅|http||
 |**8989**|[Sonarr](https://github.com/Sonarr/Sonarr)|✅||✅|http||
-|**9000**|MinIO S3||✅|✅|http|S3 API of minio, binds all interfaces|
-|**9000**|[Penpot](https://github.com/penpot/penpot)|✅||✅|http||
-|**9000**|[Plane](https://github.com/makeplane/plane)|✅||✅|http||
+|**9000**|MinIO S3||✅|✅|http|S3 API of minio, binds all interfaces, also proxied by Penpot and Plane|
 |**9001**|[MinIO](https://github.com/minio/minio)|✅||✅|http, ws||
 |**9090**|[Cockpit](https://github.com/cockpit-project/cockpit)||✅|✅|http, ws|cockpit.socket (systemd) on all interfaces|
 |**9091**|[Transmission](https://github.com/transmission/transmission)|✅||✅|http||
@@ -224,8 +221,8 @@ Other apps ports (not reverse proxied):
 |**8098**|[Fail2Ban](https://github.com/fail2ban/fail2ban)|✅|||https|Feed-back if banned IP|
 |**8107**|[Typesense](https://github.com/typesense/typesense)|✅|||http|Peering port|
 |**8116**|[Portainer](https://github.com/portainer/portainer)|✅|||tcp|Edge agent tunnel|
-|**8125**|[Netdata](https://github.com/netdata/netdata)|✅|||statsd (tcp, udp)|Netdata default, same port as gitea: to move|
 |**8171**|[AnythingLLM](https://github.com/Mintplex-Labs/anything-llm)|✅|||http|Collector|
+|**8174**|[Palmr](https://github.com/kyantech/Palmr)|✅|||http|API, used by the web front (8173)|
 |**8190**|[authentik](https://github.com/goauthentik/authentik)|✅|||https||
 |**8191**|[authentik](https://github.com/goauthentik/authentik)|✅|||http|Metrics|
 |**8192**|[authentik](https://github.com/goauthentik/authentik)|✅|||http|Debug|
@@ -292,7 +289,7 @@ maxi.cloud and www.maxi.cloud are 209.188.18.154. server.maxi.cloud is 209.188.1
 |**465**|209.188.18.155|haproxy|smtps|SNI (`smtp.<fqdn>`) → frps 19XX4|
 |**466**|209.188.18.155|postfix|smtp|Relay of the outgoing mails of the clouds (SASL)|
 |**993**|209.188.18.155|haproxy|imaps|SNI (`imap.<fqdn>`) → frps 19XX3|
-|**995**|29.188.18.155|haproxy|pop3s|SNI (`pop3.<fqdn>`) → frps 19XX5|
+|**995**|209.188.18.155|haproxy|pop3s|SNI (`pop3.<fqdn>`) → frps 19XX5|
 |**7000**|209.188.18.155|frps|frp|`bindPort`, connections of the frpc of the devices|
 |**19XX1**|209.188.18.155|frps|smtp|Port 25 of the cloud, used by postfix only (scenario hardware)|
 |**19XX2**|209.188.18.155|frps|ssh|Port 22 of the cloud, public|
