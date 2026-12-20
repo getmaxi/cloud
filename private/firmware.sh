@@ -266,36 +266,29 @@ EOF
 	create
 	sync
 	umount ${LOSETUP}* || umount ${LOSETUP}*
+	#Resize until small (free blocks < 5120, free space < 20 MiB)
+	while :; do
+		BC=$(dumpe2fs -h ${LOSETUP}p2 2>/dev/null | awk -F: '/^Block count/ {print $2 + 0}')
+		FB=$(dumpe2fs -h ${LOSETUP}p2 2>/dev/null | awk -F: '/^Free blocks/ {print $2 + 0}')
+		TARGET=$((BC - FB + 4096))
+		[ $FB -lt 5120 ] && break
+		resize2fs -f ${LOSETUP}p2 ${TARGET}
+	done
+	#Resize aligned to 4M
+	BC=$(dumpe2fs -h ${LOSETUP}p2 2>/dev/null | awk -F: '/^Block count/ {print $2 + 0}')
+	FSMB=$(((BC * 4096 + 4194303) / 4194304 * 4))
+	resize2fs ${LOSETUP}p2 ${FSMB}M
+	#check partition2
 	e2fsck -f -p ${LOSETUP}p2
 	mount ${LOSETUP}p2 ${ROOTLOOP}
 	rm -rf ${ROOTLOOP}/lost+found
 	umount ${LOSETUP}* || umount ${LOSETUP}*
-	e2fsck -f -p ${LOSETUP}p2
-	# Shrink rootfs to its real minimum (-M, not the -P estimate), grow it to fill 4 MiB alignment, then partition 2,
-	# then the image file. No margin: nothing writes to it before the initramfs grows it at first boot.
-	# -M only estimates the minimum with safety slack (~2 GiB left free on a 12 GiB fs): each pass starts
-	# from the smaller layout, so repeat until the block count stops shrinking (capped at 8 passes)
-	BC=0
-	for PASS in 1 2 3 4 5 6 7 8; do
-		if ! resize2fs -M ${LOSETUP}p2; then
-			echo "resize2fs -M failed"
-			exit 1
-		fi
-		NBC=$(dumpe2fs -h ${LOSETUP}p2 2>/dev/null | awk -F: '/^Block count/ {print $2 + 0}')
-		echo "resize2fs -M pass ${PASS}: ${NBC} blocks"
-		[ "$BC" != 0 ] && [ "$NBC" -ge "$BC" ] && break
-		BC=$NBC
-	done
-	BC=$NBC
-	BS=$(dumpe2fs -h ${LOSETUP}p2 2>/dev/null | awk -F: '/^Block size/ {print $2 + 0}')
-	FSMB=$(((BC * BS + 4194303) / 4194304 * 4))
-	resize2fs ${LOSETUP}p2 ${FSMB}M
 	echo ",$((FSMB * 2048))" | sfdisk -f -N 2 ${LOSETUP}
 	sync
 	losetup -d ${LOSETUP}
-	truncate -s $(((270336 + FSMB * 2048) * 512)) ${IMGF}
+	truncate -s $(((4 + 128 + FSMB) * 1024 * 1024)) ${IMGF}
 	echo "################################"
-	echo "Final img ${IMGF}: `du -sh ${IMGF} | cut -f 1` (`du -sm ${IMGF} | cut -f 1` MiB)"
+	echo "Final img `basename ${IMGF}`: `ls -lah maxi-arm64.img | cut -d ' ' -f 5` (`du -sm ${IMGF} | cut -f 1`/`du -sbm ${IMGF} | cut -f 1` MiB)"
 	echo "################################"
 }
 
