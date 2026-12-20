@@ -75,7 +75,7 @@ routes() {
 
 // Name of a route in the menus, marked when its key is missing
 routeLabel(id: string) {
-	const name = id == "maxi" ? "mAxI.cloud" : this.providers.find(p => p.apikey?.id == id)?.name ?? id;
+	const name = id == "maxi" ? "mAxI cloud" : this.providers.find(p => p.apikey?.id == id)?.name ?? id;
 	return this.proxyAvailable(id) ? name : name + " (" + this.L("no key") + ")";
 }
 
