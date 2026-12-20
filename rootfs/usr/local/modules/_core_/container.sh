@@ -609,9 +609,9 @@ if [ $ACTION != "create" ] ; then
 fi
 
 # Create a new storage disk then boot
-# Size of storage disk: container.storage for any module, 2 GiB for _os_
+# Size of storage disk: container.storage for any module, 4 GiB for _os_ (also holds the gVisor checkpoints of its modules)
 if [ "$MODULE" = "_os_" ]; then
-	STORAGE=2048
+	STORAGE=4096
 else
 	containerValue storage
 	STORAGE=$V
