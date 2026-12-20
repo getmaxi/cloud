@@ -273,7 +273,7 @@
 					<li *ngFor="let card of searchedCards">
 						<a class="group flex items-center gap-3 rounded-xl p-2 hover:bg-white/10 focus-visible:bg-white/10 transition-colors cursor-pointer" routerLink="/app" [queryParams]="{ name:card.module }">
 							<span class="relative shrink-0 w-12 aspect-[3/4] rounded-md overflow-hidden border-1 border-white/10 bg-modernsecond">
-								<img [src]="'assets/modulesimages/' + card.module + '.poster.jpg'" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" (error)="$any($event.target).style.display = 'none'">
+								<img [src]="'assets/modulesimages/' + card.module + '.poster.jpg'" alt="" class="absolute inset-0 w-full h-full object-cover" (error)="$any($event.target).style.display = 'none'">
 							</span>
 							<span class="min-w-0">
 								<span class="block font-bold leading-tight truncate">{{card.name}}</span>

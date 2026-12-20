@@ -96,7 +96,7 @@
 					<ul class="lg:columns-2 lg:gap-24">
 						@for (m of aiModules(); track m.module) {
 						<li class="flex flex-wrap items-center gap-3 py-3 border-b border-white/10 break-inside-avoid">
-							<img [src]="'assets/modulesimages/' + m.module + '.poster.jpg'" alt="" loading="lazy" class="h-12 w-9 shrink-0 rounded-md object-cover bg-white/5" (error)="$any($event.target).style.visibility = 'hidden'">
+							<img [src]="'assets/modulesimages/' + m.module + '.backdrop.jpg'" class="w-22 h-12 shrink-0 rounded-md object-cover bg-white/5" (error)="$any($event.target).style.visibility = 'hidden'">
 							<div class="min-w-0 grow">
 								<label class="block truncate text-sm font-medium text-white" [for]="'route-' + m.module">{{LMT(m.name)}}</label>
 								<p class="truncate text-xs text-white/50">{{m.title}}</p>
