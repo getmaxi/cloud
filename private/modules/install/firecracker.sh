@@ -15,11 +15,12 @@ mv release-v1.19.0-aarch64/jailer-v1.19.0-aarch64 /usr/local/modules/firecracker
 # timeouts hang). Upstream PR #6300 (open), on top of v1.19.0 (has #6301, the vCPU number shifted twice: 2 vCPUs)
 # Static musl binary as the release. Toolchain in the build folder (rustup), not in the image
 cd /home/ai/build
-export RUSTUP_HOME=/home/ai/build/rustup CARGO_HOME=/home/ai/build/cargo
-WGET https://sh.rustup.rs rustup.sh
-RUSTUP_INIT_SKIP_PATH_CHECK=yes sh rustup.sh -y --no-modify-path --profile minimal --default-toolchain 1.97.0
-"$CARGO_HOME/bin/rustup" target add aarch64-unknown-linux-musl
-"$CARGO_HOME/bin/rustup" component add rustfmt
+# rustup shared with the other rust modules. The toolchain and its musl target come from rust-toolchain.toml of the tree
+export RUSTUP_HOME=/home/ai/build/cache/rustup CARGO_HOME=/home/ai/build/cache/cargo
+if [ ! -x "$CARGO_HOME/bin/rustup" ]; then
+	WGET https://sh.rustup.rs rustup.sh
+	RUSTUP_INIT_SKIP_PATH_CHECK=yes sh rustup.sh -y --no-modify-path --profile minimal --default-toolchain none || exit 1
+fi
 # A copy of the cached tree: the patch is applied once to a fresh tree
 CLONE firecracker-microvm/firecracker v1.19.0 firecracker-v1.19.0
 rm -rf firecracker-src

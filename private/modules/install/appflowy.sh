@@ -19,7 +19,7 @@ WGET https://github.com/AppFlowy-IO/AppFlowy-Cloud/archive/refs/tags/${VERSION}.
 rm -rf $B $B-gotrue $B-web
 mkdir $B
 tar -xzf $FILE -C $B --strip-components=1
-export RUSTUP_HOME=/home/ai/build/cache/rustup CARGO_HOME=/home/ai/build/cache/cargo GOPATH=/home/ai/build/cache/go GOFLAGS=-modcacherw
+export RUSTUP_HOME=/home/ai/build/cache/rustup CARGO_HOME=/home/ai/build/cache/cargo GOPATH=/home/ai/go GOFLAGS=-modcacherw
 # 2 jobs: the rust release builds exhausted the 8G of the Pi5 otherwise
 export CARGO_BUILD_JOBS=2 SQLX_OFFLINE=true
 if [ ! -x $CARGO_HOME/bin/rustup ]; then

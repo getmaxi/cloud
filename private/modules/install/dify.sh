@@ -20,7 +20,7 @@ WGET https://github.com/langgenius/dify/archive/refs/tags/${VERSION}.tar.gz $FIL
 rm -rf $B
 mkdir $B
 tar -xzf $FILE -C $B --strip-components=1
-export UV_CACHE_DIR=/home/ai/build/cache/uv GOPATH=/home/ai/build/cache/go GOFLAGS=-modcacherw
+export UV_CACHE_DIR=/home/ai/build/cache/uv GOPATH=/home/ai/go GOFLAGS=-modcacherw
 python3 -m venv /home/ai/build/cache/uv-venv && /home/ai/build/cache/uv-venv/bin/pip install -q uv || exit 1
 UV=/home/ai/build/cache/uv-venv/bin/uv
 

@@ -61,4 +61,4 @@ if [ -n "$C" ] && [ -n "$DC" ]; then
 	[ -d "$(dirname "$(dirname "$C")")/.prisma" ] && cp -a "$(dirname "$(dirname "$C")")/.prisma" "$(dirname "$(dirname "$DC")")/"
 fi
 npm install -g --prefix $DIR/prisma-cli --no-package-lock --no-save prisma@6.19.3 || exit 1
-GOBIN=$DIR/bin CGO_ENABLED=0 GOFLAGS=-modcacherw GOPATH=/home/ai/build/cache/go /usr/local/bin/go install -trimpath -tags clickhouse -ldflags='-s -w' github.com/golang-migrate/migrate/v4/cmd/migrate@v4.19.1 || exit 1
+GOBIN=$DIR/bin CGO_ENABLED=0 GOFLAGS=-modcacherw GOPATH=/home/ai/go /usr/local/bin/go install -trimpath -tags clickhouse -ldflags='-s -w' github.com/golang-migrate/migrate/v4/cmd/migrate@v4.19.1 || exit 1

@@ -20,7 +20,7 @@ WGET https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-${ES}-li
 rm -rf $B
 mkdir $B
 tar -xzf $FILE -C $B --strip-components=1
-export GOPATH=/home/ai/build/cache/go GOFLAGS=-modcacherw GOMODCACHE=/home/ai/build/cache/go/pkg/mod GOCACHE=/home/ai/build/cache/go-build
+export GOPATH=/home/ai/go GOFLAGS=-modcacherw GOMODCACHE=/home/ai/go/pkg/mod GOCACHE=/home/ai/build/cache/go-build
 export PATH=/usr/local/go/bin:$PATH HOME=/home/ai/build/cache/ragflow-home
 mkdir -p $HOME
 # CMake >= 4.0 (CMakeLists.txt; Debian has 3.31) and the python modules of download_dev_deps.py from a build venv
