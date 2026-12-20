@@ -68,6 +68,7 @@ $modulesMeta = array();
 $modulesTranslationTitle = array();
 $modulesTranslationDescription = array();
 $modulesMarkdown = array();
+$modulesSearch = array();
 $modulesKeywords = array();
 $modulesInstall = array();
 $modulesSetup = array();
@@ -175,6 +176,12 @@ foreach ($files as $file) {
 	$modulesTranslationDescription[$module["description"]] = "";
 	$modulesMarkdown[$count] = "|" . implode("|", array($module["github"] != "" ? ("[" . $module["name"] . "](https://github.com/" . $module["github"] . ")") : $module["name"], $module["title"], $module["description"], "" . number_format(intval($github["stargazers_count"] ?? 0) / 1000, 1) . "k", $module["web"] ? "web" : "terminal", $module["category"])) . "|";
 	$modulesMarkdown[$count] = str_replace("0.0k", "", $modulesMarkdown[$count]);
+	$modulesSearch[$name] = "";
+	foreach(["name", "title", "github", "description", "keywords"] as $n)
+		if (is_array($module[$n]))
+			$modulesSearch[$name] .= implode(" ", $module[$n]) . " ";
+		else
+			$modulesSearch[$name] .= $module[$n] . " ";
 	$count++;
 }
 // dependencies (set up before it, running while it runs): existing modules. A module with neither services, container nor
@@ -214,6 +221,7 @@ $modulesMarkdownFooter="\n||||" . number_format($starsTotal / 1000 / 1000, 2) . 
 if (!is_dir(__DIR__ . "/../build"))
 	mkdir(__DIR__ . "/../build");
 file_put_contents(__DIR__ . "/../build/README-modules.md", $modulesMarkdownHeader . implode("\n", $modulesMarkdown) . $modulesMarkdownFooter);
+store(__DIR__ . "/../build/modulessearch.json", $modulesSearch);
 system("cp " . __DIR__ . "/modules/reset/* " . __DIR__ . "/../rootfs/usr/local/modules/_core_/reset/");
 sort($errorMsg);	
 printf("%s\n", trim(implode("", $errorMsg)));
