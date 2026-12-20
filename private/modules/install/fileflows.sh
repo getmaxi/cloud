@@ -8,8 +8,8 @@
 # /disk/admin/modules/fileflows. It listens on 0.0.0.0:19200 by default
 apt-get -y install ffmpeg
 cd /home/ai/build
-wget -nv -O FileFlows.tar.xz https://fileflows.com/downloads/tarxz
-wget https://dot.net/v1/dotnet-install.sh
+wget -nv -O FileFlows.tar.xz https://fileflows.com/downloads/tarxz || exit 1
+wget https://dot.net/v1/dotnet-install.sh || exit 1
 rm -rf $DIR
 mkdir -p $DIR
 tar -xJf FileFlows.tar.xz -C $DIR || exit 1

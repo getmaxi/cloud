@@ -12,4 +12,4 @@ mkdir -p $DIR
 cp -a /home/ai/build/cache/clone/stirlingpdf/scripts $DIR/
 cd $DIR
 # The service disables the LibreOffice and OCR groups, so no python venv is needed
-wget -nv -O Stirling-PDF.jar https://github.com/Stirling-Tools/Stirling-PDF/releases/download/${VERSION}/Stirling-PDF.jar
+wget -nv -O Stirling-PDF.jar https://github.com/Stirling-Tools/Stirling-PDF/releases/download/${VERSION}/Stirling-PDF.jar || exit 1

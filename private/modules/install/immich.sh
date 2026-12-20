@@ -16,11 +16,11 @@ grep -Rl --exclude-dir=.git --exclude-dir=node_modules /usr/src . | xargs -n1 se
 mkdir -p $IMMICH_PATH/cache
 grep -RlE --exclude-dir=.git --exclude-dir=node_modules "\"/build\"|'/build'" . | xargs -n1 sed -i -e "s@\"/build\"@\"$APP\"@g" -e "s@'/build'@'$APP'@g"
 # As server/Dockerfile of v3: sdk, plugin-sdk, server (pruned deploy), web, then the core plugin when its toolchain (extism-js of mise) is there
-pnpm --filter @immich/sdk install --frozen-lockfile
-pnpm --filter @immich/sdk build
-pnpm --filter @immich/plugin-sdk install --frozen-lockfile
-pnpm --filter @immich/plugin-sdk build
-pnpm --filter immich install --frozen-lockfile
+pnpm --filter @immich/sdk install --frozen-lockfile || exit 1
+pnpm --filter @immich/sdk build || exit 1
+pnpm --filter @immich/plugin-sdk install --frozen-lockfile || exit 1
+pnpm --filter @immich/plugin-sdk build || exit 1
+pnpm --filter immich install --frozen-lockfile || exit 1
 pnpm --filter immich build || exit 1
 rm -rf /home/ai/build/immich-server
 # With the optional dependencies: the prebuilt sharp of linux-arm64 (@img/sharp-linux-arm64)
@@ -59,9 +59,9 @@ cp -a machine-learning/immich_ml $APP/machine-learning/
 
 mkdir -p $APP/geodata
 cd $APP/geodata
-wget -nv -O admin1CodesASCII.txt https://download.geonames.org/export/dump/admin1CodesASCII.txt
-wget -nv -O admin2Codes.txt https://download.geonames.org/export/dump/admin2Codes.txt
-wget -nv -O cities500.zip https://download.geonames.org/export/dump/cities500.zip
+wget -nv -O admin1CodesASCII.txt https://download.geonames.org/export/dump/admin1CodesASCII.txt || exit 1
+wget -nv -O admin2Codes.txt https://download.geonames.org/export/dump/admin2Codes.txt || exit 1
+wget -nv -O cities500.zip https://download.geonames.org/export/dump/cities500.zip || exit 1
 WGET https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_countries.geojson
 unzip -o cities500.zip
 rm cities500.zip
