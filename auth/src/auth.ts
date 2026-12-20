@@ -262,10 +262,25 @@ function getIPLocal() {
 	return "";
 }
 
+// The key pair can be missing at start (fresh setup): retry until /jwks has one. Apache2 reads AppJwkPem only when
+// it loads its configuration, so reload it once the file changes
 export async function jwkInit() {
-	const response = await fetch("http://localhost:" + port + "/auth/jwks-pem");
-	const fileContent = await response.text();
-	writeFileSync(jwkPath, fileContent, "utf-8");
+	let pem = "";
+	try {
+		const response = await fetch("http://localhost:" + port + "/auth/jwks-pem");
+		if (response.ok)
+			pem = await response.text();
+	} catch (error) {}
+	if (!pem.startsWith("-----BEGIN PUBLIC KEY-----")) {
+		console.log("Jwk: no key yet, retry in 5 s");
+		setTimeout(jwkInit, 5000);
+		return;
+	}
+	if (existsSync(jwkPath) && readFileSync(jwkPath, "utf-8") === pem)
+		return;
+	writeFileSync(jwkPath, pem, "utf-8");
+	console.log("Jwk: " + jwkPath + " written");
+	modulesInitA2o();
 }
 
 function findDomain(hostname) {
