@@ -15,6 +15,8 @@ WEBUI_SECRET_KEY=${SALT}
 OFFLINE_MODE=true
 HF_HUB_OFFLINE=1
 DATA_DIR=/disk/admin/modules/openwebui/data
+# No local Ollama: weak on the Pi5, models go through the AI proxy of better-auth
+ENABLE_OLLAMA_API=false
 EOF
 systemctl start openwebui.service
 systemctl enable openwebui.service
