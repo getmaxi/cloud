@@ -181,7 +181,7 @@
 		<div *ngIf="infoHover" class="fixed z-50 rounded-xl bg-slate-950/95 backdrop-blur-md border-1 border-white/50 shadow-2xl p-3 text-white" [style.left.px]="infoHover.x" [style.top.px]="infoHover.top" [style.bottom.px]="infoHover.bottom" [style.width.px]="infoHover.w" (click)="$event.stopPropagation()">
 			<div class="flex gap-3">
 				<span class="relative shrink-0 w-20 aspect-[3/4] rounded-md overflow-hidden border-1 border-white/10 bg-modernsecond">
-					<img [src]="'assets/modulesimages/' + infoHover.card.module + '.poster.jpg'" alt="" class="absolute inset-0 w-full h-full object-cover" (error)="$any($event.target).style.display = 'none'">
+					<img [src]="'assets/modulesimages/' + infoHover.card.module + '.poster.jpg'" class="absolute inset-0 w-full h-full object-cover" (error)="$any($event.target).style.display = 'none'">
 				</span>
 				<span class="min-w-0">
 					<span class="block font-bold leading-tight">{{infoHover.card.name}}</span>
@@ -204,7 +204,7 @@
 			</div>
 			<div class="min-h-0 overflow-y-auto [color-scheme:dark] p-5 flex flex-col sm:flex-row gap-5">
 				<a [href]="moduleHref(card)" (click)="openModuleClick($event, card.module)" target="_blank" rel="noopener" class="relative hidden sm:block shrink-0 w-36 self-start aspect-[3/4] rounded-xl overflow-hidden border-1 border-white/10 bg-slate-950">
-					<img [src]="'assets/modulesimages/' + card.module + '.poster.jpg'" alt="" class="absolute inset-0 w-full h-full object-cover" (error)="$any($event.target).style.display = 'none'">
+					<img [src]="'assets/modulesimages/' + card.module + '.poster.jpg'" class="absolute inset-0 w-full h-full object-cover" (error)="$any($event.target).style.display = 'none'">
 				</a>
 				<div class="min-w-0 flex-1">
 					<h1 class="break-words text-3xl font-extrabold leading-tight"><a [href]="moduleHref(card)" (click)="openModuleClick($event, card.module)" target="_blank" rel="noopener" class="hover:underline underline-offset-4">{{card.name}}</a></h1>
@@ -300,12 +300,12 @@
 						<label *ngFor="let f of cardConfigFields" class="block min-w-0">
 							<span class="mb-1 flex items-center gap-1 text-xs font-medium text-white/70">
 								<span class="min-w-0 break-all">{{f.key}}</span>
-								<button *ngIf="f.key == cardConfigLogin?.key" type="button" (click)="$event.preventDefault(); cardConfigCopy('login')" [title]="(f.key == 'email' ? L('Copy email') : L('Copy username')) + ' (Ctrl-B)'" [attr.aria-label]="f.key == 'email' ? L('Copy email') : L('Copy username')" class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-white/60 hover:text-white hover:bg-white/10 cursor-pointer"><ion-icon name="copy-outline" class="h-3.5 w-3.5"></ion-icon></button>
-								<button *ngIf="f.key == 'password' && cardConfigPassword" type="button" (click)="$event.preventDefault(); cardConfigCopy('password')" [title]="L('Copy password') + ' (Ctrl-C)'" [attr.aria-label]="L('Copy password')" class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-white/60 hover:text-white hover:bg-white/10 cursor-pointer"><ion-icon name="copy-outline" class="h-3.5 w-3.5"></ion-icon></button>
+								<button *ngIf="f.key == cardConfigLogin?.key" type="button" (click)="$event.preventDefault(); cardConfigCopy('login')" [title]="(f.key == 'email' ? L('Copy email') : L('Copy username')) + ' (Ctrl-B)'" class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-white/60 hover:text-white hover:bg-white/10 cursor-pointer"><ion-icon name="copy-outline" class="h-3.5 w-3.5"></ion-icon></button>
+								<button *ngIf="f.key == 'password' && cardConfigPassword" type="button" (click)="$event.preventDefault(); cardConfigCopy('password')" [title]="L('Copy password') + ' (Ctrl-C)'" class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-white/60 hover:text-white hover:bg-white/10 cursor-pointer"><ion-icon name="copy-outline" class="h-3.5 w-3.5"></ion-icon></button>
 							</span>
 							<div class="flex">
 								<input readonly [type]="f.secret && !cardConfigShow[f.key] ? 'password' : 'text'" [value]="f.value" class="min-w-0 block w-full rounded-lg bg-modernthird px-3 py-2 text-sm text-white focus:outline-none focus-visible:border-2 focus-visible:border-white/70 focus:border-2 focus:border-white/60">
-								<button *ngIf="f.secret" type="button" (click)="cardConfigShow[f.key] = !cardConfigShow[f.key]" class="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white/60 hover:text-white hover:bg-white/10 cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70" [attr.aria-label]="cardConfigShow[f.key] ? L('Hide password') : L('Show password')"><ion-icon [name]="cardConfigShow[f.key] ? 'eye-off-outline' : 'eye-outline'" class="text-white"></ion-icon></button>
+								<button *ngIf="f.secret" type="button" (click)="cardConfigShow[f.key] = !cardConfigShow[f.key]" class="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white/60 hover:text-white hover:bg-white/10 cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon [name]="cardConfigShow[f.key] ? 'eye-off-outline' : 'eye-outline'" class="text-white"></ion-icon></button>
 							</div>
 						</label>
 					</div>

@@ -155,7 +155,7 @@
 					<div class="min-w-0 w-full sm:w-auto sm:max-w-[50%] sm:grow">
 						<div class="flex items-center gap-2">
 							<input [type]="wifiPasswordShow ? 'text' : 'password'" [(ngModel)]="wifiPassword" maxlength="63" autocomplete="new-password" [placeholder]="L('Wi-Fi password (empty if open network)')" class="min-w-0 w-full rounded-lg bg-modernthird px-3 py-2 text-sm text-white placeholder-white/50 focus:outline-none focus:border-2 focus:border-white/60">
-							<button type="button" (click)="wifiPasswordShow = !wifiPasswordShow" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white/60 hover:text-white hover:bg-white/10 cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70" [attr.aria-label]="wifiPasswordShow ? L('Hide password') : L('Show password')"><ion-icon [name]="wifiPasswordShow ? 'eye-off-outline' : 'eye-outline'" class="text-white"></ion-icon></button>
+							<button type="button" (click)="wifiPasswordShow = !wifiPasswordShow" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white/60 hover:text-white hover:bg-white/10 cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon [name]="wifiPasswordShow ? 'eye-off-outline' : 'eye-outline'" class="text-white"></ion-icon></button>
 						</div>
 						@if (wifiPassword.length > 0 && wifiPassword.length < 8) {
 						<div class="flex items-center gap-1 text-red-400 text-sm mt-2">

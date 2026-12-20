@@ -5,7 +5,7 @@
 			<div class="relative h-40 overflow-hidden">
 				<img src="assets/images/offer-pi5.jpg" alt="Raspberry Pi 5" class="h-full w-full object-cover">
 				<div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent"></div>
-				<button type="button" (click)="isOpen = false" aria-label="Close" class="absolute right-3 top-3 flex rounded-full bg-slate-950/60 p-1 text-white/80 backdrop-blur hover:text-white cursor-pointer">
+				<button type="button" (click)="isOpen = false" class="absolute right-3 top-3 flex rounded-full bg-slate-950/60 p-1 text-white/80 backdrop-blur hover:text-white cursor-pointer">
 					<ion-icon name="close-outline" class="w-6 h-6"></ion-icon>
 				</button>
 				<div class="absolute left-1/2 -translate-x-1/2 top-3 text-center">
@@ -46,7 +46,7 @@
 						</div>
 						<div class="flex-1 pb-1">
 							<h3 class="flex items-center gap-2 font-semibold">{{LG("Download the image")}}</h3>
-							<a href="https://maxi.cloud/download/maxi-full-arm64.img" target="_blank" [class.pointer-events-none]="!starred" [class.opacity-40]="!starred" [attr.aria-disabled]="!starred" [attr.tabindex]="starred ? null : -1" class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-modernthird text-white px-4 py-3 transition hover:bg-green-700">
+							<a href="https://maxi.cloud/download/maxi-full-arm64.img" target="_blank" [class.pointer-events-none]="!starred" [class.opacity-40]="!starred" [attr.tabindex]="starred ? null : -1" class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-modernthird text-white px-4 py-3 transition hover:bg-green-700">
 								<span class="flex items-center gap-2 text-sm font-semibold"><ion-icon name="cloud-download-outline" class="w-5 h-5"></ion-icon>maxi-full-arm64.img</span>
 								<span class="rounded-full bg-modernsecond px-2 py-0.5 text-xs font-semibold">38 GB</span>
 							</a>
@@ -69,7 +69,7 @@
 						<div class="flex-1">
 							<h3 class="flex items-center gap-2 font-semibold">{{LG("Set it up")}}</h3>
 							<p class="mt-1 text-sm leading-relaxed text-white/60">{{LG("Visit in any browser, on a device with Bluetooth:")}}</p>
-							<a href="https://maxi.cloud/setup" target="_blank" [class.pointer-events-none]="!starred" [class.opacity-40]="!starred" [attr.aria-disabled]="!starred" [attr.tabindex]="starred ? null : -1" class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-modernthird text-white px-4 py-3 transition hover:bg-green-700">
+							<a href="https://maxi.cloud/setup" target="_blank" [class.pointer-events-none]="!starred" [class.opacity-40]="!starred" [attr.tabindex]="starred ? null : -1" class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-modernthird text-white px-4 py-3 transition hover:bg-green-700">
 								<span class="flex items-center gap-2"><ion-icon name="globe-outline" class="w-5 h-5"></ion-icon>maxi.cloud/setup</span>
 								<ion-icon name="arrow-forward-outline" class="w-4 h-4 text-white/60"></ion-icon>
 							</a>

@@ -46,7 +46,7 @@
 										<label class="block text-xs text-white/60 mb-1" [for]="'key-' + p.apikey.id">{{p.apikey.label}}</label>
 										<div class="flex items-center">
 											<input [type]="show[p.apikey.id] ? 'text' : 'password'" autocomplete="off" [id]="'key-' + p.apikey.id" [placeholder]="p.apikey.placeholder" [(ngModel)]="keys[p.apikey.id]" (ngModelChange)="dSave = false" class="focus:outline-none focus:border-2 focus:border-white/60 min-w-0 w-full bg-slate-950/50 text-white rounded-xl border-1 border-white/15 px-3 py-2 placeholder-white/40">
-											<button type="button" (click)="show[p.apikey.id] = !show[p.apikey.id]" class="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white/60 hover:text-white hover:bg-white/10 cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70" [attr.aria-label]="show[p.apikey.id] ? L('Hide key') : L('Show key')"><ion-icon [name]="show[p.apikey.id] ? 'eye-off-outline' : 'eye-outline'" class="text-white"></ion-icon></button>
+											<button type="button" (click)="show[p.apikey.id] = !show[p.apikey.id]" class="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white/60 hover:text-white hover:bg-white/10 cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon [name]="show[p.apikey.id] ? 'eye-off-outline' : 'eye-outline'" class="text-white"></ion-icon></button>
 										</div>
 										} @else {
 										<span class="text-white/40">-</span>
@@ -57,7 +57,7 @@
 										<label class="block text-xs text-white/60 mb-1" [for]="'key-' + p.subscription.id">{{p.subscription.label}}</label>
 										<div class="flex items-center">
 											<input [type]="show[p.subscription.id] ? 'text' : 'password'" autocomplete="off" [id]="'key-' + p.subscription.id" [placeholder]="p.subscription.placeholder" [(ngModel)]="keys[p.subscription.id]" (ngModelChange)="dSave = false" class="focus:outline-none focus:border-2 focus:border-white/60 min-w-0 w-full bg-slate-950/50 text-white rounded-xl border-1 border-white/15 px-3 py-2 placeholder-white/40">
-											<button type="button" (click)="show[p.subscription.id] = !show[p.subscription.id]" class="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white/60 hover:text-white hover:bg-white/10 cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70" [attr.aria-label]="show[p.subscription.id] ? L('Hide key') : L('Show key')"><ion-icon [name]="show[p.subscription.id] ? 'eye-off-outline' : 'eye-outline'" class="text-white"></ion-icon></button>
+											<button type="button" (click)="show[p.subscription.id] = !show[p.subscription.id]" class="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white/60 hover:text-white hover:bg-white/10 cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon [name]="show[p.subscription.id] ? 'eye-off-outline' : 'eye-outline'" class="text-white"></ion-icon></button>
 										</div>
 										}
 									</td>
