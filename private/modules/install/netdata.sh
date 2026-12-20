@@ -16,6 +16,12 @@ if grep -q "^\[web\]" /etc/netdata/netdata.conf; then
 else
 	printf "[web]\n    bind to = 127.0.0.1:19999\n" >> /etc/netdata/netdata.conf
 fi
+# statsd (default localhost:8125 tcp/udp) is unused and takes gitea's port
+if grep -q "^\[statsd\]" /etc/netdata/netdata.conf; then
+	sed -i -e 's|^\[statsd\]|[statsd]\n    enabled = no|' /etc/netdata/netdata.conf
+else
+	printf "[statsd]\n    enabled = no\n" >> /etc/netdata/netdata.conf
+fi
 touch /etc/netdata/.opt-out-from-anonymous-statistics
 # The agent has no local accounts: its dashboard opens on a Netdata Cloud sign-in splash, whose "Skip" isn't remembered.
 # isLocal loads the dashboard directly (as the splash's skip link does), tracking off as above
