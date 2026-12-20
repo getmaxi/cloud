@@ -11,6 +11,7 @@ EOF
 cat > /dev/null << EOF
 sudo -s
 sed -i -e 's|/root|/home/ai|' /etc/passwd
+iw dev wlan0 set power_save off
 exit
 
 sudo -s
