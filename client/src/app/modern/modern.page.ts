@@ -84,7 +84,7 @@ helperQuery;
 helperAnswer = "";
 helperResults = [];
 helperMessages: { role:string; content:string }[] = [];
-helper2Abort?: AbortController;
+helperAbort?: AbortController;
 
 helperReset() {
 	this.helperAsked = false;
@@ -104,38 +104,7 @@ helperKey(e: Event, el: HTMLTextAreaElement) {
 	}
 }
 
-async helperSend(query: string) {
-	this.helperQuery = query.trim();
-	this.helperAsked = true;
-	this.helperBusy = true;
-	this.helperAnswer = "";
-	this.helperResults = [];
-	const requestId = ++this.helperRequestId;
-	const messages = [...this.helperMessages.slice(-8), { role:"user", content:this.helperQuery }];
-	const data = { messages };
-	try {
-		const token = this.global.session.sessionID;
-		const ret = await this.httpClient.post(this.global.SERVERURL + "/master/helper.json", JSON.stringify(data), { headers:{ "Content-Type": "application/json", "Authorization": "Bearer " + token } }).toPromise();
-		if (requestId != this.helperRequestId)
-			return;
-		this.helperResults = ret["apps"].map(name => this.cards[this.global.modulesDataFindId(name)]);
-		this.heroInit({ app:this.helperResults.map(item => item.module) });
-		this.helperAnswer = ret["answer"];
-	} catch (err) {
-		console.error("App Finder failed:", err);
-		if (requestId !== this.helperRequestId)
-			return;
-		this.helperResults = this.helperSearchFallback(query);
-		this.heroInit({ app:this.helperResults.map(item => item.module) });
-		this.helperAnswer = "I found those apps.";
-	} finally {
-		this.helperBusy = false;
-		this.helperMessages = [...messages, { role:"assistant", content:JSON.stringify({ apps:this.helperResults.map(c => c.module), answer:this.helperAnswer }) }];
-		this.cdr.detectChanges();
-	}
-}
-
-helper2PreviewAnswer(raw: string): string {
+helperPreviewAnswer(raw) {
 	const match = /"answer"\s*:\s*"/.exec(raw);
 	if (!match)
 		return "";
@@ -165,7 +134,7 @@ helper2PreviewAnswer(raw: string): string {
 	}
 }
 
-helper2PreviewApps(raw: string): string[] {
+helperPreviewApps(raw): string[] {
 	const match = /"apps"\s*:\s*\[/.exec(raw);
 	if (!match)
 		return [];
@@ -197,8 +166,8 @@ helper2PreviewApps(raw: string): string[] {
 	return apps;
 }
 
-async helper2Send(query: string) {
-	this.helper2Abort?.abort();
+async helperSend(query) {
+	this.helperAbort?.abort();
 	this.helperQuery = query.trim();
 	this.helperAsked = true;
 	this.helperBusy = true;
@@ -207,7 +176,7 @@ async helper2Send(query: string) {
 	const requestId = ++this.helperRequestId;
 	const messages = [...this.helperMessages.slice(-8), { role:"user", content:this.helperQuery }];
 	const abort = new AbortController();
-	this.helper2Abort = abort;
+	this.helperAbort = abort;
 	const applyApps = (apps: string[]) => {
 		this.helperResults = apps.map(name => this.cards[this.global.modulesDataFindId(name)]).filter(Boolean);
 		this.heroInit({ app:this.helperResults.map(item => item.module) });
@@ -218,7 +187,7 @@ async helper2Send(query: string) {
 		this.cdr.detectChanges();
 	};
 	try {
-		const response = await fetch(this.global.SERVERURL + "/master/helper2.json", { method:"POST", headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + this.global.session.sessionID }, body:JSON.stringify({ messages }), signal:abort.signal});
+		const response = await fetch(this.global.SERVERURL + "/master/helper.json", { method:"POST", headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + this.global.session.sessionID }, body:JSON.stringify({ messages }), signal:abort.signal});
 		if (!response.ok)
 			throw new Error("HTTP " + response.status);
 		if (requestId != this.helperRequestId)
@@ -248,17 +217,18 @@ async helper2Send(query: string) {
 					throw new Error(event.message || "AI generation failed");
 				if (event.type === "delta" || event.type === "reset") {
 					raw = event.type === "reset" ? (event.text || "") : raw + (event.text || "");
-					const apps = this.helper2PreviewApps(raw);
+					const apps = this.helperPreviewApps(raw);
 					if (apps.length !== lastApps.length || apps.some((name, i) => name !== lastApps[i])) {
 						lastApps = apps;
 						applyApps(apps);
 					}
-					this.helperAnswer = this.helper2PreviewAnswer(raw);
+					this.helperAnswer = this.helperPreviewAnswer(raw);
 					this.cdr.detectChanges();
 				} else if (event.type === "done") {
-					if (!Array.isArray(event.apps) || typeof event.answer !== "string")
+					const ret = JSON.parse(event.text || "");
+					if (!Array.isArray(ret?.apps) || typeof ret.answer !== "string")
 						throw new Error("Invalid result");
-					applyResult(event);
+					applyResult(ret);
 					completed = true;
 				}
 			};
@@ -290,7 +260,7 @@ async helper2Send(query: string) {
 		abort.abort();
 		if (requestId === this.helperRequestId) {
 			this.helperBusy = false;
-			this.helper2Abort = undefined;
+			this.helperAbort = undefined;
 			this.helperMessages = [...messages, {
 				role:"assistant",
 				content:JSON.stringify({
