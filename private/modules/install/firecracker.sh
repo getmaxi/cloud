@@ -26,6 +26,8 @@ rm -rf firecracker-src
 cp -a "${CLONEDIR:-/home/ai/build/cache/clone}/firecracker-v1.19.0" firecracker-src
 cd firecracker-src
 git apply "$PATCH"
+"$CARGO_HOME/bin/rustup" toolchain install || exit 1
+"$CARGO_HOME/bin/rustup" component add rustfmt
 # musl-gcc has no kernel headers: those of the system
 mkdir -p kernel-headers
 ln -sfn /usr/include/linux kernel-headers/linux
