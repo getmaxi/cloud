@@ -50,7 +50,7 @@ if [ -n "$1" ]; then
 fi
 
 if [ "$ACTION" = "list" -o "$ACTION" = "list-all" ]; then
-	printf "%-20s %-4s %-10s %-14s %-8s %8s\n" "Name" "Web" "Type" "Suspend_when" "State" "RSS(MB)"
+	printf "%-16s %-4s %-10s %-14s %-10s %-8s %8s\n" "Name" "Web" "Type" "Suspend_when" "NoSuspend" "State" "RSS(MB)"
 	TOTAL=0
 	J=/usr/local/modules/_core_/web/assets/modulesdefault.json
 	# Kept running (never*): the user's noSuspend, the DNS filter of Settings
@@ -70,6 +70,8 @@ if [ "$ACTION" = "list" -o "$ACTION" = "list-all" ]; then
 			TYPE=$(jq -r --arg m "$M" '.[$m] | if .container then "container" elif (.services // []) != [] then "service" else "" end' "$J")
 			SUSPEND=$(jq -r --arg m "$M" --argjson u "$USERMODULES" --arg d "$DNS" 'if .[$m].suspendNever then "never" elif $u[$m].noSuspend == true or $m == $d then "never*" else "idle" end' "$J")
 			[ -z "$TYPE" ] && [ "$SUSPEND" != "never" ] && SUSPEND=""
+			# The user's noSuspend flag as set (Controls page), whatever its effect
+			NOSUSPEND=$(echo "$USERMODULES" | jq -r --arg m "$M" 'if .[$m].noSuspend == true then "yes" else "" end')
 			# Containers run as unit fc-<module>; otherwise check the module's own services
 			if [ "$TYPE" = "container" ]; then UNITS="fc-$M"; else UNITS=$(jq -r --arg m "$M" '.[$m].services // [] | .[]' "$J"); fi
 			STATE="-"
@@ -79,11 +81,11 @@ if [ "$ACTION" = "list" -o "$ACTION" = "list-all" ]; then
 			TOTAL=$((TOTAL + MB))
 			[ "$MB" = 0 ] && MB="-"
 			if [ $ACTION = "list-all" -o $STATE = "running" ]; then
-				printf "%-20s %-4s %-10s %-14s %-8s %8s\n" "$M" "$WEB" "$TYPE" "$SUSPEND" "$STATE" "$MB"
+				printf "%-16s %-4s %-10s %-14s %-10s %-8s %8s\n" "$M" "$WEB" "$TYPE" "$SUSPEND" "$NOSUSPEND" "$STATE" "$MB"
 			fi
 		fi
 	done
-	printf "%-20s %-4s %-10s %-14s %-8s %8s\n" "Total" "" "" "" "" "$TOTAL"
+	printf "%-16s %-4s %-10s %-14s %-10s %-8s %8s\n" "Total" "" "" "" "" "" "$TOTAL"
 elif [ "$ACTION" != "nothing" ]; then
 	echo "{\"a\":\"$ACTION\"}" | websocat -1 ws://localhost:8094
 fi
