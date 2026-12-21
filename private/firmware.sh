@@ -288,7 +288,7 @@ EOF
 	losetup -d ${LOSETUP}
 	truncate -s $(((4 + 128 + FSMB) * 1024 * 1024)) ${IMGF}
 	echo "################################"
-	echo "Final img `basename ${IMGF}`: `ls -lah maxi-arm64.img | cut -d ' ' -f 5` (`du -sm ${IMGF} | cut -f 1`/`du -sbm ${IMGF} | cut -f 1` MiB)"
+	echo "Final img `basename ${IMGF}`: `ls -lah ${IMGF} | cut -d ' ' -f 5` (`du -sm ${IMGF} | cut -f 1`/`du -sbm ${IMGF} | cut -f 1` MiB)"
 	echo "################################"
 }
 
