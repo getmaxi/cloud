@@ -308,6 +308,8 @@ if [ "$1" = "systemd" ]; then
 	mkdir -p /mnt/final/etc/systemd/system
 	ln -sf /dev/null /mnt/final/etc/systemd/system/dev-zram0.swap
 	ln -sf /dev/null /mnt/final/etc/systemd/system/systemd-zram-setup@zram0.service
+	# No USB controller in the VM: the gadget (MTP) of otg.sh can only fail, with a notify-failure
+	ln -sf /dev/null /mnt/final/etc/systemd/system/hardware-otg.service
 	# NetworkManager keeps away from eth0, set by this init (/32), and from resolv.conf
 	mkdir -p /mnt/final/etc/NetworkManager/conf.d
 	printf '[main]\ndns=none\n\n[keyfile]\nunmanaged-devices=interface-name:eth0\n' > /mnt/final/etc/NetworkManager/conf.d/90-maxi-vm.conf
