@@ -50,42 +50,101 @@ if [ -n "$1" ]; then
 fi
 
 if [ "$ACTION" = "list" -o "$ACTION" = "list-all" ]; then
-	printf "%-16s %-4s %-10s %-14s %-10s %-8s %8s\n" "Name" "Web" "Type" "Suspend_when" "NoSuspend" "State" "RSS(MB)"
+	C_RESET=$(printf '\033[0m')
+	C_BOLD=$(printf '\033[1m')
+	C_DIM=$(printf '\033[2m')
+	C_GREEN=$(printf '\033[32m')
+	C_CYAN=$(printf '\033[36m')
+	C_YELLOW=$(printf '\033[33m')
+	C_RED=$(printf '\033[31m')
+	C_BLUE=$(printf '\033[34m')
+	C_MAGENTA=$(printf '\033[35m')
+	LINE="───────────────────────────────────────────────────────────────────────────"
+	printf "${C_BOLD}%-18s %-6s %-10s %-9s %-8s %-10s %8s${C_RESET}\n" "Name" "UI" "Type" "Suspend" "Pinned" "State" "RSS(MB)"
+	printf "${C_DIM}%s${C_RESET}\n" "$LINE"
 	TOTAL=0
-	J=/usr/local/modules/_core_/web/assets/modulesdefault.json
-	# Kept running (never*): the user's noSuspend, the DNS filter of Settings
-	USERMODULES=$(cat /disk/admin/modules/_config_/_modules_.json 2> /dev/null || echo "{}")
-	DNS=$(jq -r '.dns // "none"' /disk/admin/modules/_config_/_core_.json 2> /dev/null)
+	J="/usr/local/modules/_core_/web/assets/modulesdefault.json"
+	USERMODULES=$(cat /disk/admin/modules/_config_/_modules_.json 2>/dev/null || echo "{}")
+	DNS=$(jq -r '.dns // "none"' /disk/admin/modules/_config_/_core_.json 2>/dev/null)
 	for M in $(jq -r 'keys[]' "$J"); do
-		if [ ! -z "$MODULES" ]; then
-			DOIT=0
+		if [ -n "$MODULES" ]; then
 			case " $MODULES " in
-				*" $M "*) DOIT=1;;
+				*" $M "*) ;;
+				*) continue ;;
 			esac
-		else
-			DOIT=1
 		fi
-		if [ $DOIT = 1 ]; then
-			WEB=$(jq -r --arg m "$M" 'if .[$m].web == true then "web" else "" end' "$J")
-			TYPE=$(jq -r --arg m "$M" '.[$m] | if .container then "container" elif (.services // []) != [] then "service" else "" end' "$J")
-			SUSPEND=$(jq -r --arg m "$M" --argjson u "$USERMODULES" --arg d "$DNS" 'if .[$m].suspendNever then "never" elif $u[$m].noSuspend == true or $m == $d then "never*" else "idle" end' "$J")
-			[ -z "$TYPE" ] && [ "$SUSPEND" != "never" ] && SUSPEND=""
-			# The user's noSuspend flag as set (Controls page), whatever its effect
-			NOSUSPEND=$(echo "$USERMODULES" | jq -r --arg m "$M" 'if .[$m].noSuspend == true then "yes" else "" end')
-			# Containers run as unit fc-<module>; otherwise check the module's own services
-			if [ "$TYPE" = "container" ]; then UNITS="fc-$M"; else UNITS=$(jq -r --arg m "$M" '.[$m].services // [] | .[]' "$J"); fi
-			STATE="-"
-			for U in $UNITS; do systemctl -q is-active "$U" && STATE=running || { STATE=stopped; break; }; done
-			# Memory of the running modules (a module partly started shows the RSS of its running units)
-			MB=$(rss $UNITS)
-			TOTAL=$((TOTAL + MB))
-			[ "$MB" = 0 ] && MB="-"
-			if [ $ACTION = "list-all" -o $STATE = "running" ]; then
-				printf "%-16s %-4s %-10s %-14s %-10s %-8s %8s\n" "$M" "$WEB" "$TYPE" "$SUSPEND" "$NOSUSPEND" "$STATE" "$MB"
+		META=$(jq -r --arg m "$M" --argjson u "$USERMODULES" --arg d "$DNS" '
+			.[$m] as $mod |
+			(if $mod.web == true then "web" else "-" end) + "\t" +
+			(if $mod.container then "container" elif ($mod.services // []) != [] then "service" else "-" end) + "\t" +
+			(if $mod.suspendNever then "never" elif ($u[$m].noSuspend == true or $m == $d) then "never*" else "idle" end) + "\t" +
+			(if $u[$m].noSuspend == true then "yes" else "-" end)
+		' "$J")
+
+		OLD_IFS="$IFS"
+		IFS='	'
+		set -- $META
+		IFS="$OLD_IFS"
+		WEB="$1"
+		TYPE="$2"
+		SUSPEND="$3"
+		NOSUSPEND="$4"
+		[ "$TYPE" = "-" ] && [ "$SUSPEND" != "never" ] && SUSPEND="-"
+		if [ "$TYPE" = "container" ]; then
+			UNITS="fc-$M"
+		else
+			UNITS=$(jq -r --arg m "$M" '.[$m].services // [] | .[]' "$J")
+		fi
+		STATE="-"
+		for U in $UNITS; do
+			if systemctl -q is-active "$U"; then
+				STATE="running"
+			else
+				STATE="stopped"
+				break
 			fi
+		done
+		MB=$(rss $UNITS)
+		TOTAL=$((TOTAL + MB))
+		[ "$MB" = "0" ] && MB="-"
+		if [ "$ACTION" = "list-all" ] || [ "$STATE" = "running" ]; then
+			case "$WEB" in
+				running) C_STATE="$C_GREEN" ;;
+				stopped) C_STATE="$C_DIM" ;;
+				*) C_STATE="$C_DIM" ;;
+			esac
+			case "$TYPE" in
+				service) C_TYPE="$C_MAGENTA" ;;
+				container) C_TYPE="$C_BLUE" ;;
+				*) C_TYPE="$C_DIM" ;;
+			esac
+			case "$SUSPEND" in
+				idle) C_SUSPEND="$C_YELLOW" ;;
+				never) C_SUSPEND="$C_BLUE" ;;
+				"never*") C_SUSPEND="$C_RED" ;;
+				*) C_SUSPEND="$C_DIM" ;;
+			esac
+			case "$NOSUSPEND" in
+				yes) C_PINNED="$C_RED" ;;
+				*) C_PINNED="$C_DIM" ;;
+			esac
+			case "$STATE" in
+				running) C_STATE="$C_GREEN" ;;
+				stopped) C_STATE="$C_DIM" ;;
+				*) C_STATE="$C_DIM" ;;
+			esac
+			if [ "$MB" -gt 500 ]; then
+				C_RSS="$C_RED"
+			elif [ "$MB" -gt 100 ]; then
+				C_RSS="$C_YELLOW"
+			else
+				C_RSS="$C_DIM"
+			fi
+			printf "${C_BOLD}%-18s${C_RESET} ${C_UI}%-6s${C_RESET} ${C_TYPE}%-10s${C_RESET} ${C_SUSPEND}%-9s${C_RESET} ${C_PINNED}%-8s${C_RESET} ${C_STATE}%-10s${C_RESET} ${C_RSS}%8s${C_RESET}\n" "$M" "$WEB" "$TYPE" "$SUSPEND" "$NOSUSPEND" "$STATE" "$MB"
 		fi
 	done
-	printf "%-16s %-4s %-10s %-14s %-10s %-8s %8s\n" "Total" "" "" "" "" "" "$TOTAL"
+	printf "${C_DIM}%s${C_RESET}\n" "$LINE"
+	printf "${C_BOLD}%-18s %-6s %-10s %-9s %-8s %-10s %8s${C_RESET}\n" "Total" "" "" "" "" "" "$TOTAL"
 elif [ "$ACTION" != "nothing" ]; then
 	echo "{\"a\":\"$ACTION\"}" | websocat -1 ws://localhost:8094
 fi
