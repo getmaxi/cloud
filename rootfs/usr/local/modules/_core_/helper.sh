@@ -94,7 +94,11 @@ if [ "$ACTION" = "list" -o "$ACTION" = "list-all" ]; then
 		SUSPEND="$3"
 		NOSUSPEND="$4"
 		[ "$TYPE" = "-" ] && [ "$SUSPEND" != "never" ] && SUSPEND="-"
-		UNITS=$(jq -r --arg m "$M" '.[$m].services // [] | .[]' "$J")
+		UNITS=
+		for U in $(jq -r --arg m "$M" '.[$m].services // [] | .[]' "$J"); do
+			# Masked by the VM it runs in (_os_ of Firecracker or gVisor: no USB gadget, no Bluetooth...): not part of the state
+			[ "$(readlink "/etc/systemd/system/$U.service")" = /dev/null ] || UNITS="$UNITS $U"
+		done
 		if [ "$TYPE" = "container" ]; then
 			NATIVE=
 			if ! systemctl -q is-active "fc-$M"; then
