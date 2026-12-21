@@ -252,16 +252,12 @@ cp ./extracted/usr/bin/busybox initramfs/bin/
 chmod +x initramfs/bin/busybox
 rm -rf extracted
 cd initramfs
-for cmd in sh mount mkdir base64 switch_root ip; do
+# Real links: once /proc is moved to the new root, the busybox shell can no longer run an applet without one (/proc/self/exe)
+for cmd in sh mount mkdir base64 switch_root ip ln cp; do
 	ln -s /bin/busybox bin/$cmd
 done
 cat > init << 'EOF'
 #!/bin/sh
-
-MODULE=$(basename "$0" .sh)
-VERSION=$(jq -r .version "$(dirname "$0")/../$MODULE.json")
-echo "Installing $MODULE $VERSION"
-DIR=/usr/local/modules/$MODULE
 
 set -e
 mkdir -p /dev /proc /sys
