@@ -14,18 +14,21 @@ echo "z:	Start setup2"
 exit 0
 }
 
-# RSS in MB of the processes of the units, child cgroups included (pages shared between processes counted in each)
-rss() {
+# "RAM SWAP" in MB of the processes of the units, child cgroups included: RAM = resident + swapped out,
+# SWAP = swapped out part (pages shared between processes counted in each)
+mem() {
 	KB=0
+	SKB=0
 	for U in "$@"; do
 		CG=$(systemctl show -P ControlGroup "$U")
 		[ -n "$CG" ] || continue
 		for P in $(find "/sys/fs/cgroup$CG" -name cgroup.procs -exec cat {} + 2> /dev/null); do
-			R=$(awk '/^VmRSS:/ {print $2}' "/proc/$P/status" 2> /dev/null)
-			KB=$((KB + ${R:-0}))
+			set -- $(awk '/^VmRSS:/ {r = $2} /^VmSwap:/ {s = $2} END {print r + 0, s + 0}' "/proc/$P/status" 2> /dev/null)
+			KB=$((KB + ${1:-0} + ${2:-0}))
+			SKB=$((SKB + ${2:-0}))
 		done
 	done
-	echo $((KB / 1024))
+	echo $((KB / 1024)) $((SKB / 1024))
 }
 
 ACTION="nothing"
@@ -60,9 +63,10 @@ if [ "$ACTION" = "list" -o "$ACTION" = "list-all" ]; then
 	C_BLUE=$(printf '\033[34m')
 	C_MAGENTA=$(printf '\033[35m')
 	LINE="───────────────────────────────────────────────────────────────────────────"
-	printf "${C_BOLD}%-18s %-6s %-10s %-9s %-8s %-10s %8s${C_RESET}\n" "Name" "UI" "Type" "Suspend" "Pinned" "State" "RSS(MB)"
+	printf "${C_BOLD}%-18s %-6s %-10s %-9s %-8s %-10s %8s${C_RESET}\n" "Name" "UI" "Type" "Suspend" "Pinned" "State" "RAM(MB)"
 	printf "${C_DIM}%s${C_RESET}\n" "$LINE"
 	TOTAL=0
+	TOTALSWAP=0
 	J="/usr/local/modules/_core_/web/assets/modulesdefault.json"
 	USERMODULES=$(cat /disk/admin/modules/_config_/_modules_.json 2>/dev/null || echo "{}")
 	DNS=$(jq -r '.dns // "none"' /disk/admin/modules/_config_/_core_.json 2>/dev/null)
@@ -90,10 +94,17 @@ if [ "$ACTION" = "list" -o "$ACTION" = "list-all" ]; then
 		SUSPEND="$3"
 		NOSUSPEND="$4"
 		[ "$TYPE" = "-" ] && [ "$SUSPEND" != "never" ] && SUSPEND="-"
+		UNITS=$(jq -r --arg m "$M" '.[$m].services // [] | .[]' "$J")
 		if [ "$TYPE" = "container" ]; then
-			UNITS="fc-$M"
-		else
-			UNITS=$(jq -r --arg m "$M" '.[$m].services // [] | .[]' "$J")
+			NATIVE=
+			if ! systemctl -q is-active "fc-$M"; then
+				for U in $UNITS; do
+					systemctl -q is-active "$U" && NATIVE=1
+				done
+			fi
+			if [ ! -n "$NATIVE" ]; then
+				UNITS="fc-$M"
+			fi
 		fi
 		STATE="-"
 		for U in $UNITS; do
@@ -104,23 +115,24 @@ if [ "$ACTION" = "list" -o "$ACTION" = "list-all" ]; then
 				break
 			fi
 		done
-		MB=$(rss $UNITS)
+		set -- $(mem $UNITS)
+		MB=$1
+		SWAP=$2
 		TOTAL=$((TOTAL + MB))
-		[ "$MB" = "0" ] && MB="-"
+		TOTALSWAP=$((TOTALSWAP + SWAP))
 		if [ "$ACTION" = "list-all" ] || [ "$STATE" = "running" ]; then
 			case "$WEB" in
-				running) C_STATE="$C_GREEN" ;;
-				stopped) C_STATE="$C_DIM" ;;
-				*) C_STATE="$C_DIM" ;;
+				web) C_UI="$C_CYAN" ;;
+				*) C_UI="$C_DIM" ;;
 			esac
 			case "$TYPE" in
-				service) C_TYPE="$C_MAGENTA" ;;
-				container) C_TYPE="$C_BLUE" ;;
+				service|"service*") C_TYPE="$C_BLUE" ;;
+				container) C_TYPE="$C_MAGENTA" ;;
 				*) C_TYPE="$C_DIM" ;;
 			esac
 			case "$SUSPEND" in
 				idle) C_SUSPEND="$C_YELLOW" ;;
-				never) C_SUSPEND="$C_BLUE" ;;
+				never) C_SUSPEND="$C_MAGENTA" ;;
 				"never*") C_SUSPEND="$C_RED" ;;
 				*) C_SUSPEND="$C_DIM" ;;
 			esac
@@ -140,11 +152,14 @@ if [ "$ACTION" = "list" -o "$ACTION" = "list-all" ]; then
 			else
 				C_RSS="$C_DIM"
 			fi
+			[ "$MB" = "0" ] && MB="-"
+			# part of it in swap
+			[ "$SWAP" -gt 0 ] && MB="$MB*" || MB="$MB "
 			printf "${C_BOLD}%-18s${C_RESET} ${C_UI}%-6s${C_RESET} ${C_TYPE}%-10s${C_RESET} ${C_SUSPEND}%-9s${C_RESET} ${C_PINNED}%-8s${C_RESET} ${C_STATE}%-10s${C_RESET} ${C_RSS}%8s${C_RESET}\n" "$M" "$WEB" "$TYPE" "$SUSPEND" "$NOSUSPEND" "$STATE" "$MB"
 		fi
 	done
 	printf "${C_DIM}%s${C_RESET}\n" "$LINE"
-	printf "${C_BOLD}%-18s %-6s %-10s %-9s %-8s %-10s %8s${C_RESET}\n" "Total" "" "" "" "" "" "$TOTAL"
+	printf "${C_BOLD}%s${C_RESET} %-60s ${C_BOLD}%8s${C_RESET}\n" "Total" "(* RAM/swap: $((TOTAL - TOTALSWAP))+$TOTALSWAP=$TOTAL)" "$TOTAL"
 elif [ "$ACTION" != "nothing" ]; then
 	echo "{\"a\":\"$ACTION\"}" | websocat -1 ws://localhost:8094
 fi
