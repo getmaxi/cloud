@@ -281,17 +281,26 @@ ln -sf /proc/self/mounts /mnt/final/etc/mtab
 # The netmask 255.255.255.255 of ip= means "none" to the kernel, which guesses a classful one (/8 for 10.x.y.z):
 # the VM would then look for the other VMs (10.<cloud>.x) directly on eth0. Make it a real /32, everything through the gateway
 read -r CMDLINE < /proc/cmdline
+# Gateway: 169.254.0.1 (host tap of Firecracker) or the one of ip= (vmnet bridge of vfkit on macOS)
+GW=169.254.0.1
 for ARG in $CMDLINE; do
-	# ip=<client>::<gateway>:<netmask>::<device>:off:<dns>: the first field and the last one
-	case "$ARG" in ip=*) VM_IP=${ARG#ip=}; VM_IP=${VM_IP%%:*}; DNS=${ARG##*:};; esac
+	# ip=<client>::<gateway>:<netmask>::<device>:off:<dns>: the fields 1, 3 and the last one
+	case "$ARG" in ip=*)
+		REST=${ARG#ip=}
+		VM_IP=${REST%%:*}
+		REST=${REST#*:}
+		REST=${REST#*:}
+		[ -n "${REST%%:*}" ] && GW=${REST%%:*}
+		DNS=${ARG##*:};;
+	esac
 done
 if [ -n "$VM_IP" ]; then
 	ip addr flush dev eth0 || true
 	ip addr add "$VM_IP/32" dev eth0
 fi
-# The gateway 169.254.0.1 (host tap) is not on the /32: route to it by hand
-ip route add 169.254.0.1/32 dev eth0 || true
-ip route add default via 169.254.0.1 || true
+# The gateway is not on the /32: route to it by hand
+ip route add "$GW/32" dev eth0 || true
+ip route add default via "$GW" || true
 # The DNS of ip= is only known by the kernel, and the resolv.conf of the image points to systemd-resolved, not running in a VM
 if [ -n "$DNS" ]; then
 	rm -f /mnt/final/etc/resolv.conf
