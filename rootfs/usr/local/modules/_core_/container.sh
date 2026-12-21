@@ -451,6 +451,8 @@ motor() {
 			[ -f "$I" ] && IMAGES="$IMAGES $I"
 		fi
 	fi
+	# An app of scenario hardware runs on the root of the host (Pi5 or Firecracker _os_, without /disk/fs/img): no image
+	hostRoot && IMAGES=""
 	for I in $IMAGES; do
 		[ -f "$I" ] || { echo "No image $I"; exit 1; }
 	done
@@ -618,7 +620,7 @@ else
 fi
 systemctl stop "$UNIT" 2>/dev/null
 $ENGINE down
-echo "#Container creation for $MODULE ##################"
+echo "#container.sh: Creation for $MODULE##################"
 if [ "$MODULE" = "_os_" ]; then
 	# The folder of the cloud also holds its HAProxy entry, its agent socket and the folders of its modules (run.sh)
 	rm -rf "$DIR/storage.ext4" "$DIR/vm.json" "$DIR/firecracker.snapshot" "$DIR/firecracker.ram"
