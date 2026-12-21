@@ -220,9 +220,9 @@ create() {
 
 image() {
 	if [ $FULL = 2 ]; then
-		SIZE=$((40 * 1024 * 1024 * 1024))
+		SIZE=$((35 * 1024 * 1024 * 1024))
 	else
-		SIZE=$((20 * 1024 * 1024 * 1024))
+		SIZE=$((15 * 1024 * 1024 * 1024))
 	fi
 	IMGF=${IMG}/maxi$([ $FULL = 2 ] && echo '-full')-arm64.img
 	echo "Max img size: $((SIZE / 1024 / 1024 / 1024)) GiB"
