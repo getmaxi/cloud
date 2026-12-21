@@ -25,6 +25,8 @@ const modulesMetaPath = webPath + "assets/modulesmeta.json";
 
 //Variables
 let inSetup = false;
+// Module whose reset.sh setupOne runs: its own finish status (sent by its reset script before the end of reset.sh) doesn't mark it done
+let setupCurrent = "";
 let ipExtern = "";
 let modulesLock: Promise<void> = Promise.resolve();
 const modulesWaking = new Set<string>();
@@ -263,6 +265,9 @@ export function modulesWatch() {
 export function moduleSetupDone(moduleSt) {
 	if (typeof moduleSt !== "string" || moduleSt.length == 0)
 		return;
+	// setupOne marks it done once reset.sh returns: interrupted (reboot) before, the reset runs again
+	if (moduleSt === setupCurrent)
+		return;
 	withLock(async () => {
 		const modules = jsonRead(modulesPath) ?? {};
 		if (modules[moduleSt]?.setupDone !== true) {
@@ -347,7 +352,11 @@ async function modulesSuspend(force: boolean) {
 			runningC = namesC.filter((name) => running.includes(name));
 		} else if (namesC.length > 0)
 			runningC = await modulesActive(namesC, (name) => ["fc-" + name]);
-		const running = [...runningS, ...runningC];
+		// A container module whose reset didn't end (interrupted setup) or without its image runs its services natively:
+		// handled as a service module (stopped by hibernation.sh, its next wake creates the container)
+		const native = new Set(await modulesActive(namesC.filter((name) => !runningC.includes(name)), (name) => children(modulesDefault[name]?.services)));
+		const asContainer = (name: string) => containerized(name) && !native.has(name);
+		const running = [...runningS, ...runningC, ...native];
 		// IP of a container: 10.<cloudID / 256>.<cloudID % 256>.<container.id>
 		// No cloud ID (as cloudNet of container.sh): no IP to check the connections, so no container is suspended
 		const _core_ = jsonRead(corePath) ?? {};
@@ -366,7 +375,7 @@ async function modulesSuspend(force: boolean) {
 				keepTried.set(name, Date.now());
 				await moduleWake(name);
 			}
-		const candidates = running.filter((name) => suspendable(modulesDefault[name]) && !userNoSuspend(name) && (!containerized(name) || !osIsContainerized || typeof cloudID === "number"));
+		const candidates = running.filter((name) => suspendable(modulesDefault[name]) && !userNoSuspend(name) && (!asContainer(name) || !osIsContainerized || typeof cloudID === "number"));
 		// Nothing to stop: no ss nor pgrep every minute
 		if (candidates.length == 0)
 			return;
@@ -376,13 +385,13 @@ async function modulesSuspend(force: boolean) {
 			resets = await capture("pgrep", ["-af", "/_core_/reset/"]);
 		const connected = (name: string) => {
 			// Scenario hardware: the sandbox is on the network of the host, its ports as a native module
-			if (containerized(name) && osIsContainerized) {
+			if (asContainer(name) && osIsContainerized) {
 				const ip = "10." + Math.floor(cloudID / 256) + "." + (cloudID % 256) + "." + num(modulesDefault[name]?.container?.id);
 				return tcp.some((c) => c.peer === ip);
 			}
 			const ports = children(modulesDefault[name]?.reverseProxy).map((r) => num(r?.port));
 			// A sandbox talking to itself (its processes are in the unit fc-<module>) is not a client
-			const services = containerized(name) ? ["fc-" + name] : children(modulesDefault[name]?.services).filter((u) => typeof u === "string");
+			const services = asContainer(name) ? ["fc-" + name] : children(modulesDefault[name]?.services).filter((u) => typeof u === "string");
 			return moduleConnected(tcp, ports, services);
 		};
 		const stop = new Set(candidates.filter((name) => moduleIdle(name, resets, connected(name), force)));
@@ -401,7 +410,7 @@ async function modulesSuspend(force: boolean) {
 		// A module before its dependencies (a longer closure)
 		for (const name of [...stop].sort((a, b) => suspendClosure(modulesDefault, b).length - suspendClosure(modulesDefault, a).length)) {
 			console.log((force ? "Stopping " : "Stopping idle ") + name);
-			await run("sudo", [containerized(name) ? CONTAINER_PATH : HIBERNATION_PATH, "-s", name]);
+			await run("sudo", [asContainer(name) ? CONTAINER_PATH : HIBERNATION_PATH, "-s", name]);
 		}
 	} finally {
 		idleRunning = false;
@@ -547,7 +556,10 @@ async function setupOne(i: number, total: number, name: string, root: number, mo
 	// -S: called by the setup, reset.sh then stops a hibernating module so that a full setup doesn't exhaust the RAM
 	const args = [RESET, "-S", "-u", String(root), name];
 	// A failed reset is not done: tried again at the next setup, and not hidden behind a module that depends on it
-	if (await run("sudo", args) != 0) {
+	setupCurrent = name;
+	const ret = await run("sudo", args);
+	setupCurrent = "";
+	if (ret != 0) {
 		console.log("Setup " + name + ": failed");
 		broadcast({ a:"status", module:name, state:"error" });
 		return;
