@@ -15,7 +15,12 @@ VLLM_MODEL=Qwen/Qwen3-0.6B
 VLLM_CPU_KVCACHE_SPACE=1
 EOF
 chown -R admin:admin /disk/admin/modules/vllm
-systemctl start vllm.service
-systemctl enable vllm.service
+TOTALRAM=`awk '/MemTotal/ {print $2}' /proc/meminfo`
+if [ $TOTALRAM -gt 8145520 ]; then
+	systemctl start vllm.service
+	systemctl enable vllm.service
+else
+	systemctl disable vllm.service
+fi
 
 echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
