@@ -1,14 +1,20 @@
 VERSION := $(shell ls -1 /lib/modules | sort -V | tail -n 1)
+DIR = /lib/modules/$(VERSION)/build
 
 obj-m := st7735s.o dongle.o
 
-all:
-	make -C /lib/modules/$(VERSION)/build M=$(PWD) modules
+.PHONY: all clean install check
 
-clean:
-	make -C /lib/modules/$(VERSION)/build M=$(PWD) clean
+all: check
+	$(MAKE) -C $(DIR) M=$(CURDIR) modules
 
-install:
+clean: check
+	$(MAKE) -C $(DIR) M=$(CURDIR) clean
+
+install: check
 	cp *.ko /lib/modules/$(VERSION)
 	depmod -a $(VERSION)
 	sh dtb-pro.sh
+
+check:
+	@echo "$(VERSION)" | awk -F. '{ exit !(($$1+0 < 7) || ($$1+0 == 7 && $$2+0 < 1)) }' || { echo "ERROR: kernel $(VERSION) is >= 7.1, not supported"; exit 1; }
