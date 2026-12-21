@@ -303,8 +303,7 @@ sync
 #cp /tmp/2/fs/img/_osfull_.img destination
 #umount /tmp/2
 #or
-#debugfs -R "cat /fs/img/_osfull_.img destination" maxi-full-arm64.img?offset=138412032
-#SIZE=`debugfs -R "stat /fs/img/_osfull_.img" /work/ai.maxi/build/img/maxi-full-arm64.img?offset=138412032 2>/dev/null | grep "Size:" | grep -v "Size: 0" | awk '/Size:/ {print $8}'` debugfs -R "cat /fs/img/_osfull_.img" /work/ai.maxi/build/img/maxi-full-arm64.img?offset=138412032 2>/dev/null | pv -s $SIZE > /tmp/2/var/virtualization/img/_osfull_.img
+#SIZE=`debugfs -R "stat /fs/img/_osfull_.img" /work/ai.maxi/build/img/maxi-full-arm64.img?offset=138412032 2>/dev/null | grep "Size:" | grep -v "Size: 0" | awk '/Size:/ {print $8}'`; debugfs -R "cat /fs/img/_osfull_.img" /work/ai.maxi/build/img/maxi-full-arm64.img?offset=138412032 2>/dev/null | pv -s $SIZE > /tmp/2/var/virtualization/img/_osfull_.img
 
 DATEFINISH=`date +%s`
 DELTA=$((DATEFINISH - DATESTART))
