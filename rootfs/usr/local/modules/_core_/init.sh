@@ -19,12 +19,6 @@ do
 	esac
 done
 
-if [ "`cat /dev/dongle_platform/model`" = "Dongle Std" ]; then
-	modprobe -r dhd
-	modprobe dhd nvram_path=/etc/wifi/nvram.txt firmware_path=/etc/wifi/fw.bin
-	/usr/local/modules/_core_/init-std-bluetooth.sh &
-fi
-
 # Modules in their own squashfs (separateSquashfs): /disk/fs/img/<module>-<version>.img mounted on /usr/local/modules/<module>
 # A missing image is downloaded by the page of the app (starting.php → /_app_/auth/img → better-auth → img.sh -d)
 `dirname $0`/img.sh -m

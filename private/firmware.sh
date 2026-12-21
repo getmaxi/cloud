@@ -95,7 +95,6 @@ build() {
 	else
 		echo "Nothing to update for modules"
 	fi
-	tar -xjpf /work/ai.inout/private/img/modules-artik.tbz2 -C ${ROOTFS}/lib/modules/
 	${PP}/auth/prepare.sh -c
 	rm -rf ${PP}/rootfs/usr/local/modules/_core_/reset
 	cp -a ${PP}/private/modules/reset/ ${PP}/rootfs/usr/local/modules/_core_/
