@@ -155,11 +155,15 @@ if [ "$ACTION" = "list" -o "$ACTION" = "list-all" ]; then
 			[ "$MB" = "0" ] && MB="-"
 			# part of it in swap
 			[ "$SWAP" -gt 0 ] && MB="$MB*" || MB="$MB "
-			printf "${C_BOLD}%-18s${C_RESET} ${C_UI}%-6s${C_RESET} ${C_TYPE}%-10s${C_RESET} ${C_SUSPEND}%-9s${C_RESET} ${C_PINNED}%-8s${C_RESET} ${C_STATE}%-10s${C_RESET} ${C_RSS}%8s${C_RESET}\n" "$M" "$WEB" "$TYPE" "$SUSPEND" "$NOSUSPEND" "$STATE" "$MB"
+			printf "${C_BOLD}%-18s${C_RESET} ${C_UI}%-6s${C_RESET} ${C_TYPE}%-10s${C_RESET} ${C_SUSPEND}%-9s${C_RESET} ${C_PINNED}%-8s${C_RESET} ${C_STATE}%-10s${C_RESET} ${C_RSS}%9s${C_RESET}\n" "$M" "$WEB" "$TYPE" "$SUSPEND" "$NOSUSPEND" "$STATE" "$MB"
 		fi
 	done
 	printf "${C_DIM}%s${C_RESET}\n" "$LINE"
-	printf "${C_BOLD}%s${C_RESET} %-60s ${C_BOLD}%8s${C_RESET}\n" "Total" "(* RAM/swap: $((TOTAL - TOTALSWAP))+$TOTALSWAP=$TOTAL)" "$TOTAL"
+	if [ $TOTALSWAP = 0 ]; then
+		printf "${C_BOLD}%s${C_RESET} %-60s ${C_BOLD}%8s${C_RESET}\n" "Total" "" "$TOTAL"
+	else
+		printf "${C_BOLD}%s${C_RESET} %-60s ${C_BOLD}%8s${C_RESET}\n" "Total" "(* RAM/swap: $((TOTAL - TOTALSWAP))+$TOTALSWAP=$TOTAL)" "$TOTAL"
+	fi
 elif [ "$ACTION" != "nothing" ]; then
 	echo "{\"a\":\"$ACTION\"}" | websocat -1 ws://localhost:8094
 fi
