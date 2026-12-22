@@ -52,7 +52,7 @@ cd `dirname $0`
 echo "Current directory is now `pwd`"
 PP=`pwd`/..
 IMG=${PP}/build/img
-DOWNLOAD=${IMG}/download
+DOWNLOAD=${IMG}/downloads
 ROOTFS=/tmp/2
 ROOTLOOP=/tmp/3
 
@@ -199,7 +199,7 @@ create() {
 	echo "Squashfs done in $((DELTAS / 60))m $((DELTAS % 60))s"
 	if [ $FULL = 1 ]; then
 		# <module>-<version>.img (version of modulesmeta.json, file-name safe: checked by modules-update.php) and its sha256: both go to
-		# https://maxi.cloud/download/ for the devices without the image (img.sh -d)
+		# https://maxi.cloud/downloads/ for the devices without the image (img.sh -d)
 		for MODULE in ${LIST}; do
 			NAME=${MODULE}-$(jq -r --arg m ${MODULE} '.[$m].version' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesmeta.json)
 			for F in ${DOWNLOAD}/${MODULE}-*.img; do
