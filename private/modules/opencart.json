@@ -1,0 +1,66 @@
+{
+	"module": "opencart",
+	"name": "OpenCart",
+	"title": "Online Store",
+	"category": "Productivity",
+	"version": "4.1.0.4",
+	"installMethod": "download",
+	"web": true,
+	"database": "MySQL",
+	"github": "opencart/opencart",
+	"description": "An e-commerce platform for running an online store with products, orders, customers, payments and shipping.",
+	"hero": "a cozy shopping cart rolling out of a laptop screen filled with neatly wrapped parcels and price tags. cheerful, commercial, bustling",
+	"keywords": [
+		"cart",
+		"catalog",
+		"checkout",
+		"ecommerce",
+		"order",
+		"product",
+		"shop",
+		"store"
+	],
+	"proprietary": [
+		"BigCommerce",
+		"Shopify",
+		"Wix eCommerce"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/admin/index.php",
+					"form": "form[id=form-login]",
+					"arg1": "input[id=input-username]",
+					"arg2": "input[id=input-password]",
+					"arg3": "[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/admin/index.php",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"localPort": 9613,
+		"path": "/usr/local/modules/opencart/www",
+		"permissions": [
+			"user"
+		],
+		"reset": true,
+		"setup": true,
+		"setupRoot": true
+	}
+}
