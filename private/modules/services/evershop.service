@@ -1,0 +1,24 @@
+[Unit]
+Description=EverShop
+After=network.target postgresql.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/evershop
+# The database of the reset (DB_* in env), migrations at each start (startUp.js)
+Environment=NODE_ENV=production PORT=8252 SUPPRESS_NO_CONFIG_WARNING=1 HOME=/disk/admin/modules/evershop
+EnvironmentFile=/disk/admin/modules/evershop/env
+TimeoutStartSec=300
+ExecStart=/usr/bin/env node node_modules/.bin/evershop start
+
+[Install]
+WantedBy=multi-user.target

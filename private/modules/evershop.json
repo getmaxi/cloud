@@ -1,0 +1,75 @@
+{
+	"module": "evershop",
+	"name": "EverShop",
+	"title": "Online Store",
+	"category": "Productivity",
+	"version": "v2.4.0",
+	"installMethod": "npm",
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "evershopcommerce/evershop",
+	"description": "An e-commerce platform written in TypeScript and React for online stores with products, orders, customers and promotions.",
+	"hero": "a sleek modular storefront assembled from glowing building blocks, shopping bags orbiting a checkout button. modern, clean, energetic",
+	"keywords": [
+		"catalog",
+		"checkout",
+		"ecommerce",
+		"nodejs",
+		"order",
+		"product",
+		"react",
+		"shop",
+		"store"
+	],
+	"proprietary": [
+		"BigCommerce",
+		"Shopify",
+		"Wix eCommerce"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/admin/login",
+					"form": "form[id=adminLoginForm]",
+					"arg1": "input[name=email]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/admin/user/login",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"postgresql"
+		],
+		"enabled": true,
+		"localPort": 9618,
+		"permissions": [
+			"user"
+		],
+		"reset": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8252,
+				"path": "/"
+			}
+		],
+		"services": [
+			"evershop"
+		],
+		"setup": true,
+		"setupRoot": true
+	}
+}
