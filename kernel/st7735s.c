@@ -25,16 +25,20 @@
 #include <linux/delay.h>
 #include <linux/spi/spi.h>
 #include <linux/gpio.h>
+#include <linux/gpio/driver.h>
 #include <linux/of_gpio.h>
 #include <linux/fs.h>
 #include <linux/poll.h>
 #include <linux/cdev.h>
+#include <linux/mutex.h>
+#include <linux/vmalloc.h>
 #include <linux/version.h>
 
 #define WIDTH 128
 #define HEIGHT 128
 #define DEPTH 3
-#define SCREENBUFFERSIZE WIDTH * HEIGHT * DEPTH
+#define SCREENBUFFERSIZE (WIDTH * HEIGHT * DEPTH)
+#define VS10x3_MAJOR 200
 
 struct st7735sPriv {
 	struct spi_device *spi;
@@ -44,6 +48,7 @@ struct st7735sPriv {
 	struct work_struct work;
 	struct spi_transfer spi_transfer;
 	struct spi_message spi_message;
+	struct mutex lock; // serializes SPI and the shared spi_message/spiTx
 	unsigned char spiTx[WIDTH * HEIGHT * 2];
 	int debug;
 	int backlight;
@@ -58,26 +63,15 @@ struct st7735sPriv {
 static DECLARE_WAIT_QUEUE_HEAD(st7735s_wait);
 
 //Functions
+// spi_write_then_read copies into a DMA-safe buffer: no stack buffer handed to spi_sync
 static void screenCommand(struct st7735sPriv *priv, unsigned char cmd) {
 	gpio_set_value(priv->wd, 0);
-	memset(&priv->spi_message, 0, sizeof(struct spi_message));
-	memset(&priv->spi_transfer, 0, sizeof(struct spi_transfer));
-	priv->spi_transfer.tx_buf = &cmd;
-	priv->spi_transfer.len = 1;
-	spi_message_init(&priv->spi_message);
-	spi_message_add_tail(&priv->spi_transfer, &priv->spi_message);
-	spi_sync(priv->spi, &priv->spi_message);
+	spi_write_then_read(priv->spi, &cmd, 1, NULL, 0);
 	gpio_set_value(priv->wd, 1);
 }
 
 static void screenData(struct st7735sPriv *priv, unsigned char data) {
-	memset(&priv->spi_message, 0, sizeof(struct spi_message));
-	memset(&priv->spi_transfer, 0, sizeof(struct spi_transfer));
-	priv->spi_transfer.tx_buf = &data;
-	priv->spi_transfer.len = 1;
-	spi_message_init(&priv->spi_message);
-	spi_message_add_tail(&priv->spi_transfer, &priv->spi_message);
-	spi_sync(priv->spi, &priv->spi_message);
+	spi_write_then_read(priv->spi, &data, 1, NULL, 0);
 }
 
 static void init_(struct st7735sPriv *priv) {
@@ -205,7 +199,7 @@ static void update(struct st7735sPriv *priv, uint8_t x, uint8_t y, uint8_t w, ui
 				posTx = ((w - 1 - xx) * h + yy) * 2;
 			else if (priv->rotation == 2)
 				posTx = ((h - 1 - yy) * w + w - 1 - xx) * 2;
-			else if (priv->rotation == 3)
+			else
 				posTx = (xx * h + h - 1 - yy) * 2;
 			unsigned int c = convert24to16(priv->framebuffer[posFb + 2], priv->framebuffer[posFb + 1], priv->framebuffer[posFb + 0]);
 			priv->spiTx[posTx] = c >> 8;
@@ -246,9 +240,16 @@ static void startup_(struct st7735sPriv *priv) {
 	update(priv, 0, 0, WIDTH, HEIGHT);
 }
 
+// Area inside the screen: keeps w * h within framebuffer and spiTx
+static int areaOk(int x, int y, int w, int h) {
+	return x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= WIDTH && y + h <= HEIGHT;
+}
+
 static ssize_t write_init(struct device *dev, struct device_attribute *attr, const char *buf, size_t count) {
 	struct st7735sPriv *priv = dev_get_drvdata(dev);
+	mutex_lock(&priv->lock);
 	init_(priv);
+	mutex_unlock(&priv->lock);
 	return count;
 }
 
@@ -256,7 +257,9 @@ static DEVICE_ATTR(init, 0220, NULL, write_init);
 
 static ssize_t write_reset(struct device *dev, struct device_attribute *attr, const char *buf, size_t count) {
 	struct st7735sPriv *priv = dev_get_drvdata(dev);
+	mutex_lock(&priv->lock);
 	reset_(priv);
+	mutex_unlock(&priv->lock);
 	return count;
 }
 
@@ -265,8 +268,11 @@ static DEVICE_ATTR(reset, 0220, NULL, write_reset);
 static ssize_t write_rect(struct device *dev, struct device_attribute *attr, const char *buf, size_t count) {
 	struct st7735sPriv *priv = dev_get_drvdata(dev);
 	int x, y, w, h, color;
-	sscanf(buf, "%d %d %d %d %d", &x, &y, &w, &h, &color);
+	if (sscanf(buf, "%d %d %d %d %d", &x, &y, &w, &h, &color) != 5 || !areaOk(x, y, w, h))
+		return -EINVAL;
+	mutex_lock(&priv->lock);
 	rect(priv, x, y, w, h, color);
+	mutex_unlock(&priv->lock);
 	return count;
 }
 
@@ -275,8 +281,11 @@ static DEVICE_ATTR(rect, 0220, NULL, write_rect);
 static ssize_t write_update(struct device *dev, struct device_attribute *attr, const char *buf, size_t count) {
 	struct st7735sPriv *priv = dev_get_drvdata(dev);
 	int x, y, w, h;
-	sscanf(buf, "%d %d %d %d", &x, &y, &w, &h);
+	if (sscanf(buf, "%d %d %d %d", &x, &y, &w, &h) != 4 || !areaOk(x, y, w, h))
+		return -EINVAL;
+	mutex_lock(&priv->lock);
 	update(priv, x, y, w, h);
+	mutex_unlock(&priv->lock);
 	return count;
 }
 
@@ -292,38 +301,33 @@ static int st7735s_open(struct inode *inode, struct file *filp) {
 	return 0;
 }
 
-static ssize_t st7735s_read(struct file *filp, char *buf, size_t count, loff_t *f_pos) {
+// Always from the start of the framebuffer (f_pos ignored), at most SCREENBUFFERSIZE bytes
+static ssize_t st7735s_read(struct file *filp, char __user *buf, size_t count, loff_t *f_pos) {
 	struct st7735sPriv *priv = (struct st7735sPriv *)filp->private_data;
-	int ret = copy_to_user(buf, priv->framebuffer, count);
+	count = min_t(size_t, count, SCREENBUFFERSIZE);
 	if (priv->debug >= 1)
-		printk("Dongle-ST7735S: read %lu\n", count);
-	if (ret != 0)
-		printk("Dongle-ST7735S: copy_to_user %d\n", ret);
-	//memcpy(buf, priv->framebuffer, count);
+		printk("Dongle-ST7735S: read %zu\n", count);
+	if (copy_to_user(buf, priv->framebuffer, count))
+		return -EFAULT;
 	return count;
 }
 
-static ssize_t st7735s_write(struct file *filp, const char *buf, size_t count, loff_t *f_pos) {
+static ssize_t st7735s_write(struct file *filp, const char __user *buf, size_t count, loff_t *f_pos) {
 	struct st7735sPriv *priv = (struct st7735sPriv *)filp->private_data;
-	int ret = copy_from_user(priv->framebuffer, buf, count);
+	count = min_t(size_t, count, SCREENBUFFERSIZE);
 	if (priv->debug >= 1)
-		printk("Dongle-ST7735S: write %lu\n", count);
-	if (ret != 0)
-		printk("Dongle-ST7735S: copy_from_user %d\n", ret);
-	//memcpy(priv->framebuffer, buf, count);
+		printk("Dongle-ST7735S: write %zu\n", count);
+	if (copy_from_user(priv->framebuffer, buf, count))
+		return -EFAULT;
 	return count;
 }
 
+// vmalloc_user pages are refcounted by the mapping: they outlive rmmod while still mapped
 static int st7735s_mmap(struct file *filp, struct vm_area_struct *vma) {
 	struct st7735sPriv *priv = (struct st7735sPriv *)filp->private_data;
-	unsigned long size = (unsigned long)(vma->vm_end - vma->vm_start);
-
-	if (size > priv->framebuffersize)
+	if (remap_vmalloc_range(vma, priv->framebuffer, vma->vm_pgoff) < 0) {
+		printk("Dongle-ST7735S: remap_vmalloc_range failed\n");
 		return -EINVAL;
-
-	if (remap_pfn_range(vma, vma->vm_start,virt_to_phys((void *)priv->framebuffer) >> PAGE_SHIFT, size, vma->vm_page_prot) < 0) {
-	printk("Dongle-ST7735S: remap_pfn_range failed\n");
-		return -EIO;
 	}
 	return 0;
 }
@@ -374,6 +378,8 @@ static ssize_t write_rotation(struct device *dev, struct device_attribute *attr,
 		if (kstrtoul(buf, 10, &i))
 		return -EINVAL;
 
+	if (i > 3)
+		return -EINVAL;
 	priv->rotation = i;
 	return count;
 }
@@ -436,6 +442,7 @@ static ssize_t write_spi(struct device *dev, struct device_attribute *attr, cons
 	struct st7735sPriv *priv = dev_get_drvdata(dev);
 	int len = strlen(buf) / 2;
 	int i;
+	mutex_lock(&priv->lock);
 	for (i = 0; i < len; i++)
 		priv->spiTx[i] = hex2Int(buf[2 * i]) * 16 + hex2Int(buf[2 * i + 1]);
 	memset(&priv->spi_message, 0, sizeof(struct spi_message));
@@ -445,6 +452,7 @@ static ssize_t write_spi(struct device *dev, struct device_attribute *attr, cons
 	spi_message_init(&priv->spi_message);
 	spi_message_add_tail(&priv->spi_transfer, &priv->spi_message);
 	spi_sync(priv->spi, &priv->spi_message);
+	mutex_unlock(&priv->lock);
 	return count;
 }
 
@@ -492,145 +500,125 @@ static char *my_class_devnode(const struct device *dev, umode_t *mode) {
 	return NULL;
 }
 
+// "gpios" phandle list when given (ARTIK), else the overlay's Pi pin + RP1 chip base (569 or 571 depending on the kernel)
+static int screenPin(struct device *dev, int index, const char *name, const char *label, int *gpio) {
+	struct gpio_device *gdev;
+	u32 pin;
+	int ret;
+
+	*gpio = of_get_named_gpio(dev->of_node, "gpios", index);
+	if (*gpio == -ENOENT || *gpio == -EINVAL) {
+		if (of_property_read_u32(dev->of_node, name, &pin))
+			return -EINVAL;
+		gdev = gpio_device_find_by_label("pinctrl-rp1");
+		if (!gdev)
+			return -EPROBE_DEFER;
+		*gpio = gpio_device_get_base(gdev) + pin;
+		gpio_device_put(gdev);
+	}
+	if (*gpio < 0)
+		return *gpio;
+	ret = devm_gpio_request_one(dev, *gpio, GPIOF_OUT_INIT_HIGH, label);
+	if (ret < 0)
+		printk("Dongle-ST7735S: Failed to request GPIO %d for %s\n", *gpio, label);
+	return ret;
+}
+
+static void st7735sChown(struct device *dev) {
+	static const char *const names[] = { "backlight", "rotation", "reset", "init", "rect", "update" };
+	kuid_t uid = make_kuid(&init_user_ns, 0);
+	kgid_t gid = make_kgid(&init_user_ns, 100);
+	int i;
+	for (i = 0; i < ARRAY_SIZE(names); i++)
+		if (sysfs_file_change_owner(&dev->kobj, names[i], uid, gid))
+			printk("Dongle-ST7735S: Failed to chown %s\n", names[i]);
+}
+
 static int st7735s_probe(struct spi_device *spi) {
 	struct st7735sPriv *priv;
-	int error;
-	int ret;
 	struct device *dev = &spi->dev;
-	struct device_node *node = of_find_compatible_node(NULL, NULL, "st7735s");
+	int error;
 
 	printk("Dongle-ST7735S: Enter probe\n");
 	spi->bits_per_word = 8;
 	spi->mode = SPI_MODE_3;
 	error = spi_setup(spi);
 	printk("Dongle-ST7735S: spi_setup:%d\n", error);
-	priv = kzalloc(sizeof(*priv), GFP_KERNEL);
-	if (!priv) {
-		dev_err(dev, "failed to allocate driver private data\n");
-		error = -ENOMEM;
-		goto err0;
-	}
-
-	dev_set_drvdata(dev, priv);
+	priv = devm_kzalloc(dev, sizeof(*priv), GFP_KERNEL);
+	if (!priv)
+		return -ENOMEM;
+	mutex_init(&priv->lock);
 	priv->spi = spi;
-	priv->debug = 0;
-	priv->rotation = 0;
-
 	priv->framebuffersize = PAGE_ALIGN(SCREENBUFFERSIZE);
-	priv->framebuffer = kmalloc(priv->framebuffersize, GFP_KERNEL);
+	priv->framebuffer = vmalloc_user(priv->framebuffersize);
+	if (!priv->framebuffer)
+		return -ENOMEM;
+	spi_set_drvdata(spi, priv);
 
-	error = sysfs_create_group(&dev->kobj, &st7735s_attr_group);
-	kuid_t new_uid;
-	kgid_t new_gid;
-	new_uid = make_kuid(&init_user_ns, 0);
-	new_gid = make_kgid(&init_user_ns, 100);
-	ret = sysfs_file_change_owner(&dev->kobj, "backlight", new_uid, new_gid);
-	ret = sysfs_file_change_owner(&dev->kobj, "rotation", new_uid, new_gid);
-	ret = sysfs_file_change_owner(&dev->kobj, "reset", new_uid, new_gid);
-	ret = sysfs_file_change_owner(&dev->kobj, "init", new_uid, new_gid);
-	ret = sysfs_file_change_owner(&dev->kobj, "rect", new_uid, new_gid);
-	ret = sysfs_file_change_owner(&dev->kobj, "update", new_uid, new_gid);
-	printk("Dongle: Exit probe\n");
-
-#define VS10x3_MAJOR 200
-	error = register_chrdev(VS10x3_MAJOR, "dongle_screen_f", &st7735s_fops);
+	error = screenPin(dev, 0, "bcklit", "BACKLIGHT", &priv->backlight);
+	if (!error)
+		error = screenPin(dev, 1, "wd", "WD", &priv->wd);
+	if (!error)
+		error = screenPin(dev, 2, "nrst", "NRST", &priv->nrst);
+	if (!error)
+		error = screenPin(dev, 3, "at", "AT", &priv->at);
 	if (error)
-		goto err0;
+		goto errFb;
 
-#if LINUX_VERSION_CODE <= KERNEL_VERSION(6,0,0)
-	priv->cls = class_create(THIS_MODULE, "st7735s");
-#else
-	priv->cls = class_create("st7735s");
-#endif
-	if (IS_ERR(priv->cls)) {
-		error = PTR_ERR(priv->cls);
-		goto err0;
-	}
-	priv->cls->devnode = my_class_devnode;
+	// Screen ready before the device and sysfs files are visible
+	startup_(priv);
 
+	error = register_chrdev_region(MKDEV(VS10x3_MAJOR, 0), 1, "dongle_screen_f");
+	if (error)
+		goto errFb;
 	cdev_init(&priv->cdev, &st7735s_fops);
 	priv->cdev.owner = THIS_MODULE;
-	priv->cdev.ops = &st7735s_fops;
-	priv->dev = device_create(priv->cls, NULL, MKDEV(VS10x3_MAJOR, 0 /* minor */), NULL, "dongle_screen_f");
-	cdev_add(&priv->cdev, MKDEV(VS10x3_MAJOR, 0), 1);
-
-#if LINUX_VERSION_CODE <= KERNEL_VERSION(6,0,0)
-	priv->backlight = of_get_gpio(dev->of_node, 0);
-#else
-	of_property_read_u32(node, "bcklit", &priv->backlight);
-	priv->backlight += 569;
-#endif
-	ret = gpio_request(priv->backlight, "BACKLIGHT");
-	if (ret < 0) {
-		printk("Dongle-ST7735S: Failed to request GPIO %d for BACKLIGHT\n", priv->backlight);
-		//return 0;
+	error = cdev_add(&priv->cdev, MKDEV(VS10x3_MAJOR, 0), 1);
+	if (error)
+		goto errRegion;
+	priv->cls = class_create("st7735s");
+	if (IS_ERR(priv->cls)) {
+		error = PTR_ERR(priv->cls);
+		goto errCdev;
 	}
-	gpio_direction_output(priv->backlight, 1);
-
-#if LINUX_VERSION_CODE <= KERNEL_VERSION(6,0,0)
-	priv->wd = of_get_gpio(dev->of_node, 1);
-#else
-	of_property_read_u32(node, "wd", &priv->wd);
-	priv->wd += 569;
-#endif
-	ret = gpio_request(priv->wd, "WD");
-	if (ret < 0) {
-		printk("Dongle-ST7735S: Failed to request GPIO %d for WD\n", priv->wd);
-		//return 0;
+	priv->cls->devnode = my_class_devnode;
+	priv->dev = device_create(priv->cls, NULL, MKDEV(VS10x3_MAJOR, 0), NULL, "dongle_screen_f");
+	if (IS_ERR(priv->dev)) {
+		error = PTR_ERR(priv->dev);
+		goto errClass;
 	}
-	gpio_direction_output(priv->wd, 1);
+	error = sysfs_create_group(&dev->kobj, &st7735s_attr_group);
+	if (error)
+		goto errDevice;
+	st7735sChown(dev);
 
-#if LINUX_VERSION_CODE <= KERNEL_VERSION(6,0,0)
-	priv->nrst = of_get_gpio(dev->of_node, 2);
-#else
-	of_property_read_u32(node, "nrst", &priv->nrst);
-	priv->nrst += 569;
-#endif
-	ret = gpio_request(priv->nrst, "NRST");
-	if (ret < 0) {
-		printk("Dongle-ST7735S: Failed to request GPIO %d for NRST\n", priv->nrst);
-		//return 0;
-	}
-	gpio_direction_output(priv->nrst, 1);
-
-#if LINUX_VERSION_CODE <= KERNEL_VERSION(6,0,0)
-	priv->at = of_get_gpio(dev->of_node, 3);
-#else
-	of_property_read_u32(node, "at", &priv->at);
-	priv->at += 569;
-#endif
-	ret = gpio_request(priv->at, "AT");
-	if (ret < 0) {
-		printk("Dongle-ST7735S: Failed to request GPIO %d for AT\n", priv->at);
-		//return 0;
-	}
-	gpio_direction_output(priv->at, 1);
-
-	startup_(priv);
 	printk("Dongle-ST7735S: Exit probe\n");
 	return 0;
 
- err0:
-	dev_set_drvdata(dev, NULL);
+errDevice:
+	device_destroy(priv->cls, MKDEV(VS10x3_MAJOR, 0));
+errClass:
+	class_destroy(priv->cls);
+errCdev:
+	cdev_del(&priv->cdev);
+errRegion:
+	unregister_chrdev_region(MKDEV(VS10x3_MAJOR, 0), 1);
+errFb:
+	vfree(priv->framebuffer);
+	printk("Dongle-ST7735S: probe failed %d\n", error);
 	return error;
 }
 
-#if LINUX_VERSION_CODE <= KERNEL_VERSION(6,0,0)
-static int st7735s_remove(struct spi_device *spi) {
-#else
+// GPIOs and priv are devm: released after this returns
 static void st7735s_remove(struct spi_device *spi) {
-#endif
 	struct st7735sPriv *priv = spi_get_drvdata(spi);
-	struct device *dev = &spi->dev;
 
-	kfree(priv);
-
-	sysfs_remove_group(&dev->kobj, &st7735s_attr_group);
-
-	dev_set_drvdata(dev, NULL);
-#if LINUX_VERSION_CODE <= KERNEL_VERSION(6,0,0)
-	return 0;
-#endif
+	sysfs_remove_group(&spi->dev.kobj, &st7735s_attr_group);
+	device_destroy(priv->cls, MKDEV(VS10x3_MAJOR, 0));
+	class_destroy(priv->cls);
+	cdev_del(&priv->cdev);
+	unregister_chrdev_region(MKDEV(VS10x3_MAJOR, 0), 1);
+	vfree(priv->framebuffer);
 }
 
 static const struct spi_device_id st7735s_id[] = {
