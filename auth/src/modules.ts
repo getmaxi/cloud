@@ -498,7 +498,7 @@ function imgSend(res, event: string, data) {
 }
 
 // GET /auth/img?t=<token> (Server-Sent Events): starts the download of the image, or follows the one running
-// Stopped (img.sh killed, the .part resumed by the next one) 30 s after the last page following it was closed
+// Stopped (img.sh killed, the .part resumed by the next one) 10 s after the last page following it was closed
 export function imgDownload(req, res) {
 	const el = imgTokens.get(String(req.query.t ?? ""));
 	if (el === undefined || el.exp < Date.now()) {

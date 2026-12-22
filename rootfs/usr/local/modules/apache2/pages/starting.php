@@ -42,7 +42,7 @@ header("Cache-Control: no-store");
 <button id="retry" style="display:none" onclick="location.reload();">Retry</button>
 <?php if ($token != "") { ?>
 <script>
-// Closing this page stops the download 30 s later, reopening it resumes the download
+// Closing this page stops the download 10 s later, reopening it resumes the download
 const source = new EventSource("/_app_/auth/img?t=<?=$token;?>");
 source.addEventListener("progress", (e) => {
 	const d = JSON.parse(e.data);
