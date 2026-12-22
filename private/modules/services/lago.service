@@ -1,0 +1,25 @@
+[Unit]
+Description=Lago API
+After=network.target postgresql.service redis-server.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/lago/api
+Environment=PATH=/usr/local/ruby-4.0/bin:/usr/local/bin:/usr/bin:/bin RAILS_ENV=production BUNDLE_DEPLOYMENT=1 BUNDLE_WITHOUT=development:test LD_PRELOAD=/usr/lib/aarch64-linux-gnu/libjemalloc.so.2 HOME=/disk/admin/modules/lago
+EnvironmentFile=/disk/admin/modules/lago/env
+TimeoutStartSec=600
+# Migrations and predefined roles only after an update of the module (as scripts/migrate.sh of the image)
+ExecStartPre=/bin/sh -c 'cmp -s LAGO_VERSION /disk/admin/modules/lago/migrated || { bin/rails db:migrate && bin/rails roles:seed_predefined && cp LAGO_VERSION /disk/admin/modules/lago/migrated; }'
+ExecStart=/usr/local/modules/lago/api/bin/rails server -b 127.0.0.1 -p 8254
+
+[Install]
+WantedBy=multi-user.target

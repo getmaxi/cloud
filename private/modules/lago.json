@@ -1,0 +1,113 @@
+{
+	"module": "lago",
+	"name": "Lago",
+	"title": "Usage Billing",
+	"category": "Productivity",
+	"version": "v1.59.0",
+	"installMethod": "download",
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "getlago/lago",
+	"description": "An open source metering and usage-based billing engine: usage events, plans, subscriptions, invoices and wallets.",
+	"hero": "a vast transparent water meter splitting streams of glowing usage drops into neatly stacked invoices. precise, fluid, financial",
+	"keywords": [
+		"billing",
+		"invoice",
+		"metering",
+		"pricing",
+		"saas",
+		"subscription",
+		"usage",
+		"wallet"
+	],
+	"proprietary": [
+		"Chargebee",
+		"Orb",
+		"Stripe Billing"
+	],
+	"default": {
+		"addLineInDirectory": "FallbackResource /index.html",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/",
+					"form": "form",
+					"arg1": "input[id=email]",
+					"arg2": "input[id=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				},
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "input[id=email]",
+					"arg2": "input[id=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"ruby",
+			"postgresql",
+			"redis",
+			"postfix",
+			"gotenberg"
+		],
+		"directoryIndex": "index.html",
+		"enabled": true,
+		"localPort": 9620,
+		"path": "/usr/local/modules/lago/front",
+		"permissions": [
+			"user"
+		],
+		"reset": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8254,
+				"path": "/graphql"
+			},
+			{
+				"type": "http",
+				"port": 8254,
+				"path": "/api/"
+			},
+			{
+				"type": "http",
+				"port": 8254,
+				"path": "/health"
+			},
+			{
+				"type": "ws",
+				"port": 8254,
+				"path": "/cable"
+			},
+			{
+				"type": "http",
+				"port": 8254,
+				"path": "/documents/"
+			},
+			{
+				"type": "http",
+				"port": 8254,
+				"path": "/rails/"
+			},
+			{
+				"type": "http",
+				"port": 8254,
+				"path": "/webhooks/"
+			}
+		],
+		"services": [
+			"lago",
+			"lagoworker",
+			"lagoclock"
+		],
+		"setup": true,
+		"setupRoot": true
+	}
+}

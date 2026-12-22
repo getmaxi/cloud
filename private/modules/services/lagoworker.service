@@ -1,0 +1,24 @@
+[Unit]
+Description=Lago worker
+After=network.target postgresql.service redis-server.service lago.service gotenberg.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/lago/api
+Environment=PATH=/usr/local/ruby-4.0/bin:/usr/local/bin:/usr/bin:/bin RAILS_ENV=production BUNDLE_DEPLOYMENT=1 BUNDLE_WITHOUT=development:test LD_PRELOAD=/usr/lib/aarch64-linux-gnu/libjemalloc.so.2 HOME=/disk/admin/modules/lago
+EnvironmentFile=/disk/admin/modules/lago/env
+# All the queues in one sidekiq (scripts/start.worker.sh), 3 threads instead of 10 for the memory
+Environment=SIDEKIQ_CONCURRENCY=3
+ExecStart=/usr/local/modules/lago/api/bin/bundle exec sidekiq -C config/sidekiq/sidekiq.yml
+
+[Install]
+WantedBy=multi-user.target
