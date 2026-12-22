@@ -128,15 +128,12 @@ foreach ($files as $file) {
 			$errorMsg[] = sprintf("ERROR: %s is removed (reset/%s.sh, noReset, resetRoot)\n", $k, $name);
 	if (isset($module["default"]["container"]))
 		array_push($modulesContainer, $name);
-	if (isset($module["default"]["services"]) && !file_exists($modulesPath . "/reset/" . $name . ".sh")) {
-		if ($name != "_core_" && $name != "frp" && $name != "betterauthstudio" && $name != "webssh2")
-		$errorMsg[] = sprintf("ERROR: service/reset: %s\n", $name);
-	}
 	if (isset($module["default"]["separateSquashfs"])) {
 		$ok = 0;
 		if (isset($module["default"]["container"]))
 			$ok = 1;
-		else if (isset($module["default"]["services"]) && file_exists($modulesPath . "/reset/" . $name . ".sh"))
+		// Its image downloaded by starting.php (503), mounted by img.sh: services woken once it is there, no reset needed
+		else if (isset($module["default"]["services"]))
 			$ok = 1;
 		if ($ok != 1)
 			$errorMsg[] = sprintf("ERROR: separateSquashfs: %s\n", $name);

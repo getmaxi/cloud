@@ -29,11 +29,9 @@
 		"dependencies": [],
 		"enabled": true,
 		"localPort": 9525,
-		"noReset": true,
 		"permissions": [
 			"user"
 		],
-		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
