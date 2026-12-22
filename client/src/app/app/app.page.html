@@ -46,7 +46,6 @@
 								<span class="inline-flex items-center px-3 py-1 rounded-full font-medium" [class]="global.colorWord(card.category)">{{LG(card.category)}}</span>
 								<span class="rounded bg-white/15 px-2 py-0.5 font-bold">{{card.web ? "WEB" : "CLI"}}</span>
 								<span *ngIf="!card.enabled" class="inline-flex items-center px-3 py-1 rounded-full font-medium" [class]="global.colorWord('_disabled_')">{{L("Disabled")}}</span>
-								<span *ngIf="card.enabled && card.notReady == 0 && card.installMethod === '?'" class="rounded-full bg-yellow-700/30 text-yellow-300 px-3 py-1 font-medium">{{L("Module not yet finished")}}</span>{{ card.installMethod}}
 								<span *ngIf="card.github != ''" class="inline-flex items-center gap-1 rounded-full bg-modernsecond px-3 py-1"><ion-icon name="logo-github"></ion-icon>{{global.formatCount(card.githubStars)}} ⭐</span>
 							</div>
 							<p class="mt-4 break-words leading-relaxed text-white/85">{{LMD(card.description)}}</p>
