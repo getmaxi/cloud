@@ -1,0 +1,39 @@
+{
+	"module": "gotenberg",
+	"name": "Gotenberg",
+	"title": "PDF Conversion",
+	"category": "Developer",
+	"version": "v9.16.0",
+	"installMethod": "download",
+	"web": false,
+	"database": "",
+	"github": "gotenberg/gotenberg",
+	"description": "An API converting HTML, URLs and Markdown to PDF with Chromium, used by other apps to render documents such as invoices.",
+	"hero": "a glowing printing press turning swirling web pages into crisp stacked paper sheets. industrious, precise, mechanical",
+	"keywords": [
+		"api",
+		"chromium",
+		"conversion",
+		"document",
+		"html",
+		"invoice",
+		"markdown",
+		"pdf",
+		"render"
+	],
+	"proprietary": [
+		"Adobe PDF Services",
+		"DocRaptor",
+		"PDFShift"
+	],
+	"default": {
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"services": [
+			"gotenberg"
+		],
+		"setup": true,
+		"setupRoot": true
+	}
+}

@@ -1,0 +1,36 @@
+[Unit]
+Description=Gotenberg
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/disk/admin/modules/gotenberg
+# As the image: the chromium of the system, its hyphenation data, its fonts (fontconfig of the module), no OpenTelemetry
+Environment=HOME=/disk/admin/modules/gotenberg LANG=C.UTF-8 LC_ALL=C.UTF-8 CHROMIUM_BIN_PATH=/usr/bin/chromium CHROMIUM_HYPHEN_DATA_DIR_PATH=/usr/local/modules/gotenberg/chromium-hyphen-data FONTCONFIG_FILE=/usr/local/modules/gotenberg/fonts/fonts.conf OTEL_TRACES_EXPORTER=none OTEL_METRICS_EXPORTER=none OTEL_LOGS_EXPORTER=none
+# Local API only. Chromium (--no-sandbox, as in the image) loads only the files of the request: no http(s) at all, stopped
+# after 5 idle minutes, 2 conversions at a time. No webhook nor download-from (outbound requests of the API)
+ExecStart=/usr/local/modules/gotenberg/bin/gotenberg --api-bind-ip=127.0.0.1 --api-port=8255 --chromium-deny-public-ips --chromium-deny-private-ips --chromium-idle-shutdown-timeout=5m --chromium-max-concurrency=2 --webhook-disable --api-disable-download-from
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/disk/admin/modules/gotenberg
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+IPAddressAllow=localhost
+IPAddressDeny=any
+
+[Install]
+WantedBy=multi-user.target
