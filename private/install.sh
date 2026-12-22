@@ -326,6 +326,7 @@ cp -a $PP/modules/services/* /etc/systemd/system/
 
 #Begin first install specific
 if [ $FIRSTINSTALL = 1 ]; then
+$PP/proprietary-ai.sh
 
 echo "################################"
 echo "Rootfs"
