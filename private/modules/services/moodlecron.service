@@ -1,0 +1,9 @@
+[Unit]
+Description=Moodle: cron (scheduled and ad hoc tasks)
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=www-data
+WorkingDirectory=/usr/local/modules/moodle
+ExecStart=/usr/bin/php admin/cli/cron.php --keep-alive=0

@@ -1,0 +1,70 @@
+{
+	"module": "moodle",
+	"name": "Moodle",
+	"title": "Learning Platform",
+	"category": "Knowledge",
+	"version": "5.3.2",
+	"installMethod": "download",
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "moodle/moodle",
+	"description": "A learning management system for creating online courses, quizzes, assignments and tracking learner progress.",
+	"hero": "an open book unfolding into a glowing virtual classroom with floating quizzes, badges and graduation caps. studious, bright, encouraging",
+	"keywords": [
+		"assignment",
+		"course",
+		"education",
+		"elearning",
+		"grade",
+		"learning",
+		"lms",
+		"quiz",
+		"school",
+		"teaching"
+	],
+	"proprietary": [
+		"Blackboard Learn",
+		"Canvas",
+		"D2L Brightspace"
+	],
+	"default": {
+		"addLineInDirectory": "AllowOverride None\n\t\tFallbackResource /r.php\n\t\tphp_value max_input_vars 5000\n\t\tphp_value upload_max_filesize 256M\n\t\tphp_value post_max_size 256M",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login/index.php",
+					"form": "form[id=login]",
+					"arg1": "input[id=username]",
+					"arg2": "input[id=password]",
+					"arg3": "button[id=loginbtn]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/login/index.php",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"postfix"
+		],
+		"directoryIndex": "index.php",
+		"enabled": true,
+		"localPort": 9610,
+		"path": "/usr/local/modules/moodle/public",
+		"permissions": [
+			"user"
+		],
+		"reset": true,
+		"setup": true,
+		"setupRoot": true
+	}
+}
