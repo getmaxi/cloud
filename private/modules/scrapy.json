@@ -1,0 +1,32 @@
+{
+	"module": "scrapy",
+	"name": "Scrapy",
+	"title": "Web Scraper",
+	"category": "Developer",
+	"version": "2.20.0",
+	"installMethod": "pip",
+	"web": false,
+	"database": "",
+	"github": "scrapy/scrapy",
+	"description": "A fast web crawling and scraping framework for extracting structured data from websites with Python spiders.",
+	"hero": "a swarm of tiny mechanical spiders crawling across a web of glowing pages, carrying data crystals back to a hive. industrious, clever, intricate",
+	"keywords": [
+		"crawler",
+		"extraction",
+		"framework",
+		"python",
+		"scraping",
+		"spider",
+		"web"
+	],
+	"proprietary": [
+		"Apify",
+		"Octoparse",
+		"ParseHub"
+	],
+	"default": {
+		"cmds": [
+			"/usr/local/bin/scrapy"
+		]
+	}
+}
