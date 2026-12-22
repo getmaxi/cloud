@@ -1,0 +1,70 @@
+{
+	"module": "bagisto",
+	"name": "Bagisto",
+	"title": "Online Marketplace",
+	"category": "Productivity",
+	"version": "v2.5.3",
+	"installMethod": "download",
+	"web": true,
+	"database": "MySQL",
+	"github": "bagisto/bagisto",
+	"description": "An e-commerce platform built with Laravel for online stores and multi-vendor marketplaces, with catalog, orders and promotions.",
+	"hero": "a lively open-air marketplace of floating storefront stalls linked by glowing paths, parcels drifting between them. vibrant, bustling, modern",
+	"keywords": [
+		"catalog",
+		"checkout",
+		"ecommerce",
+		"laravel",
+		"marketplace",
+		"order",
+		"product",
+		"shop",
+		"store"
+	],
+	"proprietary": [
+		"BigCommerce",
+		"Magento Commerce",
+		"Shopify"
+	],
+	"default": {
+		"addConfigBegin": "# r->uri of the login page kept for the autologin of mod_app (not rewritten to /index.php by .htaccess)\n\tAliasMatch ^/admin/login$ /usr/local/modules/bagisto/public/index.php",
+		"addLineInDirectory": "AllowOverride FileInfo Options=MultiViews,Indexes,FollowSymLinks",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/admin/login",
+					"form": "form",
+					"arg1": "input[id=email]",
+					"arg2": "input[id=password]",
+					"arg3": "button:not([type=button])",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/admin/login",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"postfix"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"localPort": 9616,
+		"path": "/usr/local/modules/bagisto/public",
+		"permissions": [
+			"user"
+		],
+		"reset": true,
+		"setup": true,
+		"setupRoot": true
+	}
+}
