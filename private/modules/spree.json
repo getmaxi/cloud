@@ -1,0 +1,87 @@
+{
+	"module": "spree",
+	"name": "Spree Commerce",
+	"title": "Commerce Platform",
+	"category": "Productivity",
+	"version": "v6.1.1",
+	"installMethod": "download",
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "spree/spree",
+	"description": "A headless commerce platform with REST APIs and a React admin dashboard for online stores, B2B and marketplaces.",
+	"hero": "a towering modular warehouse of glowing product crates sorted by robotic arms into storefront windows worldwide. ambitious, precise, global",
+	"keywords": [
+		"api",
+		"b2b",
+		"catalog",
+		"checkout",
+		"ecommerce",
+		"headless",
+		"marketplace",
+		"order",
+		"rails",
+		"store"
+	],
+	"proprietary": [
+		"BigCommerce",
+		"Salesforce Commerce Cloud",
+		"Shopify Plus"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/dashboard/",
+					"form": "form",
+					"arg1": "input[id=email]",
+					"arg2": "input[id=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				},
+				{
+					"url": "/dashboard/login",
+					"form": "form",
+					"arg1": "input[id=email]",
+					"arg2": "input[id=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/v3/admin/auth/login",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"ruby",
+			"postgresql"
+		],
+		"enabled": true,
+		"homepage": "/dashboard/",
+		"localPort": 9619,
+		"permissions": [
+			"user"
+		],
+		"reset": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8253,
+				"path": "/"
+			}
+		],
+		"services": [
+			"spree"
+		],
+		"setup": true,
+		"setupRoot": true
+	}
+}
