@@ -181,8 +181,8 @@ else
 	if [ -f "$CSV" ]; then
 		DURATION=$(($(date +%s) - START))
 		cat "$OUT"
-		# Stats after a 15s sleep: duration, ret, memory, active/total, output errors
-		sleep 15
+		# Stats after a 1s sleep: duration, ret, memory, active/total, output errors
+		sleep 1
 		ACTIVE=0
 		TOTAL=0
 		KB=0
