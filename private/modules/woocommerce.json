@@ -1,0 +1,68 @@
+{
+	"module": "woocommerce",
+	"name": "WooCommerce",
+	"title": "Online Shop",
+	"category": "Productivity",
+	"version": "11.4.1",
+	"installMethod": "download",
+	"web": true,
+	"database": "MySQL",
+	"github": "woocommerce/woocommerce",
+	"description": "An e-commerce store built on WordPress for selling physical and digital products with payments and shipping.",
+	"hero": "a friendly shop storefront unfolding from a blog page, shelves of products and a glowing checkout counter. welcoming, entrepreneurial, warm",
+	"keywords": [
+		"cart",
+		"checkout",
+		"ecommerce",
+		"order",
+		"product",
+		"shop",
+		"store",
+		"wordpress"
+	],
+	"proprietary": [
+		"BigCommerce",
+		"Shopify",
+		"Squarespace Commerce"
+	],
+	"default": {
+		"addLineInDirectory": "AllowOverride None\n\t\tFallbackResource /index.php\n\t\tphp_value upload_max_filesize 64M\n\t\tphp_value post_max_size 64M",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/wp-login.php",
+					"form": "form[id=loginform]",
+					"arg1": "input[id=user_login]",
+					"arg2": "input[id=user_pass]",
+					"arg3": "input[id=wp-submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/wp-login.php",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql"
+		],
+		"directoryIndex": "index.php",
+		"enabled": true,
+		"followSymLinks": true,
+		"localPort": 9614,
+		"path": "/usr/local/modules/woocommerce",
+		"permissions": [
+			"user"
+		],
+		"reset": true,
+		"setup": true,
+		"setupRoot": true
+	}
+}
