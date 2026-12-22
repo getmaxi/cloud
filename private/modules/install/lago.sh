@@ -23,6 +23,10 @@ bundle config set --local without development:test
 bundle config set --local build.nokogiri --use-system-libraries
 bundle install -j 4 || exit 1
 echo "$VERSION" > LAGO_VERSION
+# Single-mode puma closes the (unused) Kafka producer in its SIGTERM trap, where Mutex#synchronize raises: every stop exited 1
+# (failed unit, OnFailure). Closed from a thread, allowed in a trap
+sed -i 's|^    ::Karafka.producer.close$|    Thread.new { ::Karafka.producer.close }.join|' config/puma.rb
+grep -q "Thread.new { ::Karafka.producer.close }.join" config/puma.rb || exit 1
 
 cd /home/ai/build/$MODULE/front
 PNPMV=$(jq -r .packageManager package.json | sed "s/^pnpm@//; s/+.*//")
