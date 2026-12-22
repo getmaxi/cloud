@@ -88,6 +88,14 @@ NAME=$1
 case "$NAME" in
 	""|*[!a-z0-9_-]*) echo "Invalid name"; exit 1;;
 esac
+# separateSquashfs module (or a dependency) without its image (empty mount point): its reset script would run without its
+# files and succeed. The app downloads it first (img.sh -d), the setup skips it
+for M in "$NAME" $(jq -r --arg m "$NAME" '.[$m].dependencies // [] | .[]' "$PP/web/assets/modulesdefault.json"); do
+	if jq -e --arg m "$M" '.[$m].separateSquashfs == true' "$PP/web/assets/modulesdefault.json" > /dev/null && [ -z "$(ls -A "/usr/local/modules/$M" 2> /dev/null)" ]; then
+		echo "The image of $M is missing: img.sh -d $M"
+		exit 1
+	fi
+done
 if [ $DEPENDENCIES = 1 ]; then
 	LIST2=`jq -r ".\"$NAME\".dependencies // [] | join(\" \")" $PP/web/assets/modulesdefault.json 2> /dev/null`
 	for tt in $LIST2; do

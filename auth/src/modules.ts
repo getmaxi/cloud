@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync, existsSync, readFileSync, readdirSync, renameSync, chmodSync, statSync } from "fs";
 import { execFile, spawn } from "child_process";
 import { createInterface } from "readline";
-import { pbkdf2Sync, X509Certificate } from "crypto";
+import { pbkdf2Sync, randomBytes, X509Certificate } from "crypto";
 import { watch } from "chokidar";
 import { buildApache2Conf, buildApache2ConfBeforeSetup } from "./apache2";
 import { appSend, broadcast } from "./websocket";
@@ -477,6 +477,22 @@ export function imgToken(token, name) {
 	imgTokens.set(token, { module:name, exp:now + 10 * 60 * 1000 });
 }
 
+// Images missing for a reset from the app (the module and its dependencies), each with its size to download (0: maxi.cloud
+// not reachable) and a token for the EventSource of /auth/img. Asked by an admin before the reset, which refuses them
+export async function imgList(name: string) {
+	const modulesDefault = jsonRead(modulesDefaultPath) ?? {};
+	const out: { module:string, size:number, t:string }[] = [];
+	for (const n of [...suspendClosure(modulesDefault, name), name]) {
+		if (!imgMissing(n, modulesDefault[n]))
+			continue;
+		const m = (await capture("sudo", [IMG_PATH, "-s", n])).match(/^size (\d+)$/m);
+		const t = randomBytes(16).toString("hex");
+		imgToken(t, n);
+		out.push({ module:n, size:m ? Number(m[1]) : 0, t });
+	}
+	return out;
+}
+
 function imgSend(res, event: string, data) {
 	res.write("event: " + event + "\ndata: " + JSON.stringify(data) + "\n\n");
 }
@@ -585,19 +601,31 @@ function setupDone(modules, name: string): boolean {
 	return true;
 }
 
+// Its image or the image of a dependency not on the box (_os_.img): skipped without an attempt counted, set up from the
+// app after the download (first click)
+const setupImgSkipped = new Set<string>();
+function setupImgMissing(modulesDefault, name: string): boolean {
+	if (![...suspendClosure(modulesDefault, name), name].some((n) => imgMissing(n, modulesDefault[n])))
+		return false;
+	if (!setupImgSkipped.has(name))
+		console.log("Setup " + name + ": skipped, image missing");
+	setupImgSkipped.add(name);
+	return true;
+}
+
 async function setupLoop(counter: { i:number }, total: number, _core_, modulesDefault, modules, fqdn: string[], priority: boolean) {
 	for (const [name, elModule] of Object.entries<any>(modulesDefault ?? {})) {
 		if (!has(elModule, "setup") || has(elModule, "setupPriority") != priority)
 			continue;
 		for (const dep of dependencies(elModule)) {
 			const elModuleDep = modulesDefault[dep];
-			if (has(elModuleDep, "setup") && !setupDone(modules, dep)) {
+			if (has(elModuleDep, "setup") && !setupDone(modules, dep) && !setupImgMissing(modulesDefault, dep)) {
 				await setupOne(counter.i++, total, dep, has(elModuleDep, "setupRoot") ? 1 : 0, modules);
 				buildApache2Conf(_core_, modulesDefault, modules, fqdn);
 				await serviceAction("apache2.service", "ReloadOrRestartUnit");
 			}
 		}
-		if (!setupDone(modules, name)) {
+		if (!setupDone(modules, name) && !setupImgMissing(modulesDefault, name)) {
 			await setupOne(counter.i++, total, name, has(elModule, "setupRoot") ? 1 : 0, modules);
 			buildApache2Conf(_core_, modulesDefault, modules, fqdn);
 			await serviceAction("apache2.service", "ReloadOrRestartUnit");

@@ -294,6 +294,8 @@ async openModuleClick(event, identifier:number|string) {
 			if (this.modulesData[id].notReady == 3)
 				this.presentToast("The module is being set up. Please wait...", "warning");
 			else {
+				if (!await this.imgDownload(id))
+					return;
 				this.presentToast("The setup for the module '" + this.modulesData[id].name + "' has started. You will be notified of completion.", "info", {}, true);
 				this.modulesData[id].notReady = 3;
 				this.refreshUI.next("refresh");
@@ -322,10 +324,67 @@ async moduleReset_(id) {
 async moduleReset(id) {
 	if (await this.presentQuestion("Reset " + this.modulesData[id].name + " (" + this.modulesData[id].title + ")", "WARNING! All data will be lost", "Are you sure to reset this app?"))
 		if (await this.presentQuestion("Reset \"" + this.modulesData[id].title + "\" (" + this.modulesData[id].name + ")", "WARNING! All data will be lost", "This is your last chance. All data of this app will be erased and won't be recoverable. Are you absolutely sure to reset this module?")) {
+			if (!await this.imgDownload(id))
+				return;
 			this.presentToast("The module '" + this.modulesData[id].name + "' is being resetted. You will be notified of completion.", "info", {}, true);
 			this.modulesData[id]["notReady"] = 1;
 			this.moduleReset_(id);
 		}
+}
+
+// Disk (separateSquashfs image) of the app or of an app it needs not on the box: asks to download it and follows the download
+// like starting.php (/_app_/auth/img). false: refused, cancelled or failed, the reset doesn't run (reset.sh refuses it anyway)
+async imgDownload(id): Promise<boolean> {
+	const ret = await this.httpClient.post("/_app_/auth/module/img", JSON.stringify({ module:this.modulesData[id].module }), { headers:{ "content-type": "application/json" } }).toPromise();
+	this.consolelog(2, "Auth module-img: ", ret);
+	const missing = ret?.["missing"] ?? [];
+	if (missing.length == 0)
+		return true;
+	const size = missing.reduce((total, el) => total + el.size, 0);
+	const names = missing.map((el) => el.module).join(", ");
+	if (!await this.presentQuestion("Download " + this.modulesData[id].name, "Disk of " + names + " not present", "The disk of " + names + " is not on this box" + (size > 0 ? " (" + Math.ceil(size / 1048576) + " MB)" : "") + ". It must be downloaded before the setup of the app.\nDownload it now?"))
+		return false;
+	for (const el of missing)
+		if (!await this.imgFollow(el))
+			return false;
+	return true;
+}
+
+// Progress of the download of one image: done once mounted. Cancel stops it a few seconds later, the next one resumes it
+async imgFollow(el): Promise<boolean> {
+	let ok = false;
+	const alert = await this.alertCtrl.create({
+		cssClass: "modern-alert white-space-pre-wrap",
+		header: "Downloading " + el.module,
+		message: "Starting...",
+		backdropDismiss: false,
+		buttons: [{ text:"Cancel", role:"cancel" }]
+	});
+	const source = new EventSource("/_app_/auth/img?t=" + el.t);
+	const fail = (message) => {
+		source.close();
+		alert.message = "Download failed: " + message;
+		alert.buttons = [{ text:"Close", role:"cancel" }];
+	};
+	source.addEventListener("progress", (e) => {
+		const d = JSON.parse((e as MessageEvent).data);
+		const p = d.size > 0 ? Math.min(100, Math.floor(d.done * 100 / d.size)) : 0;
+		alert.message = p + "%" + (d.size > 0 ? " (" + Math.floor(d.done / 1048576) + " / " + Math.floor(d.size / 1048576) + " MB)" : "");
+	});
+	source.addEventListener("done", () => {
+		ok = true;
+		alert.dismiss();
+	});
+	source.addEventListener("fail", (e) => fail(JSON.parse((e as MessageEvent).data).message));
+	// Refused (token expired, better-auth restarted); a network loss reconnects by itself
+	source.onerror = () => {
+		if (source.readyState === EventSource.CLOSED)
+			fail("connection lost, try again");
+	};
+	await alert.present();
+	await alert.onDidDismiss();
+	source.close();
+	return ok;
 }
 
 async moduleRefresh(id) {

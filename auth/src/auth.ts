@@ -13,7 +13,7 @@ import { sendMagicLinkEmail, sendVerificationEmail, sendPasswordResetVerificatio
 import { folderAndChildren } from "./tree";
 import { Mmdb } from "./mmdb";
 import { communicationReceive } from "./communication";
-import { modulesInitA2o, wifiAddActivate, wifiStatus } from "./modules";
+import { imgList, modulesInitA2o, wifiAddActivate, wifiStatus } from "./modules";
 import { broadcast } from "./websocket";
 import { webPath, jsonRead } from "./common";
 import { aiCredentials, aiRemaining, aiRoutes } from "./aiproxy";
@@ -810,6 +810,18 @@ function extraEndpoints(): BetterAuthPlugin {
 				if (!ret)
 					broadcast({ a:"status", module:ctx.body.module, state:"error" });
 				return Response.json({ status:ret ? "success" : "error", log:output }, { status:200 });
+			}),
+
+			// Images to download before the reset of a separateSquashfs module (or of its dependencies), followed by the app on /auth/img
+			moduleImg: createAuthEndpoint("/module/img", {
+				method: "POST",
+				use: [sensitiveSessionMiddleware]
+			}, async(ctx) => {
+				if (ctx.context.session?.user?.role != "admin")
+					return Response.json({ status:"error" }, { status:200 });
+				if (typeof ctx.body.module != "string" || !/^[0-9a-z]+$/.test(ctx.body.module))
+					return Response.json({ status:"error" }, { status:200 });
+				return Response.json({ status:"success", missing:await imgList(ctx.body.module) }, { status:200 });
 			}),
 
 			moduleConfig: createAuthEndpoint("/module/config", {
