@@ -4,14 +4,15 @@ import { IonicModule } from '@ionic/angular';
 import { JoyrideModule } from 'ngx-joyride';
 import { ModernbarComponent } from './modernbar/modernbar.component';
 import { FooterComponent } from './footer/footer.component';
-import { DownloadComponent } from './download/download.component';
+import { DownloadMacComponent } from './downloadMac/downloadMac.component';
+import { DownloadPi5Component } from './downloadPi5/downloadPi5.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 
 @NgModule({
-	declarations: [LongPressDirective, ModernbarComponent, FooterComponent, DownloadComponent],
-	exports: [LongPressDirective,ModernbarComponent, FooterComponent, DownloadComponent],
+	declarations: [LongPressDirective, ModernbarComponent, FooterComponent, DownloadMacComponent, DownloadPi5Component],
+	exports: [LongPressDirective,ModernbarComponent, FooterComponent, DownloadMacComponent, DownloadPi5Component],
 	imports: [IonicModule, CommonModule, JoyrideModule.forRoot(), FormsModule, RouterModule]
 })
 export class ComponentsModule {}

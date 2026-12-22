@@ -20,7 +20,7 @@
 				<section class="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
 					<article class="relative flex flex-col overflow-hidden rounded-2xl border border-red-400/50 bg-modernsecond shadow-2xl ring-1 ring-red-400/20">
 						<div class="relative aspect-video">
-							<img src="assets/images/offer-pi5.jpg" alt="mAxI Free (Pi5)" (click)="download.open()" class="h-full w-full object-cover cursor-pointer">
+							<img src="assets/images/offer-pi5.jpg" alt="mAxI Free (Pi5)" (click)="downloadPi5.open()" class="h-full w-full object-cover cursor-pointer">
 							<span class="absolute right-4 top-4 rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white shadow-lg">{{L("Recommended")}}</span>
 						</div>
 						<div class="flex flex-1 flex-col p-6">
@@ -175,7 +175,7 @@
 				<!-- FAQ end -->
 			</div>
 		</main>
-		<app-download #download></app-download>
+		<app-downloadpi5 #downloadPi5></app-downloadpi5>
 		<app-footer class="mt-auto" [PreBuyExperience]=true></app-footer>
 	</div>
 </div>

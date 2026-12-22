@@ -12,7 +12,7 @@
 				<section class="grid gap-5 lg:grid-cols-3">
 					<article class="relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-modernsecond shadow-2xl">
 						<div class="relative aspect-video">
-							<img src="assets/images/offer-pi5.jpg" alt="mAxI Free (Pi5)" (click)="download.open()" class="h-full w-full object-cover cursor-pointer">
+							<img src="assets/images/offer-pi5.jpg" alt="mAxI Free (Pi5)" (click)="downloadPi5.open()" class="h-full w-full object-cover cursor-pointer">
 						</div>
 						<div class="flex flex-1 flex-col p-6">
 							<h2 class="text-xl font-semibold">m<span class="font-bold text-red-600">A</span>x<span class="font-[monospace] font-bold text-red-600">I</span> {{L("Free")}} (Pi5)</h2>
@@ -24,7 +24,7 @@
 								<li class="flex gap-2"><span class="text-emerald-400">✓</span>{{L("Free domain hosting and SSL")}}</li>
 								<li class="flex gap-2"><span class="text-emerald-400">✓</span>{{L("Reachable from anywhere with your own address")}}</li>
 							</ul>
-							<a (click)="download.open()" class="cursor-pointer mt-6 block rounded-xl bg-white px-4 py-3 text-center text-sm font-semibold text-slate-950 hover:bg-slate-200">{{L("Download now!")}}</a>
+							<a (click)="downloadPi5.open()" class="cursor-pointer mt-6 block rounded-xl bg-white px-4 py-3 text-center text-sm font-semibold text-slate-950 hover:bg-slate-200">{{L("Download now!")}}</a>
 						</div>
 					</article>
 					<article class="relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-modernsecond shadow-2xl">
@@ -74,7 +74,7 @@
 		} @else {
 		<iframe id="iframeLaunch" [src]="safeUrl" class="mt-4 min-h-[calc(100dvh-12rem)] w-full flex-1 border-0 bg-modernsecond"></iframe>
 		}
-		<app-download #download></app-download>
+		<app-downloadpi5 #downloadPi5></app-downloadpi5>
 		<app-footer class="mt-auto"></app-footer>
 	</div>
 </div>
