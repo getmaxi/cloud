@@ -33,10 +33,6 @@ if [ "m`id -u`" != "m0" ]; then
 	echo "You need to be root"
 	exit 0
 fi
-if [ ! -b ${DISK}1 ]; then
-	echo "No ${DISK}1..."
-	exit 0
-fi
 if [ $FORCE = 0 ]; then
 	if [ "m`blockdev --getsize64 ${DISK}`" != "m128035676160" ]; then
 		echo "Disk doesn't have the usual size. Are you sure? You can force with option -z"
