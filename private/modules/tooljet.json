@@ -68,7 +68,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -91,7 +90,6 @@
 		"services": [
 			"tooljet",
 			"tooljetpostgrest"
-		],
-		"setup": true
+		]
 	}
 }

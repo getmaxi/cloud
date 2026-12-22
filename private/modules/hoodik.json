@@ -32,7 +32,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -43,7 +42,6 @@
 		],
 		"services": [
 			"hoodik"
-		],
-		"setup": true
+		]
 	}
 }

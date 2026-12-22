@@ -67,7 +67,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -80,7 +79,6 @@
 		"services": [
 			"openproject",
 			"openprojectworker"
-		],
-		"setup": true
+		]
 	}
 }

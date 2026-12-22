@@ -33,7 +33,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -43,7 +42,6 @@
 		],
 		"services": [
 			"portkey"
-		],
-		"setup": true
+		]
 	}
 }

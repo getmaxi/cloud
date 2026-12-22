@@ -31,7 +31,6 @@
 		"localPort": 9445,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -42,7 +41,6 @@
 		],
 		"services": [
 			"fail2banui"
-		],
-		"setup": true
+		]
 	}
 }

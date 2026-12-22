@@ -75,7 +75,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -91,7 +90,6 @@
 		"separateSquashfs": true,
 		"services": [
 			"openwebui"
-		],
-		"setup": true
+		]
 	}
 }

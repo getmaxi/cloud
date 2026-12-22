@@ -97,18 +97,21 @@ foreach ($files as $file) {
 		$errorMsg[] = sprintf("ERROR: backdrop: %s\n", $name);
 	if (!file_exists($modulesPath . "/images/" . $name . ".poster.jpg"))
 		$errorMsg[] = sprintf("ERROR: poster: %s\n", $name);
-	if (isset($module["default"]["setup"]) && !file_exists($modulesPath . "/reset/" . $name . ".sh"))
-		$errorMsg[] = sprintf("ERROR: reset: %s\n", $name);
-	if (isset($module["default"]["setup"]) && !isset($module["default"]["dependencies"]))
+	// setup and reset are not in the json: given by reset/<name>.sh, reset (the Reset button) unless noReset
+	$hasReset = file_exists($modulesPath . "/reset/" . $name . ".sh");
+	foreach (array("noReset", "resetRoot", "setupPriority") as $k)
+		if (isset($module["default"][$k]) && !$hasReset)
+			$errorMsg[] = sprintf("ERROR: %s without reset/%s.sh\n", $k, $name);
+	if ($hasReset && !isset($module["default"]["dependencies"]))
 		$errorMsg[] = sprintf("ERROR: setup: %s\n", $name);
 	// The version names the image /disk/fs/img/<name>-<version>.img (firmware.sh, img.sh, container.sh, better-auth): file-name safe
 	if (!preg_match("/^[A-Za-z0-9._+-]*$/", $module["version"] ?? ""))
 		$errorMsg[] = sprintf("ERROR: version: %s %s\n", $name, $module["version"]);
 	if (file_exists($modulesPath . "/install/" . $name . ".sh"))
 		array_push($modulesInstall, $name);
-	if (isset($module["default"]["setup"]))
+	if ($hasReset)
 		array_push($modulesSetup, $name);
-	if (isset($module["default"]["reset"]))
+	if ($hasReset && !isset($module["default"]["noReset"]))
 		array_push($modulesReset, $name);
 	if (isset($module["default"]["separateSquashfs"]))
 		array_push($modulesSeparateSquashfs, $name);
@@ -120,6 +123,9 @@ foreach ($files as $file) {
 	foreach (array("hibernation", "suspend", "setupDependencies") as $k)
 		if (isset($module["default"][$k]))
 			$errorMsg[] = sprintf("ERROR: %s is removed (suspendNever, dependencies): %s\n", $k, $name);
+	foreach (array("setup", "reset", "setupRoot") as $k)
+		if (isset($module["default"][$k]))
+			$errorMsg[] = sprintf("ERROR: %s is removed (reset/%s.sh, noReset, resetRoot)\n", $k, $name);
 	if (isset($module["default"]["container"]))
 		array_push($modulesContainer, $name);
 	if (isset($module["default"]["services"]) && !file_exists($modulesPath . "/reset/" . $name . ".sh")) {
@@ -164,6 +170,8 @@ foreach ($files as $file) {
 			$module["githubLanguage"] = $cacheGithub[$name]["githubLanguage"];
 		}
 	$modulesDefault[$name] = $module["default"];
+	if ($hasReset && !isset($module["default"]["noReset"]))
+		$modulesDefault[$name]["resetAllowed"] = true;
 	if ($noContainer && isset($modulesDefault[$name]["services"]) && isset($modulesDefault[$name]["container"]))
 		unset($modulesDefault[$name]["container"]);
 	if ($module["web"] == true)

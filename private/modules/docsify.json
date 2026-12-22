@@ -35,8 +35,6 @@
 		"path": "/disk/admin/modules/docsify",
 		"permissions": [
 			"public"
-		],
-		"reset": true,
-		"setup": true
+		]
 	}
 }

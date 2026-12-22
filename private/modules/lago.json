@@ -30,16 +30,7 @@
 		"autoLogin": {
 			"inject": [
 				{
-					"url": "/",
-					"form": "form",
-					"arg1": "input[id=email]",
-					"arg2": "input[id=password]",
-					"arg3": "button[type=submit]",
-					"val1": 1,
-					"val2": 2
-				},
-				{
-					"url": "/login",
+					"url": "/index.html",
 					"form": "form",
 					"arg1": "input[id=email]",
 					"arg2": "input[id=password]",
@@ -49,6 +40,11 @@
 				}
 			]
 		},
+		"autoLoginNoGzip": [
+			"^/$",
+			"^/login$",
+			"^/index.html$"
+		],
 		"config": true,
 		"dependencies": [
 			"ruby",
@@ -64,7 +60,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -107,7 +102,6 @@
 			"lago",
 			"lagoworker",
 			"lagoclock"
-		],
-		"setup": true
+		]
 	}
 }

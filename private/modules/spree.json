@@ -70,7 +70,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -81,7 +80,6 @@
 		],
 		"services": [
 			"spree"
-		],
-		"setup": true
+		]
 	}
 }

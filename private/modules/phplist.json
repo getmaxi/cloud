@@ -66,8 +66,6 @@
 		"path": "/usr/local/modules/phplist/public_html",
 		"permissions": [
 			"user"
-		],
-		"reset": true,
-		"setup": true
+		]
 	}
 }

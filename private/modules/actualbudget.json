@@ -32,7 +32,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -44,7 +43,6 @@
 		"services": [
 			"actualbudget"
 		],
-		"setup": true,
 		"autoLogin": {
 			"inject": [
 				{

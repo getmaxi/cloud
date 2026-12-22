@@ -62,7 +62,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -79,7 +78,6 @@
 		"services": [
 			"maybe",
 			"maybeworker"
-		],
-		"setup": true
+		]
 	}
 }

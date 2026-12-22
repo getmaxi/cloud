@@ -33,7 +33,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -45,7 +44,6 @@
 		"services": [
 			"radicale"
 		],
-		"setup": true,
 		"suspendNever": true
 	}
 }

@@ -32,7 +32,6 @@
 		"localPort": 9606,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -48,7 +47,6 @@
 		"services": [
 			"zigbee2mqtt"
 		],
-		"setup": true,
 		"suspendNever": true
 	}
 }

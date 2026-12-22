@@ -33,7 +33,6 @@
 		"localPort": 9483,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -43,7 +42,6 @@
 		],
 		"services": [
 			"lidarr"
-		],
-		"setup": true
+		]
 	}
 }

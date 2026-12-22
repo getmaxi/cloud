@@ -73,7 +73,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -84,7 +83,6 @@
 		"separateSquashfs": true,
 		"services": [
 			"librechat"
-		],
-		"setup": true
+		]
 	}
 }

@@ -30,7 +30,6 @@
 		"localPort": 9586,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -40,7 +39,6 @@
 		],
 		"services": [
 			"transmission-daemon"
-		],
-		"setup": true
+		]
 	}
 }

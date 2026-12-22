@@ -33,7 +33,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -44,7 +43,6 @@
 		],
 		"services": [
 			"vaultwarden"
-		],
-		"setup": true
+		]
 	}
 }

@@ -43,7 +43,6 @@
 		"localPort": 9518,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -59,7 +58,6 @@
 		"separateSquashfs": true,
 		"services": [
 			"openclaw"
-		],
-		"setup": true
+		]
 	}
 }

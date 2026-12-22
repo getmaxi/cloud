@@ -54,7 +54,6 @@
 		"localPort": 9600,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -65,7 +64,6 @@
 		],
 		"services": [
 			"wgdashboard"
-		],
-		"setup": true
+		]
 	}
 }

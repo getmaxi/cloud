@@ -40,8 +40,6 @@
 		"permissions": [
 			"public"
 		],
-		"reset": true,
-		"setup": true,
 		"setupPriority": true
 	}
 }

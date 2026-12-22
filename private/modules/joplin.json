@@ -55,7 +55,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -67,7 +66,6 @@
 		"separateSquashfs": true,
 		"services": [
 			"joplin"
-		],
-		"setup": true
+		]
 	}
 }

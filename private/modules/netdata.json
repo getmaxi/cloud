@@ -29,6 +29,7 @@
 		"dependencies": [],
 		"enabled": true,
 		"localPort": 9507,
+		"noReset": true,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,
@@ -41,7 +42,6 @@
 		],
 		"services": [
 			"netdata"
-		],
-		"setup": true
+		]
 	}
 }

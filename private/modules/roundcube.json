@@ -61,8 +61,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
-		"setup": true,
 		"setupPriority": true,
 		"suspendNever": true
 	}

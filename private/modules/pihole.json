@@ -31,7 +31,6 @@
 		"localPort": 9538,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -43,7 +42,6 @@
 		"services": [
 			"pihole-FTL"
 		],
-		"setup": true,
 		"addConfigBegin": "# FTL serves only its webserver.domain (pi.hole) and IP host names: 403 otherwise\n\tProxyPreserveHost Off"
 	}
 }

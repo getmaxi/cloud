@@ -31,7 +31,6 @@
 		"localPort": 9573,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -41,7 +40,6 @@
 		],
 		"services": [
 			"sonarr"
-		],
-		"setup": true
+		]
 	}
 }

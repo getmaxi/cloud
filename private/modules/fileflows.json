@@ -32,7 +32,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -48,7 +47,6 @@
 		],
 		"services": [
 			"fileflows"
-		],
-		"setup": true
+		]
 	}
 }

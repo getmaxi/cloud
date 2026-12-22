@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from "fs";
-import { adminPath, has, num, children, printArray, suspendable, suspendClosure, osContainerized } from "./common";
+import { adminPath, has, num, children, printArray, suspendable, suspendClosure, osContainerized, resetExists } from "./common";
 
 //Variables
 const apache2Path = adminPath + "apache2/";
@@ -128,7 +128,7 @@ function macroModule(name: string, _core_, elModule, elModule2, grantLocal: bool
 	const path = has(elModule, "path") ? elModule.path : "/usr/local/modules/" + name;
 	let m = "<Macro Macro_" + name + ">\n\tAppModuleName " + name + "\n\tUse Macro_Redirect " + name + "\n";
 	const elEnabled = has(elModule2, "enabled") ? elModule2.enabled : elModule.enabled;
-	const ready = !has(elModule, "setup") || has(elModule2, "setupDone");
+	const ready = !resetExists(name) || has(elModule2, "setupDone");
 	// security.includeTorrent == false: torrent modules are redirected to disabled.php as if disabled
 	const torrentBlocked = _core_.security?.includeTorrent === false && elModule.category === "Torrent";
 	if (elEnabled === true && ready && !torrentBlocked) {

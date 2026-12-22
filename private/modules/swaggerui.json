@@ -36,8 +36,6 @@
 		"path": "/disk/admin/modules/swaggerui",
 		"permissions": [
 			"public"
-		],
-		"reset": true,
-		"setup": true
+		]
 	}
 }

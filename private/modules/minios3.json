@@ -33,6 +33,7 @@
 		"enabled": true,
 		"homepage": "/_status.php",
 		"localPort": 9503,
+		"noReset": true,
 		"permissions": [
 			"user"
 		],
@@ -42,7 +43,6 @@
 				"port": 9000,
 				"path": "/"
 			}
-		],
-		"setup": true
+		]
 	}
 }

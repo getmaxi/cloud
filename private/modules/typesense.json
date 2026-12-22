@@ -34,14 +34,12 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
 				"port": 8108,
 				"path": "/"
 			}
-		],
-		"setup": true
+		]
 	}
 }

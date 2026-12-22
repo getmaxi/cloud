@@ -57,8 +57,6 @@
 		"permissions": [
 			"hardware"
 		],
-		"reset": true,
-		"resetRoot": true,
-		"setup": true
+		"resetRoot": true
 	}
 }

@@ -59,8 +59,6 @@
 		"permissions": [
 			"hardware",
 			"user"
-		],
-		"reset": true,
-		"setup": true
+		]
 	}
 }

@@ -32,7 +32,6 @@
 		"localPort": 9579,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -42,7 +41,6 @@
 		],
 		"services": [
 			"syncthing"
-		],
-		"setup": true
+		]
 	}
 }

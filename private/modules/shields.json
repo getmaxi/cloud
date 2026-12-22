@@ -28,7 +28,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -38,7 +37,6 @@
 		],
 		"services": [
 			"shields"
-		],
-		"setup": true
+		]
 	}
 }

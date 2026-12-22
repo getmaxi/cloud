@@ -62,7 +62,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -78,7 +77,6 @@
 		],
 		"services": [
 			"photoview"
-		],
-		"setup": true
+		]
 	}
 }

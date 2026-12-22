@@ -37,8 +37,6 @@
 			"user"
 		],
 		"config": true,
-		"reset": true,
-		"resetRoot": true,
-		"setup": true
+		"resetRoot": true
 	}
 }

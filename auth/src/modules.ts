@@ -6,7 +6,7 @@ import { watch } from "chokidar";
 import { buildApache2Conf, buildApache2ConfBeforeSetup } from "./apache2";
 import { appSend, broadcast } from "./websocket";
 import { auth, initCloud } from "./auth";
-import { adminPath, frpPath, webPath, jsonRead, jsonWrite, has, num, children, printArray, localIPs, suspendable, dependencies, suspendClosure, osContainerized } from "./common";
+import { adminPath, frpPath, webPath, jsonRead, jsonWrite, has, num, children, printArray, localIPs, suspendable, dependencies, suspendClosure, osContainerized, resetExists } from "./common";
 
 //Define
 const PERFORMANCE = true;
@@ -362,7 +362,7 @@ async function modulesSuspend(force: boolean) {
 		const _core_ = jsonRead(corePath) ?? {};
 		const cloudID = _core_?.info?.cloudID;
 		const userNoSuspend = (name: string) => modules[name]?.noSuspend === true || _core_?.dns === name;
-		const setUp = (name: string) => !has(modulesDefault[name], "setup") || modules[name]?.setupDone === true;
+		const setUp = (name: string) => !resetExists(name) || modules[name]?.setupDone === true;
 		const missing = (name: string) => [...suspendClosure(modulesDefault, name), name].some((n) => suspendable(modulesDefault[n]) && setUp(n) && !running.includes(n));
 		const enabled = (name: string) => (has(modules[name], "enabled") ? modules[name].enabled : modulesDefault[name]?.enabled) === true;
 		const keep = Object.keys(modulesDefault).filter((name) => suspendable(modulesDefault[name]) && userNoSuspend(name) && setUp(name) && enabled(name));
@@ -615,11 +615,11 @@ function setupImgMissing(modulesDefault, name: string): boolean {
 
 async function setupLoop(counter: { i:number }, total: number, _core_, modulesDefault, modules, fqdn: string[], priority: boolean) {
 	for (const [name, elModule] of Object.entries<any>(modulesDefault ?? {})) {
-		if (!has(elModule, "setup") || has(elModule, "setupPriority") != priority)
+		if (!resetExists(name) || has(elModule, "setupPriority") != priority)
 			continue;
 		for (const dep of dependencies(elModule)) {
 			const elModuleDep = modulesDefault[dep];
-			if (has(elModuleDep, "setup") && !setupDone(modules, dep) && !setupImgMissing(modulesDefault, dep)) {
+			if (resetExists(dep) && !setupDone(modules, dep) && !setupImgMissing(modulesDefault, dep)) {
 				await setupOne(counter.i++, total, dep, has(elModuleDep, "resetRoot") ? 1 : 0, modules);
 				buildApache2Conf(_core_, modulesDefault, modules, fqdn);
 				await serviceAction("apache2.service", "ReloadOrRestartUnit");
@@ -775,8 +775,8 @@ export async function modulesSetup1(elSetup1, doSetup2: boolean) {
 		const modulesDefault = jsonRead(modulesDefaultPath);
 		const modules = jsonRead(modulesPath) ?? {};
 		let total = 1;
-		for (const elModule of children(modulesDefault))
-			if (elModule?.setup === true && has(elModule, "setupPriority"))
+		for (const [name, elModule] of Object.entries<any>(modulesDefault ?? {}))
+			if (resetExists(name) && has(elModule, "setupPriority"))
 				total++;
 		const fqdn = fqdnInit(elCore);
 		await setupLoop({ i:1 }, total, elCore, modulesDefault, modules, fqdn, true);
@@ -823,8 +823,8 @@ async function modulesSetup2_() {
 		const modules = jsonRead(modulesPath) ?? {};
 		const fqdn = fqdnInit(elCore);
 		let total = 1;
-		for (const elModule of children(modulesDefault))
-			if (elModule?.setup === true && !has(elModule, "setupPriority"))
+		for (const [name, elModule] of Object.entries<any>(modulesDefault ?? {}))
+			if (resetExists(name) && !has(elModule, "setupPriority"))
 				total++;
 		await setupLoop({ i:1 }, total, elCore, modulesDefault, modules, fqdn, false);
 		jsonWrite(modules, modulesPath);

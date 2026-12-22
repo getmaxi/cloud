@@ -31,7 +31,7 @@
 		],
 		"config": true,
 		"dependencies": [],
-		"resetRoot": true,
-		"setup": true
+		"noReset": true,
+		"resetRoot": true
 	}
 }

@@ -55,8 +55,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
-		"resetRoot": true,
-		"setup": true
+		"resetRoot": true
 	}
 }

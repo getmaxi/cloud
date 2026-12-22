@@ -43,7 +43,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -60,7 +59,6 @@
 		"separateSquashfs": true,
 		"services": [
 			"authentik"
-		],
-		"setup": true
+		]
 	}
 }

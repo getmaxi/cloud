@@ -31,7 +31,6 @@
 		"localPort": 9519,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -46,7 +45,6 @@
 		],
 		"services": [
 			"openfang"
-		],
-		"setup": true
+		]
 	}
 }

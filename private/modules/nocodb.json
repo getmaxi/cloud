@@ -75,7 +75,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -87,7 +86,6 @@
 		"separateSquashfs": true,
 		"services": [
 			"nocodb"
-		],
-		"setup": true
+		]
 	}
 }

@@ -29,6 +29,7 @@
 		"dependencies": [],
 		"enabled": true,
 		"localPort": 9525,
+		"noReset": true,
 		"permissions": [
 			"user"
 		],
@@ -42,7 +43,6 @@
 		],
 		"services": [
 			"outerbasestudio"
-		],
-		"setup": true
+		]
 	}
 }

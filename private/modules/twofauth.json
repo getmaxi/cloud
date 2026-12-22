@@ -60,8 +60,6 @@
 		"path": "/usr/local/modules/twofauth/public",
 		"permissions": [
 			"user"
-		],
-		"reset": true,
-		"setup": true
+		]
 	}
 }

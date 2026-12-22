@@ -32,7 +32,6 @@
 		"localPort": 9402,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -44,7 +43,6 @@
 		"services": [
 			"adguardhome"
 		],
-		"setup": true,
 		"autoLogin": {
 			"inject": [
 				{

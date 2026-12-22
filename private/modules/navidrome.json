@@ -67,7 +67,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -78,7 +77,6 @@
 		],
 		"services": [
 			"navidrome"
-		],
-		"setup": true
+		]
 	}
 }

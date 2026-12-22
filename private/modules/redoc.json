@@ -33,8 +33,6 @@
 		"path": "/disk/admin/modules/redoc",
 		"permissions": [
 			"public"
-		],
-		"reset": true,
-		"setup": true
+		]
 	}
 }

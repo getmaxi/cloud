@@ -35,9 +35,7 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
-		"setup": true,
 		"autoLogin": {
 			"inject": [
 				{

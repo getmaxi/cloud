@@ -40,7 +40,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -51,7 +50,6 @@
 		"separateSquashfs": true,
 		"services": [
 			"stirlingpdf"
-		],
-		"setup": true
+		]
 	}
 }

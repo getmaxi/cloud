@@ -19,7 +19,7 @@
 							<button type="button" class="inline-flex items-center gap-2 rounded-full bg-modernsecond hover:bg-white/20 px-4 py-2 text-sm font-medium transition-colors cursor-pointer" (click)="reviewsEl.scrollIntoView({behavior: 'smooth'})">
 								<ion-icon name="chatbubbles-outline" class="w-5 h-5"></ion-icon>{{L("Reviews")}}<span class="rounded-full bg-white/15 px-2 text-xs">{{reviews.length}}</span>
 							</button>
-							<button *ngIf="card.config || card.services || card.reset" type="button" class="inline-flex items-center gap-2 rounded-full bg-modernsecond hover:bg-white/20 px-4 py-2 text-sm font-medium transition-colors cursor-pointer" (click)="settingsEl.scrollIntoView({behavior: 'smooth'})">
+							<button *ngIf="card.config || card.services || card.resetAllowed" type="button" class="inline-flex items-center gap-2 rounded-full bg-modernsecond hover:bg-white/20 px-4 py-2 text-sm font-medium transition-colors cursor-pointer" (click)="settingsEl.scrollIntoView({behavior: 'smooth'})">
 								<ion-icon name="settings-outline" class="w-5 h-5"></ion-icon>{{L("Settings")}}
 							</button>
 							<a *ngIf="card.github != ''" class="inline-flex items-center gap-2 rounded-full bg-modernsecond hover:bg-white/20 px-4 py-2 text-sm font-medium transition-colors cursor-pointer" [href]="'https://github.com/' + card.github" target="_blank" rel="noopener">
@@ -46,9 +46,7 @@
 								<span class="inline-flex items-center px-3 py-1 rounded-full font-medium" [class]="global.colorWord(card.category)">{{LG(card.category)}}</span>
 								<span class="rounded bg-white/15 px-2 py-0.5 font-bold">{{card.web ? "WEB" : "CLI"}}</span>
 								<span *ngIf="!card.enabled" class="inline-flex items-center px-3 py-1 rounded-full font-medium" [class]="global.colorWord('_disabled_')">{{L("Disabled")}}</span>
-								<span *ngIf="card.enabled && card.notReady != 0" class="rounded-full bg-red-700/30 text-red-300 px-3 py-1 font-medium">{{card.notReady == 2 ? L("Setup needed") : L("Reset in progress")}}</span>
 								<span *ngIf="card.enabled && card.notReady == 0 && card.installMethod === '?'" class="rounded-full bg-yellow-700/30 text-yellow-300 px-3 py-1 font-medium">{{L("Module not yet finished")}}</span>{{ card.installMethod}}
-								<span *ngIf="card.enabled && card.notReady == 0 && card.installMethod !== '?'" class="rounded-full bg-green-700/30 text-green-300 px-3 py-1 font-medium">{{L("Ready")}}</span>
 								<span *ngIf="card.github != ''" class="inline-flex items-center gap-1 rounded-full bg-modernsecond px-3 py-1"><ion-icon name="logo-github"></ion-icon>{{global.formatCount(card.githubStars)}} ⭐</span>
 							</div>
 							<p class="mt-4 break-words leading-relaxed text-white/85">{{LMD(card.description)}}</p>
@@ -130,7 +128,7 @@
 								<div class="mb-1 text-white/50">{{L("Refresh")}}</div>
 								<button type="button" (click)="global.moduleRefresh(cardIdCur)" [disabled]="card.notReady != 0" class="inline-flex items-center gap-2 rounded-lg bg-yellow-600 hover:bg-yellow-700 px-4 py-2 text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default"><ion-icon name="refresh-outline" class="w-5 h-5"></ion-icon>{{L("Refresh")}}</button>
 							</div>
-							<div *ngIf="card.reset">
+							<div *ngIf="card.resetAllowed">
 								<div class="mb-1 text-white/50">{{L("Reset")}}</div>
 								<button type="button" (click)="global.moduleReset(cardIdCur)" [disabled]="card.notReady != 0" class="inline-flex items-center gap-2 rounded-lg bg-red-700 hover:bg-red-600 px-4 py-2 text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default"><ion-icon name="alert-circle-outline" class="w-5 h-5"></ion-icon>{{L("Reset")}}</button>
 							</div>

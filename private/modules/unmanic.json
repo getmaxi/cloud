@@ -30,7 +30,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -45,7 +44,6 @@
 		],
 		"services": [
 			"unmanic"
-		],
-		"setup": true
+		]
 	}
 }

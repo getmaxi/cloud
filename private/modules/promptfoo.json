@@ -29,7 +29,6 @@
 		"enabled": true,
 		"localPort": 9550,
 		"permissions": [],
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -39,7 +38,6 @@
 		],
 		"services": [
 			"promptfoo"
-		],
-		"setup": true
+		]
 	}
 }

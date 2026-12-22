@@ -60,7 +60,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -73,7 +72,6 @@
 		"services": [
 			"karakeep-workers",
 			"karakeep"
-		],
-		"setup": true
+		]
 	}
 }

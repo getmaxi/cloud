@@ -30,7 +30,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -40,7 +39,6 @@
 		],
 		"services": [
 			"microbin"
-		],
-		"setup": true
+		]
 	}
 }

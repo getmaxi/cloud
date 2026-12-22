@@ -55,7 +55,6 @@
 		"enabled": true,
 		"localPort": 9571,
 		"permissions": [],
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -65,7 +64,6 @@
 		],
 		"services": [
 			"silverbullet"
-		],
-		"setup": true
+		]
 	}
 }

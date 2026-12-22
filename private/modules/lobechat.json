@@ -71,7 +71,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -88,7 +87,6 @@
 		"separateSquashfs": true,
 		"services": [
 			"lobechat"
-		],
-		"setup": true
+		]
 	}
 }

@@ -65,7 +65,6 @@
 		"localPort": 9570,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -75,7 +74,6 @@
 		],
 		"services": [
 			"signoz"
-		],
-		"setup": true
+		]
 	}
 }

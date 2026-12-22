@@ -28,10 +28,10 @@
 		"config": true,
 		"dependencies": [],
 		"enabled": true,
+		"noReset": true,
 		"resetRoot": true,
 		"services": [
 			"clickhouse"
-		],
-		"setup": true
+		]
 	}
 }

@@ -72,7 +72,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -84,7 +83,6 @@
 		"separateSquashfs": true,
 		"services": [
 			"formbricks"
-		],
-		"setup": true
+		]
 	}
 }

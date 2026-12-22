@@ -68,7 +68,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -78,7 +77,6 @@
 		],
 		"services": [
 			"triliumnotes"
-		],
-		"setup": true
+		]
 	}
 }

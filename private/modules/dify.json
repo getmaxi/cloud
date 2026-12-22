@@ -45,7 +45,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -107,7 +106,6 @@
 			"difyweb",
 			"difyplugin",
 			"difysandbox"
-		],
-		"setup": true
+		]
 	}
 }

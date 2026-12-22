@@ -27,6 +27,7 @@
 		"dependencies": [],
 		"enabled": true,
 		"localPort": 9585,
+		"noReset": true,
 		"permissions": [
 			"user"
 		],
@@ -41,7 +42,6 @@
 		"separateSquashfs": true,
 		"services": [
 			"transform"
-		],
-		"setup": true
+		]
 	}
 }

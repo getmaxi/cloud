@@ -38,7 +38,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -49,7 +48,6 @@
 		],
 		"services": [
 			"outline"
-		],
-		"setup": true
+		]
 	}
 }

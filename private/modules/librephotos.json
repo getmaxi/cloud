@@ -66,7 +66,6 @@
 			"user"
 		],
 		"config": true,
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -79,7 +78,6 @@
 		"services": [
 			"librephotos",
 			"librephotosworkers"
-		],
-		"setup": true
+		]
 	}
 }

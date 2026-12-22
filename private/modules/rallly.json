@@ -66,7 +66,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -77,7 +76,6 @@
 		],
 		"services": [
 			"rallly"
-		],
-		"setup": true
+		]
 	}
 }

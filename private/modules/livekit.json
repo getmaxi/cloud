@@ -39,7 +39,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "ws",
@@ -66,7 +65,6 @@
 		"services": [
 			"livekit",
 			"livekitmeet"
-		],
-		"setup": true
+		]
 	}
 }

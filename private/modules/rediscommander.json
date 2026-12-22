@@ -27,6 +27,7 @@
 		"dependencies": [],
 		"enabled": true,
 		"localPort": 9559,
+		"noReset": true,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"reverseProxy": [
@@ -38,7 +39,6 @@
 		],
 		"services": [
 			"rediscommander"
-		],
-		"setup": true
+		]
 	}
 }

@@ -65,7 +65,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -80,7 +79,6 @@
 		],
 		"services": [
 			"minio"
-		],
-		"setup": true
+		]
 	}
 }

@@ -8,6 +8,7 @@ export const adminPath = (production ? "" : "../rootfs") + "/disk/admin/modules/
 export const frpPath = (production ? "" : "../rootfs") + "/usr/local/modules/frp/";
 export const webPath = production ? "/usr/local/modules/_core_/web/" : "../client/src/";
 export const appSocketPath = adminPath + "betterauth/app.sock";
+export const resetPath = (production ? "" : "../rootfs") + "/usr/local/modules/_core_/reset/";
 
 //Functions
 // Every LAN IPv4 of the board (ethernet, Wi-Fi), not the 169.254.0.1 of the VM taps
@@ -39,6 +40,11 @@ export function jsonWrite(el, path: string) {
 // Equivalent of cJSON_HasObjectItem
 export function has(o, key: string): boolean {
 	return o !== null && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, key);
+}
+
+// A module with reset/<name>.sh needs setup (setupDone) and can be reset, no setup or reset key in its json
+export function resetExists(name: string): boolean {
+	return existsSync(resetPath + name + ".sh");
 }
 
 // Equivalent of (int)cJSON_GetNumberValue

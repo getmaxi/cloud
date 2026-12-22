@@ -64,7 +64,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -81,7 +80,6 @@
 		"separateSquashfs": true,
 		"services": [
 			"photoprism"
-		],
-		"setup": true
+		]
 	}
 }

@@ -32,10 +32,8 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"separateSquashfs": true,
-		"setup": true,
 		"reverseProxy": [
 			{
 				"type": "http",

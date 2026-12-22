@@ -28,6 +28,7 @@
 		"dependencies": [],
 		"enabled": true,
 		"localPort": 9489,
+		"noReset": true,
 		"permissions": [
 			"user"
 		],
@@ -46,7 +47,6 @@
 		"separateSquashfs": true,
 		"services": [
 			"llamacpp"
-		],
-		"setup": true
+		]
 	}
 }

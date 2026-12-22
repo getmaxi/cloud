@@ -57,7 +57,6 @@
 		"localPort": 9418,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -69,7 +68,6 @@
 		"services": [
 			"beszel",
 			"beszelagent"
-		],
-		"setup": true
+		]
 	}
 }

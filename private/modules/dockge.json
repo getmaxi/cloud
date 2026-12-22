@@ -36,7 +36,6 @@
 		"localPort": 9432,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -52,7 +51,6 @@
 		],
 		"services": [
 			"dockge"
-		],
-		"setup": true
+		]
 	}
 }

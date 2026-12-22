@@ -51,7 +51,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -68,7 +67,6 @@
 		"services": [
 			"ntfy"
 		],
-		"setup": true,
 		"suspendNever": true
 	}
 }

@@ -33,11 +33,11 @@
 		"config": true,
 		"dependencies": [],
 		"enabled": true,
+		"noReset": true,
 		"resetRoot": true,
 		"services": [
 			"mysql"
 		],
-		"setup": true,
 		"suspendNever": true
 	}
 }

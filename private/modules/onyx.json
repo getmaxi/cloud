@@ -68,7 +68,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -92,7 +91,6 @@
 		"services": [
 			"onyx",
 			"onyxweb"
-		],
-		"setup": true
+		]
 	}
 }

@@ -27,13 +27,16 @@
 		"PDFShift"
 	],
 	"default": {
+		"cmds": [
+			"curl -s http://127.0.0.1:8255/health | jq"
+		],
 		"config": true,
 		"dependencies": [],
 		"enabled": true,
+		"noReset": true,
 		"resetRoot": true,
 		"services": [
 			"gotenberg"
-		],
-		"setup": true
+		]
 	}
 }

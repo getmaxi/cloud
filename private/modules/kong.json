@@ -38,7 +38,6 @@
 		"localPort": 9608,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -55,7 +54,6 @@
 		],
 		"services": [
 			"kong"
-		],
-		"setup": true
+		]
 	}
 }

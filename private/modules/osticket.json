@@ -61,8 +61,6 @@
 		"localPort": 9524,
 		"permissions": [
 			"user"
-		],
-		"reset": true,
-		"setup": true
+		]
 	}
 }

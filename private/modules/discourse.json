@@ -73,7 +73,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -85,7 +84,6 @@
 		"separateSquashfs": true,
 		"services": [
 			"discourse"
-		],
-		"setup": true
+		]
 	}
 }

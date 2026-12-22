@@ -30,7 +30,6 @@
 		"localPort": 9574,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -41,7 +40,6 @@
 		],
 		"services": [
 			"sqliteweb"
-		],
-		"setup": true
+		]
 	}
 }

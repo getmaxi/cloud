@@ -71,7 +71,6 @@
 		"enabled": true,
 		"localPort": 9478,
 		"permissions": [],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -83,7 +82,6 @@
 		"separateSquashfs": true,
 		"services": [
 			"langflow"
-		],
-		"setup": true
+		]
 	}
 }

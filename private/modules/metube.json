@@ -31,7 +31,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -46,7 +45,6 @@
 		],
 		"services": [
 			"metube"
-		],
-		"setup": true
+		]
 	}
 }

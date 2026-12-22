@@ -34,7 +34,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -53,7 +52,6 @@
 			"anythingllm-collector",
 			"anythingllm"
 		],
-		"setup": true,
 		"autoLogin": {
 			"inject": [
 				{

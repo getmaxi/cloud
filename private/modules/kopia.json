@@ -32,7 +32,6 @@
 		"localPort": 9477,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -43,7 +42,6 @@
 		],
 		"services": [
 			"kopia"
-		],
-		"setup": true
+		]
 	}
 }

@@ -71,7 +71,6 @@
 		"path": "/usr/local/modules/nginxproxymanager/frontend",
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -81,7 +80,6 @@
 		],
 		"services": [
 			"nginxproxymanager"
-		],
-		"setup": true
+		]
 	}
 }

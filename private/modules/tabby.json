@@ -72,7 +72,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -87,7 +86,6 @@
 		],
 		"services": [
 			"tabby"
-		],
-		"setup": true
+		]
 	}
 }

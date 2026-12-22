@@ -58,7 +58,6 @@
 		"localPort": 9544,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -73,7 +72,6 @@
 		],
 		"services": [
 			"portainer"
-		],
-		"setup": true
+		]
 	}
 }

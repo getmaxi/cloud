@@ -69,7 +69,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -81,7 +80,6 @@
 		"services": [
 			"automatisch",
 			"automatischworker"
-		],
-		"setup": true
+		]
 	}
 }

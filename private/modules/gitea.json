@@ -58,7 +58,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -69,7 +68,6 @@
 		],
 		"services": [
 			"gitea"
-		],
-		"setup": true
+		]
 	}
 }

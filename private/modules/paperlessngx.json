@@ -58,7 +58,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -77,7 +76,6 @@
 			"paperlessngx",
 			"paperlessngx-consumer",
 			"paperlessngx-worker"
-		],
-		"setup": true
+		]
 	}
 }

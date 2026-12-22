@@ -58,7 +58,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"resetRoot": true,
 		"reverseProxy": [
 			{
@@ -72,7 +71,6 @@
 				"path": "/socket.io"
 			}
 		],
-		"separateSquashfs": true,
-		"setup": true
+		"separateSquashfs": true
 	}
 }

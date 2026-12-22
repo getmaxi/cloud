@@ -35,7 +35,6 @@
 		"permissions": [
 			"user"
 		],
-		"reset": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -45,7 +44,6 @@
 		],
 		"services": [
 			"searxng"
-		],
-		"setup": true
+		]
 	}
 }

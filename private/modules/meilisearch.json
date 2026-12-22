@@ -32,9 +32,9 @@
 		"config": true,
 		"dependencies": [],
 		"enabled": true,
+		"noReset": true,
 		"services": [
 			"meilisearch"
-		],
-		"setup": true
+		]
 	}
 }
