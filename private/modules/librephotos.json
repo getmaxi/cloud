@@ -67,6 +67,7 @@
 		],
 		"config": true,
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -79,7 +80,6 @@
 			"librephotos",
 			"librephotosworkers"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

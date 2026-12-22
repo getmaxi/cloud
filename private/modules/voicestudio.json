@@ -33,6 +33,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"separateSquashfs": true,
 		"setup": true,
 		"reverseProxy": [
@@ -49,7 +50,6 @@
 		],
 		"services": [
 			"voicestudio"
-		],
-		"setupRoot": true
+		]
 	}
 }

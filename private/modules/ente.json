@@ -38,6 +38,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -48,7 +49,6 @@
 		"services": [
 			"ente"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

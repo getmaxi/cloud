@@ -62,6 +62,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "ws",
@@ -78,7 +79,6 @@
 		"services": [
 			"docuseal"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

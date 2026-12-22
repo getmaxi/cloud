@@ -67,6 +67,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -83,7 +84,6 @@
 		"services": [
 			"affine"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

@@ -69,6 +69,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -92,7 +93,6 @@
 			"onyx",
 			"onyxweb"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

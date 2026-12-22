@@ -75,6 +75,7 @@
 		"config": true,
 		"path": "/usr/local/modules/plane/web",
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -120,7 +121,6 @@
 			"planespace",
 			"planelive"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

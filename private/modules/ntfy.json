@@ -52,6 +52,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -68,7 +69,6 @@
 			"ntfy"
 		],
 		"setup": true,
-		"setupRoot": true,
 		"suspendNever": true
 	}
 }

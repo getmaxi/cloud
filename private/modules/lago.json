@@ -65,6 +65,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -107,7 +108,6 @@
 			"lagoworker",
 			"lagoclock"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

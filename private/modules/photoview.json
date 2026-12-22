@@ -63,6 +63,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -78,7 +79,6 @@
 		"services": [
 			"photoview"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

@@ -46,6 +46,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -107,7 +108,6 @@
 			"difyplugin",
 			"difysandbox"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

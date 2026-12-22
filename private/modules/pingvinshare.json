@@ -59,6 +59,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -76,7 +77,6 @@
 			"pingvinshare-backend",
 			"pingvinshare"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

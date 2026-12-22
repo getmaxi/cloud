@@ -76,6 +76,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -87,7 +88,6 @@
 		"services": [
 			"nocodb"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

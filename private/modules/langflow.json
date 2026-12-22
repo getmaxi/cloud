@@ -72,6 +72,7 @@
 		"localPort": 9478,
 		"permissions": [],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -83,7 +84,6 @@
 		"services": [
 			"langflow"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

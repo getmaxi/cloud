@@ -59,6 +59,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -72,7 +73,6 @@
 			}
 		],
 		"separateSquashfs": true,
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

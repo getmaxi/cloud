@@ -71,6 +71,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -81,7 +82,6 @@
 		"services": [
 			"spree"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

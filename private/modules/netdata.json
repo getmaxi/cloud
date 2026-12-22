@@ -31,6 +31,7 @@
 		"localPort": 9507,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -41,7 +42,6 @@
 		"services": [
 			"netdata"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

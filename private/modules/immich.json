@@ -71,6 +71,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -88,7 +89,6 @@
 			"immich",
 			"immich-machinelearning"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

@@ -70,6 +70,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -81,7 +82,6 @@
 			"automatisch",
 			"automatischworker"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

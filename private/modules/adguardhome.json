@@ -33,6 +33,7 @@
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -44,7 +45,6 @@
 			"adguardhome"
 		],
 		"setup": true,
-		"setupRoot": true,
 		"autoLogin": {
 			"inject": [
 				{

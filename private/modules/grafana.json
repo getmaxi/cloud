@@ -67,6 +67,7 @@
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -82,7 +83,6 @@
 		"services": [
 			"grafana"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

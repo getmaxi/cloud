@@ -39,6 +39,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -55,7 +56,6 @@
 		"services": [
 			"comfyui"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

@@ -62,6 +62,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -74,7 +75,6 @@
 			"invidious-companion",
 			"invidious"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

@@ -68,6 +68,7 @@
 		"config": true,
 		"path": "/usr/local/modules/appflowy/web",
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -97,7 +98,6 @@
 			"appflowyworker",
 			"appflowyadmin"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

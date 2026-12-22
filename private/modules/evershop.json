@@ -59,6 +59,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -69,7 +70,6 @@
 		"services": [
 			"evershop"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

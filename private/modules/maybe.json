@@ -63,6 +63,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "ws",
@@ -79,7 +80,6 @@
 			"maybe",
 			"maybeworker"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

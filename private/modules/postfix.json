@@ -29,8 +29,8 @@
 		"config": true,
 		"dependencies": [],
 		"reset": true,
+		"resetRoot": true,
 		"setup": true,
-		"setupRoot": true,
 		"suspendNever": true
 	}
 }

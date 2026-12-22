@@ -33,7 +33,7 @@
 			"user"
 		],
 		"reset": true,
-		"setup": true,
-		"setupRoot": true
+		"resetRoot": true,
+		"setup": true
 	}
 }

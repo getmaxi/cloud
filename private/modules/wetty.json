@@ -36,6 +36,7 @@
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"reservedToFirstUser": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -53,7 +54,6 @@
 		],
 		"setup": true,
 		"setupPriority": true,
-		"setupRoot": true,
 		"suspendNever": true
 	}
 }

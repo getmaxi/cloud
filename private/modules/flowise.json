@@ -62,6 +62,7 @@
 		"localPort": 9452,
 		"permissions": [],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -78,7 +79,6 @@
 		"services": [
 			"flowise"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

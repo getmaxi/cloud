@@ -64,6 +64,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -75,7 +76,6 @@
 		"services": [
 			"keycloak"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

@@ -45,6 +45,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -61,7 +62,6 @@
 		"services": [
 			"khoj"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

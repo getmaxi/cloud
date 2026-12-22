@@ -67,6 +67,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "ws",
@@ -82,7 +83,6 @@
 		"services": [
 			"nocobase"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

@@ -79,6 +79,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -111,7 +112,6 @@
 			"appsmith",
 			"appsmithrts"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

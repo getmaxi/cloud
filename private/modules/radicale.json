@@ -34,6 +34,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -45,7 +46,6 @@
 			"radicale"
 		],
 		"setup": true,
-		"setupRoot": true,
 		"suspendNever": true
 	}
 }

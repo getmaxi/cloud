@@ -35,6 +35,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -53,7 +54,6 @@
 			"anythingllm"
 		],
 		"setup": true,
-		"setupRoot": true,
 		"autoLogin": {
 			"inject": [
 				{

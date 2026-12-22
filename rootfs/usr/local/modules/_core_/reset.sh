@@ -106,7 +106,7 @@ if [ $DEPENDENCIES = 1 ]; then
 	done
 fi
 if [ "$USER" = "-1" ]; then
-	USER=`jq -r ".\"$NAME\".setupRoot | if . == true then 1 else 0 end" $PP/web/assets/modulesdefault.json 2> /dev/null`
+	USER=`jq -r ".\"$NAME\".resetRoot | if . == true then 1 else 0 end" $PP/web/assets/modulesdefault.json 2> /dev/null`
 fi
 resetModule() {
 	if [ "$USER" = "1" ]; then

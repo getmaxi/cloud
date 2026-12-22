@@ -79,6 +79,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -94,7 +95,6 @@
 		"services": [
 			"audiobookshelf"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

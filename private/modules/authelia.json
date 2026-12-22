@@ -60,6 +60,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -70,7 +71,6 @@
 		"services": [
 			"authelia"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

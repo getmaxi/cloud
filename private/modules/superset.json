@@ -60,6 +60,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -71,7 +72,6 @@
 		"services": [
 			"superset"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

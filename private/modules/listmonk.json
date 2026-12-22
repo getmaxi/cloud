@@ -61,6 +61,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -71,7 +72,6 @@
 		"services": [
 			"listmonk"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

@@ -69,6 +69,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -97,7 +98,6 @@
 		"services": [
 			"oneuptime"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

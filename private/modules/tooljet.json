@@ -69,6 +69,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -91,7 +92,6 @@
 			"tooljet",
 			"tooljetpostgrest"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

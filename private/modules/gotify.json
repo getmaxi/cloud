@@ -51,6 +51,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -66,7 +67,6 @@
 		"services": [
 			"gotify"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

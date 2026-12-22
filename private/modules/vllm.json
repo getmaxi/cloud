@@ -39,6 +39,7 @@
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -50,7 +51,6 @@
 		"services": [
 			"vllm"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

@@ -36,8 +36,8 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"setup": true,
-		"setupRoot": true,
 		"autoLogin": {
 			"inject": [
 				{

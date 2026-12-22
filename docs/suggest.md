@@ -88,6 +88,7 @@ Each module is described by an exhaustive json config file. All the top-level pr
 		],
 		"permissionsPublicForbidden": "A boolean to indicate if the module cannot have public access.",
 		"reset": "A boolean to indicate if the module has a reset option.",
+		"resetRoot": "A boolean if the reset should be run with root privileges.",
 		"reservedToFirstUser": "A boolean to indicate if the module is reserved only to the first registered user.",
 		"reverseProxy": [
 			{
@@ -103,7 +104,6 @@ Each module is described by an exhaustive json config file. All the top-level pr
 		],
 		"setup": "A boolean to indicate if the module needs setup. It requires reset/module.sh and dependencies.",
 		"setupPriority": "A boolean to set up the module before all the other modules.",
-		"setupRoot": "A boolean if the setup should be run with root privileges.",
 		"suspendNever": "Optional, true for a module always running (postfix, mysql...). Otherwise its services are stopped (or its container suspended) after 5 minutes without request or connection and no running module depending on it, checked every minute by better-auth, started again by the 503 of Apache2 (starting.php, wake) or with a module depending on it, not started at boot. The user can keep it running (noSuspend, Controls or app page), the DNS filter of Settings is kept running."
 	}
 }

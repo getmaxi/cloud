@@ -620,13 +620,13 @@ async function setupLoop(counter: { i:number }, total: number, _core_, modulesDe
 		for (const dep of dependencies(elModule)) {
 			const elModuleDep = modulesDefault[dep];
 			if (has(elModuleDep, "setup") && !setupDone(modules, dep) && !setupImgMissing(modulesDefault, dep)) {
-				await setupOne(counter.i++, total, dep, has(elModuleDep, "setupRoot") ? 1 : 0, modules);
+				await setupOne(counter.i++, total, dep, has(elModuleDep, "resetRoot") ? 1 : 0, modules);
 				buildApache2Conf(_core_, modulesDefault, modules, fqdn);
 				await serviceAction("apache2.service", "ReloadOrRestartUnit");
 			}
 		}
 		if (!setupDone(modules, name) && !setupImgMissing(modulesDefault, name)) {
-			await setupOne(counter.i++, total, name, has(elModule, "setupRoot") ? 1 : 0, modules);
+			await setupOne(counter.i++, total, name, has(elModule, "resetRoot") ? 1 : 0, modules);
 			buildApache2Conf(_core_, modulesDefault, modules, fqdn);
 			await serviceAction("apache2.service", "ReloadOrRestartUnit");
 		}

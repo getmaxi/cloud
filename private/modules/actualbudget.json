@@ -33,6 +33,7 @@
 			"user"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -44,7 +45,6 @@
 			"actualbudget"
 		],
 		"setup": true,
-		"setupRoot": true,
 		"autoLogin": {
 			"inject": [
 				{

@@ -30,6 +30,7 @@
 		"permissions": [
 			"user"
 		],
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -41,7 +42,6 @@
 		"services": [
 			"transform"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

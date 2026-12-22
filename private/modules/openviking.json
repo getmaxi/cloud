@@ -67,6 +67,7 @@
 		"localPort": 9522,
 		"permissions": [],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -78,7 +79,6 @@
 		"services": [
 			"openviking"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

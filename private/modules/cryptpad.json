@@ -34,6 +34,7 @@
 			"public"
 		],
 		"reset": true,
+		"resetRoot": true,
 		"reverseProxy": [
 			{
 				"type": "http",
@@ -50,7 +51,6 @@
 		"services": [
 			"cryptpad"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }

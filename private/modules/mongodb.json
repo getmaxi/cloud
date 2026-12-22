@@ -28,10 +28,10 @@
 		"config": true,
 		"dependencies": [],
 		"enabled": true,
+		"resetRoot": true,
 		"services": [
 			"mongodb"
 		],
-		"setup": true,
-		"setupRoot": true
+		"setup": true
 	}
 }
