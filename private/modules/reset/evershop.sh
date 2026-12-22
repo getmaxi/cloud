@@ -28,7 +28,9 @@ EOF2
 
 rm -rf $D
 mkdir -p $D/media
+# The absolute URLs of the pages (forms, account, cart API) are built on EVERSHOP_HOME_URL, http://localhost:<PORT> without it
 cat > $D/env << EOF2
+EVERSHOP_HOME_URL=https://evershop.${PRIMARY}
 DB_HOST=127.0.0.1
 DB_PORT=5432
 DB_NAME=evershopdb
