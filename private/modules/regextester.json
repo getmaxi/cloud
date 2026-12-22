@@ -1,0 +1,34 @@
+{
+	"module": "regextester",
+	"name": "Regex Tester",
+	"title": "Regex Tester",
+	"category": "Developer",
+	"version": "49f644e",
+	"installMethod": "clone",
+	"web": true,
+	"database": "",
+	"github": "turhe123/regex-tester-local",
+	"description": "A regular expression tester with live highlighted matches, groups, replacement and a plain-language explanation.",
+	"hero": "a magnifying glass sweeping over a scroll of text, matching letters lighting up in alternating neon colors. precise, playful, clever",
+	"keywords": [
+		"debug",
+		"developer",
+		"expression",
+		"javascript",
+		"match",
+		"pattern",
+		"regex",
+		"replace"
+	],
+	"proprietary": [
+		"regex101",
+		"RegexBuddy"
+	],
+	"default": {
+		"enabled": true,
+		"localPort": 9609,
+		"permissions": [
+			"user"
+		]
+	}
+}
