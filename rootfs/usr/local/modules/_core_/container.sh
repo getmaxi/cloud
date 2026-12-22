@@ -357,14 +357,17 @@ gvisor() {
 			# Memory on demand: _os_ container is reclaimed above 6 GB, never OOM-killed. A module container keeps its hard limit
 			LIMIT="MemoryMax=${MEM}M"
 			[ "$MODULE" = "_os_" ] && LIMIT="MemoryHigh=6G"
-			CPU="$((VCPU * 100))%"
+			CPU="CPUQuota=$((VCPU * 100))%"
+			# CPU on demand: _os_ container uses every idle core (its sentry, gofer and apps share one cgroup: 1 CPU throttled a
+			# setup for minutes), clouds busy at the same time share them by equal weight
+			[ "$MODULE" = "_os_" ] && CPU="CPUWeight=100"
 			NETWORK=sandbox
 			# App of scenario hardware: CPUs as natively (a quota of 1 CPU slowed starts, openclaw: "database is locked")
 			if hostRoot; then
-				CPU=""
+				CPU="CPUQuota="
 				NETWORK=host
 			fi
-			systemd-run --collect --unit="$UNIT" -p "$LIMIT" -p CPUQuota="$CPU" -p TimeoutStopSec=10 \
+			systemd-run --collect --unit="$UNIT" -p "$LIMIT" -p "$CPU" -p TimeoutStopSec=10 \
 				"$RUNSC" --root /run/runsc $RUNSC_DEBUG --network=$NETWORK --overlay2=none --ignore-cgroups $OS_OPT $OPT --bundle "$DIR" "$CID"
 			[ "$1" = "boot" ] && return
 			# Once restored, disk moves on: an old checkpoint loaded later would corrupt it
