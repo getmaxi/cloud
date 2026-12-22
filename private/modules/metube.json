@@ -3,7 +3,7 @@
 	"name": "MeTube",
 	"title": "Video Downloader",
 	"category": "Media",
-	"version": "HEAD",
+	"version": "2026.12.17",
 	"installMethod": "clone",
 	"web": true,
 	"database": "SQLite",

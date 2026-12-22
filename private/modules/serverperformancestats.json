@@ -3,7 +3,7 @@
 	"name": "Server Performance Stats",
 	"title": "Live Server Stats",
 	"category": "Server",
-	"version": "HEAD",
+	"version": "974d9ebc",
 	"installMethod": "download",
 	"web": false,
 	"database": "",

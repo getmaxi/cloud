@@ -3,7 +3,7 @@
 	"name": "QR Code Generator",
 	"title": "QR Code Generator",
 	"category": "Utils",
-	"version": "HEAD",
+	"version": "14b5c0f9",
 	"installMethod": "download",
 	"web": true,
 	"database": "",

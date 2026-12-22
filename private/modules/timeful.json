@@ -3,7 +3,7 @@
 	"name": "Timeful",
 	"title": "Scheduler",
 	"category": "Productivity",
-	"version": "HEAD",
+	"version": "743f3c6f",
 	"installMethod": "clone",
 	"web": true,
 	"database": "",

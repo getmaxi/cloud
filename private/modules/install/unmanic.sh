@@ -9,7 +9,7 @@ PATHOLD=$PATH
 PATH=/usr/local/modules/unmanic/bin:$PATHOLD
 export PATH=/usr/local/modules/unmanic/bin:$PATHOLD
 echo "PATH new: $PATH python: `python --version`"
-pip install unmanic
+pip install "unmanic==$VERSION"
 PATH=$PATHOLD
 export PATH=$PATHOLD
 echo "PATH restored: $PATH"
