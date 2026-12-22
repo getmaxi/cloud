@@ -3,8 +3,8 @@
 	"name": "WordPress",
 	"title": "Website Creator",
 	"category": "Knowledge",
-	"version": "6.8.13",
-	"installMethod": "apt",
+	"version": "7.2",
+	"installMethod": "download",
 	"web": true,
 	"database": "MySQL",
 	"github": "WordPress/WordPress",
@@ -26,7 +26,7 @@
 		"Wix"
 	],
 	"default": {
-		"addLineInDirectory": "AllowOverride FileInfo Options=MultiViews,Indexes,FollowSymLinks",
+		"addLineInDirectory": "AllowOverride None\n\t\tFallbackResource /index.php\n\t\tphp_value upload_max_filesize 64M\n\t\tphp_value post_max_size 64M",
 		"autoLogin": {
 			"inject": [
 				{
@@ -53,10 +53,11 @@
 		"dependencies": [
 			"mysql"
 		],
+		"directoryIndex": "index.php",
 		"enabled": true,
 		"followSymLinks": true,
 		"localPort": 9602,
-		"path": "/usr/share/wordpress",
+		"path": "/usr/local/modules/wordpress",
 		"permissions": [
 			"user"
 		],
