@@ -1,0 +1,68 @@
+{
+	"module": "fossbilling",
+	"name": "FOSSBilling",
+	"title": "Billing Portal",
+	"category": "Productivity",
+	"version": "0.8.9",
+	"installMethod": "download",
+	"web": true,
+	"database": "MySQL",
+	"github": "FOSSBilling/FOSSBilling",
+	"description": "A billing and client management system for hosting and service businesses, with invoicing, products and support tickets.",
+	"hero": "a tidy service counter where glowing server racks are packaged as products, invoices flying out to happy clients. reliable, businesslike, calm",
+	"keywords": [
+		"billing",
+		"client",
+		"hosting",
+		"invoice",
+		"payment",
+		"product",
+		"subscription",
+		"support"
+	],
+	"proprietary": [
+		"Blesta",
+		"HostBill",
+		"WHMCS"
+	],
+	"default": {
+		"addConfigBegin": "# r->uri of the login page and of its API kept for the autologin of mod_app (not rewritten to /index.php by .htaccess)\n\tAliasMatch ^/(admin/staff/login|api/guest/staff/login)$ /usr/local/modules/fossbilling/index.php",
+		"addLineInDirectory": "AllowOverride All",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/admin/staff/login",
+					"form": "form",
+					"arg1": "input[id=inputEmail]",
+					"arg2": "input[id=inputPassword]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/guest/staff/login",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"postfix"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"localPort": 9611,
+		"permissions": [
+			"user"
+		],
+		"reset": true,
+		"setup": true,
+		"setupRoot": true
+	}
+}

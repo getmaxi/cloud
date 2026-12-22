@@ -1,0 +1,9 @@
+[Unit]
+Description=FOSSBilling: cron (invoices, reminders, suspensions)
+After=mysql.service
+
+[Service]
+Type=oneshot
+User=www-data
+WorkingDirectory=/usr/local/modules/fossbilling
+ExecStart=/usr/bin/php cron.php
