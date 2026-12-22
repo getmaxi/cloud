@@ -2,6 +2,7 @@
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/gpio.h>
+#include <linux/gpio/driver.h>
 #include <linux/of_gpio.h>
 #include <linux/i2c.h>
 #include <linux/platform_device.h>
@@ -14,6 +15,7 @@
 #define LOG_ERROR 1
 #define LOG_INFO 2
 #define LOG_VERBOSE 3
+#define BUZZERCLICKMAX 10000 // us, busy-wait in buzzerClick
 
 struct donglePriv {
 	int debug;
@@ -32,6 +34,8 @@ static struct timer_list my_timer_buzzer;
 
 static void dongle_workBuzzer(struct work_struct *w) {
 	struct donglePriv *ip = container_of(w, struct donglePriv, workBuzzer);
+	if (!ip->buzzerS)
+		return;
 	if (ip->buzzerON) {
 		pwm_config(ip->buzzerS, 166000, 322000);
 		pwm_enable(ip->buzzerS);
@@ -47,11 +51,7 @@ static void buzzer_(struct donglePriv *ip, int enable) {
 	schedule_work(&ip->workBuzzer);
 }
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4,14,0)
-static void my_timer_buzzer_callback(unsigned long data) {
-#else
 static void my_timer_buzzer_callback(struct timer_list *tl) {
-#endif
 	struct donglePriv *ip = myip;
 	if (ip->buzzerCount >= 0)
 		ip->buzzerCount--;
@@ -66,7 +66,9 @@ static void my_timer_buzzer_callback(struct timer_list *tl) {
 static ssize_t write_buzzer(struct device *dev, struct device_attribute *attr, const char *buf, size_t count) {
 	struct donglePriv *ip = dev_get_drvdata(dev);
 	unsigned long i;
-        if (kstrtoul(buf, 10, &i))
+	if (!ip->buzzerS)
+		return -ENODEV;
+	if (kstrtoul(buf, 10, &i) || i > INT_MAX)
 		return -EINVAL;
 
 	ip->buzzerCount = i == 2 ? 1 : i;
@@ -80,7 +82,9 @@ static DEVICE_ATTR(buzzer, 0220, NULL, write_buzzer);
 static ssize_t write_buzzerFreq(struct device *dev, struct device_attribute *attr, const char *buf, size_t count) {
 	struct donglePriv *ip = dev_get_drvdata(dev);
 	unsigned long i;
-        if (kstrtoul(buf, 10, &i))
+	if (!ip->buzzerS)
+		return -ENODEV;
+	if (kstrtoul(buf, 10, &i))
 		return -EINVAL;
 	if (i == 0)
 		pwm_disable(ip->buzzerS);
@@ -111,13 +115,15 @@ static DEVICE_ATTR(hardwareVersion, 0440, show_hardwareVersion, NULL);
 static ssize_t show_serial(struct device *dev, struct device_attribute *attr, char *buf) {
 	struct donglePriv *ip = dev_get_drvdata(dev);
 	if (strcmp(ip->model, "Dongle Pro") == 0 || strstr(ip->model, "Raspberry Pi") != NULL) {
-		const char *sz = NULL;
+		const char *sz = "";
 		of_property_read_string(of_root, "serial-number", &sz);
 		return sprintf(buf, "%s", sz);
 	} else if (strcmp(ip->model, "Dongle Std") == 0) {
 #define ADDRESS_ID 0xC0067000
 		void __iomem *regs = ioremap(ADDRESS_ID + 0x04, 4);
 		char szSerial[17];
+		if (!regs)
+			return -ENOMEM;
 		sprintf(szSerial, "%08x", readl(regs));
 		iounmap(regs);
 		return sprintf(buf, "%s", szSerial);
@@ -144,10 +150,14 @@ static ssize_t write_debug(struct device *dev, struct device_attribute *attr, co
 
 static DEVICE_ATTR(debug, 0660, show_debug, write_debug);
 
+// Writable by group users: one line, printable characters only, so no fake log lines
 static ssize_t write_printk(struct device *dev, struct device_attribute *attr, const char *buf, size_t count) {
-	printk("Dongle: %.*s", (int)count, buf);
-	if (strlen(buf) > 0 && buf[strlen(buf) - 1] != '\n')
-		printk("\n");
+	char line[128];
+	size_t i;
+	for (i = 0; i < count && i < sizeof(line) - 1 && buf[i] != '\n' && buf[i] != '\0'; i++)
+		line[i] = buf[i] >= 0x20 && buf[i] < 0x7f ? buf[i] : '?';
+	line[i] = '\0';
+	printk("Dongle: %s\n", line);
 	return count;
 }
 
@@ -155,13 +165,17 @@ static DEVICE_ATTR(printk, 0220, NULL, write_printk);
 
 static ssize_t show_ccreset(struct device *dev, struct device_attribute *attr, char *buf) {
 	struct donglePriv *ip = dev_get_drvdata(dev);
+	if (!gpio_is_valid(ip->ccnrst))
+		return -ENODEV;
 	return sprintf(buf, "%u\n", !gpio_get_value(ip->ccnrst));
 }
 
 static ssize_t write_ccreset(struct device *dev, struct device_attribute *attr, const char *buf, size_t count) {
 	struct donglePriv *ip = dev_get_drvdata(dev);
 	unsigned long i;
-		if (kstrtoul(buf, 10, &i))
+	if (!gpio_is_valid(ip->ccnrst))
+		return -ENODEV;
+	if (kstrtoul(buf, 10, &i))
 		return -EINVAL;
 
 	gpio_set_value(ip->ccnrst, !i);
@@ -173,7 +187,9 @@ static DEVICE_ATTR(ccreset, 0660, show_ccreset, write_ccreset);
 static ssize_t write_buzzerClick(struct device *dev, struct device_attribute *attr, const char *buf, size_t count) {
 	struct donglePriv *ip = dev_get_drvdata(dev);
 	unsigned long i;
-        if (kstrtoul(buf, 10, &i))
+	if (!ip->buzzerS)
+		return -ENODEV;
+	if (kstrtoul(buf, 10, &i) || i > BUZZERCLICKMAX)
 		return -EINVAL;
 
 	pwm_config(ip->buzzerS, 75000 / 2, 75000);
@@ -202,10 +218,45 @@ static struct attribute_group dongle_attr_group = {
 	.attrs = dongle_attributes,
 };
 
-int isDongle = 0;
+// "gpios" phandle list when given (ARTIK), else the overlay's Pi pin + RP1 chip base (569 or 571 depending on the kernel)
+static int donglePin(struct device *dev, int index, const char *name, const char *label, int *gpio) {
+	struct gpio_device *gdev;
+	u32 pin;
+	int ret;
+
+	*gpio = of_get_named_gpio(dev->of_node, "gpios", index);
+	if (*gpio == -ENOENT || *gpio == -EINVAL) {
+		if (of_property_read_u32(dev->of_node, name, &pin))
+			return -EINVAL;
+		gdev = gpio_device_find_by_label("pinctrl-rp1");
+		if (!gdev)
+			return -EPROBE_DEFER;
+		*gpio = gpio_device_get_base(gdev) + pin;
+		gpio_device_put(gdev);
+	}
+	if (*gpio < 0)
+		return *gpio;
+	ret = devm_gpio_request_one(dev, *gpio, GPIOF_OUT_INIT_HIGH, label);
+	if (ret < 0)
+		printk("Dongle: Failed to request GPIO %d for %s\n", *gpio, label);
+	return ret;
+}
+
+static void dongleChown(struct device *dev) {
+	static const char *const names[] = { "buzzer", "buzzerClick", "buzzerFreq", "ccreset", "hardwareVersion", "model", "printk", "serial" };
+	kuid_t uid = make_kuid(&init_user_ns, 0);
+	kgid_t gid = make_kgid(&init_user_ns, 100);
+	int i;
+	for (i = 0; i < ARRAY_SIZE(names); i++)
+		if (sysfs_file_change_owner(&dev->kobj, names[i], uid, gid))
+			printk("Dongle: Failed to chown %s\n", names[i]);
+}
+
+static int isDongle = 0;
 static int dongle_probe(struct platform_device *pdev) {
 	int ret;
 	struct device *dev = &pdev->dev;
+	const char *mm = "";
 	struct donglePriv *ip = devm_kzalloc(dev, sizeof(struct donglePriv), GFP_KERNEL);
 	if (!ip)
 		return -ENOMEM;
@@ -215,89 +266,55 @@ static int dongle_probe(struct platform_device *pdev) {
 	platform_set_drvdata(pdev, ip);
 	myip = (struct donglePriv *)ip;
 	ip->debug = 0;
-	const char *mm;
 	of_property_read_string(of_root, "model", &mm); //Raspberry Pi Compute Module 5 Rev 1.0
-/*
-	const char *cc;
-	of_property_read_string(of_root, "compatible", &cc); //Raspberry Pi Compute Module 5 Rev 1.0
-	struct device_node *root = of_find_node_by_path("/");
-	int len;
-	const char *compat;
-    compat = of_get_property(root, "compatible", &len); //raspberrypi,5-compute-module
-	const char *compat_str;
-	int i = 0;
-	while (of_property_read_string_index(root, "compatible", i++, &compat_str) == 0)
-		; //raspberrypi,5-compute-module  brcm,bcm2712
-*/
 	strcpy(ip->model, strstr(mm, "Raspberry Pi Compute Module 5") != NULL ? "Dongle Pro" : strstr(mm, "Raspberry Pi") != NULL ? "Raspberry Pi" : "Dongle Std");
 	ip->hardwareVersion = 10;
 	ip->buzzerCount = 0;
 	INIT_WORK(&ip->workBuzzer, dongle_workBuzzer);
 
-	if (strcmp(ip->model, "Dongle Pro") == 0)
-		ip->buzzerS = pwm_get(&pdev->dev, NULL);
-	else {
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4,14,0)
-		int pwmBuzzer;
-		of_property_read_u32(dev->of_node, "pwm_buzzer", &pwmBuzzer);
-		ip->buzzerS = pwm_request(pwmBuzzer, "PWM_BUZZER");
-		pwm_config(ip->buzzerS, 166000, 322000);
-#endif
-	}
-	if (IS_ERR(ip->buzzerS))
+	ip->buzzerS = pwm_get(dev, NULL);
+	if (IS_ERR(ip->buzzerS)) {
+		if (PTR_ERR(ip->buzzerS) == -EPROBE_DEFER)
+			return -EPROBE_DEFER;
 		printk("Dongle: Requesting PWM failed\n");
+		ip->buzzerS = NULL;
+	}
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4,14,0)
-#define timer_setup setup_timer
-#endif
 	timer_setup(&my_timer_buzzer, my_timer_buzzer_callback, 0);
 
-#if LINUX_VERSION_CODE <= KERNEL_VERSION(6,0,0)
-	ip->ccnrst = of_get_gpio(dev->of_node, 0);
-#else
-	struct device_node *node = of_find_compatible_node(NULL, NULL, "dongle");
-	of_property_read_u32(node, "ccnrst", &ip->ccnrst);
-	ip->ccnrst += 569;
-#endif
-	ret = gpio_request(ip->ccnrst, "CCNRST");
-	if (ret < 0) {
-		printk("Dongle: Failed to request GPIO %d for CCNRST\n", ip->ccnrst);
-		//return 0;
-	}
-	gpio_direction_output(ip->ccnrst, 1);
+	// Without CCNRST the rest of the board (model, serial, buzzer) still works
+	ret = donglePin(dev, 0, "ccnrst", "CCNRST", &ip->ccnrst);
+	if (ret == -EPROBE_DEFER)
+		goto err;
+	if (ret)
+		ip->ccnrst = -1;
 
 	ret = sysfs_create_group(&dev->kobj, &dongle_attr_group);
-	kuid_t new_uid;
-	kgid_t new_gid;
-	new_uid = make_kuid(&init_user_ns, 0);
-	new_gid = make_kgid(&init_user_ns, 100);
-	ret = sysfs_file_change_owner(&dev->kobj, "buzzer", new_uid, new_gid);
-	ret = sysfs_file_change_owner(&dev->kobj, "buzzerClick", new_uid, new_gid);
-	ret = sysfs_file_change_owner(&dev->kobj, "buzzerFreq", new_uid, new_gid);
-	ret = sysfs_file_change_owner(&dev->kobj, "ccreset", new_uid, new_gid);
-	ret = sysfs_file_change_owner(&dev->kobj, "hardwareVersion", new_uid, new_gid);
-	ret = sysfs_file_change_owner(&dev->kobj, "model", new_uid, new_gid);
-	ret = sysfs_file_change_owner(&dev->kobj, "printk", new_uid, new_gid);
-	ret = sysfs_file_change_owner(&dev->kobj, "serial", new_uid, new_gid);
+	if (ret)
+		goto err;
+	dongleChown(dev);
 	printk("Dongle: Exit probe\n");
+	return 0;
+
+err:
+	timer_shutdown_sync(&my_timer_buzzer);
+	if (ip->buzzerS)
+		pwm_put(ip->buzzerS);
 	return ret;
 }
 
-#if LINUX_VERSION_CODE <= KERNEL_VERSION(6,12,0)
-static int dongle_remove(struct platform_device *pdev) {
-#else
+// CCNRST GPIO is devm: released after this returns
 static void dongle_remove(struct platform_device *pdev) {
-#endif
-	int ret;
+	struct donglePriv *ip = platform_get_drvdata(pdev);
 
-	ret = timer_delete(&my_timer_buzzer);
-	if (ret)
-		printk("Dongle: Timer buzzer still in use\n");
-
-	sysfs_remove_group(NULL, &dongle_attr_group);
-#if LINUX_VERSION_CODE <= KERNEL_VERSION(6,12,0)
-	return 0;
-#endif
+	// sysfs first, so no write re-arms the timer or the work
+	sysfs_remove_group(&pdev->dev.kobj, &dongle_attr_group);
+	timer_shutdown_sync(&my_timer_buzzer);
+	cancel_work_sync(&ip->workBuzzer);
+	if (ip->buzzerS) {
+		pwm_disable(ip->buzzerS);
+		pwm_put(ip->buzzerS);
+	}
 }
 
 static const struct of_device_id dongle_of[] = {
