@@ -1,0 +1,69 @@
+{
+	"module": "pnlcs",
+	"name": "PNLCS",
+	"title": "Hosting Billing",
+	"category": "Productivity",
+	"version": "v1.38.0",
+	"installMethod": "download",
+	"web": true,
+	"database": "MySQL",
+	"github": "Panelica/pnlcs",
+	"description": "A hosting billing platform and client portal with invoicing, domains, SSL certificates, support tickets and server provisioning.",
+	"hero": "a lighthouse-like control tower dispatching invoices and domain names to rows of glowing hosting servers. orderly, professional, nocturnal",
+	"keywords": [
+		"billing",
+		"client",
+		"domain",
+		"hosting",
+		"invoice",
+		"portal",
+		"reseller",
+		"ticket"
+	],
+	"proprietary": [
+		"Blesta",
+		"HostBill",
+		"WHMCS"
+	],
+	"default": {
+		"addConfigBegin": "# r->uri of the login page kept for the autologin of mod_app (not rewritten to /index.php by .htaccess)\n\tAliasMatch ^/admin/login$ /usr/local/modules/pnlcs/public/index.php",
+		"addLineInDirectory": "AllowOverride FileInfo Options=MultiViews,Indexes,FollowSymLinks",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/admin/login",
+					"form": "form",
+					"arg1": "input[id=username]",
+					"arg2": "input[id=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/admin/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"postfix"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"localPort": 9612,
+		"path": "/usr/local/modules/pnlcs/public",
+		"permissions": [
+			"user"
+		],
+		"reset": true,
+		"setup": true,
+		"setupRoot": true
+	}
+}

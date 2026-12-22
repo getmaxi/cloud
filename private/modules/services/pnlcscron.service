@@ -1,0 +1,9 @@
+[Unit]
+Description=PNLCS: scheduler (invoices, reminders, suspensions, queue)
+After=mysql.service
+
+[Service]
+Type=oneshot
+User=www-data
+WorkingDirectory=/usr/local/modules/pnlcs
+ExecStart=/usr/bin/php artisan schedule:run --no-interaction
