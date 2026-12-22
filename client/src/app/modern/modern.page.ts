@@ -23,6 +23,7 @@ cardConfig;
 cards = this.global.modulesData;
 CategoriesVisible = {};
 CategoriesVisibleAll = true;
+CategoriesVisibleAllJoined = false;
 
 constructor(public global: Global, private cdr: ChangeDetectorRef, private httpClient: HttpClient, private route: ActivatedRoute) {
 	global.refreshUI.subscribe(event => {
@@ -48,15 +49,20 @@ constructor(public global: Global, private cdr: ChangeDetectorRef, private httpC
 
 paramInit(params) {
 	this.CategoriesVisibleAll = true;
+	this.CategoriesVisibleAllJoined = false;
 	if (params["category"]) {
-		if (CategoriesOrg[params["category"]]) {
+		if (params["category"] == "all") {
+			// keyvalue in the template: one supercat named "all" holding every category
+			this.CategoriesVisible = { all:{ name:"", color:"line", categories:Object.keys(Categories) } };
+			this.CategoriesVisibleAll = false;
+			this.CategoriesVisibleAllJoined = true;
+		} else if (CategoriesOrg[params["category"]]) {
 			this.CategoriesVisible = {};
 				CategoriesOrg[params["category"]].categories.forEach((name) => {
 					this.CategoriesVisible[name] = { name:name, color:Categories[name].color, categories:[name] };
 				});
 			this.CategoriesVisibleAll = false;
-		}
-		if (Categories[params["category"]]) {
+		} else if (Categories[params["category"]]) {
 			this.CategoriesVisible = {};
 			const name = params["category"];
 			this.CategoriesVisible[params["category"]] = { name:name, color:Categories[name].color, categories:[name] };
@@ -408,7 +414,7 @@ transform(cards: any[], categories: string[], sortBy: string): any[] {
 	if (sortBy === "zat")
 		return filtered.sort((a, b) => b.title.localeCompare(a.title));
 	if (sortBy ===  "stars")
-		return filtered.sort((a, b) => b.githubStars - a.githubStars);
+		return filtered.sort((a, b) => (b.githubStars ?? 0) - (a.githubStars ?? 0));
 	return filtered;
 }
 
