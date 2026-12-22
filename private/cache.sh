@@ -2,7 +2,7 @@
 
 helper() {
 echo "*******************************************************"
-echo "Usage for cache [-h]"
+echo "Usage for cache [-f cache.tbz2 -h]"
 echo "Makes cache.tbz2: the source of every download or clone module and some extra repositories"
 echo "by the install scripts at its revision, without .git. Extracted in /home/ai/build/cache during install"
 echo "h:	Print this usage and exit"
@@ -11,8 +11,9 @@ exit 0
 
 FILE=/tmp/1/cache.tbz2
 DISK=/tmp/2
-while getopts h opt; do
+while getopts f:h opt; do
 	case "$opt" in
+		f) FILE=$OPTARG;;
 		h) helper;;
 	esac
 done
@@ -20,6 +21,17 @@ done
 if [ "m`id -u`" != "m0" ]; then
 	echo "You need to be root"
 	exit 0
+fi
+
+if [ ! -f $FILE ]; then
+	echo "File $FILE doesn't exist"
+	exit
+fi
+
+HOMEAI=$DISK/home/ai
+if [ ! -d $HOMEAI ]; then
+	echo "Folder $HOMEAI doesn't exist"
+	exit
 fi
 
 DATESTARTM=`date +%s`
@@ -70,41 +82,58 @@ if [ "$ERROR" = "1" ]; then
 	exit 1
 fi
 
-HOMEAI=$DISK/home/ai
-if [ -d $HOMEAI ]; then
-	echo "################################"
-	echo "Cache pip: `du -sh $PP/../build/cache/pip`"
-	echo "Disk pip: `du -sh $HOMEAI/.cache/pip`"
-	echo " rm -rf $PP/../build/cache/pip"
-	echo " cp -a $HOMEAI/.cache/pip $PP/../build/cache"
-	echo "################################"
-	echo "Cache npm: `du -sh $PP/../build/cache/npm`"
-	echo "Disk npm: `du -sh $HOMEAI/.npm`"
-	echo " rm -rf $PP/../build/cache/npm"
-	echo " cp -a $HOMEAI/.npm $PP/../build/cache/npm"
-	echo "################################"
-	echo "Cache go: `du -sh $PP/../build/cache/go`"
-	echo "Disk go: `du -sh $HOMEAI/go`"
-	echo " rm -rf $PP/../build/cache/go"
-	echo " cp -a $HOMEAI/go $PP/../build/cache"
-	echo "################################"
-	echo "Need copy download:"
-	while read F; do
-		echo " cp $HOMEAI/build/cache/download/$F $PP/../build/cache/download/"
-	done < $HOMEAI/build/cache/download/.wget-downloaded
-	echo "################################"
-	ls $PP/../build/cache/download > /tmp/a
-	echo "Not needed anymore download:"
-	for F in `grep -Fxvf $HOMEAI/build/cache/download/.wget-used /tmp/a | xargs`; do echo " rm -f $PP/../build/cache/download/$F"; done
-	rm -f /tmp/a
-	echo "################################"
-	echo "Need copy apt:"
-	ls $PP/../build/cache/apt-archives/ > /tmp/a
-	ls $DISK/var/cache/apt/archives/ > /tmp/b
-	for F in `grep -Fxvf /tmp/a /tmp/b | xargs`; do if [ "$F" != "partial" ]; then echo " cp $DISK/var/cache/apt/archives/$F $PP/../build/cache/apt-archives/"; fi; done
-	rm -f /tmp/a /tmp/b
-fi
-echo "\nDeal manually with download, apt-archives, pip, npm and go if needed. Type No to exit"
+echo "################################"
+echo "Cache pip: `du -sh $PP/../build/cache/pip`"
+echo "Disk pip: `du -sh $HOMEAI/.cache/pip`"
+echo " rm -rf $PP/../build/cache/pip"
+echo " cp -a $HOMEAI/.cache/pip $PP/../build/cache"
+echo "################################"
+echo "Cache npm: `du -sh $PP/../build/cache/npm`"
+echo "Disk npm: `du -sh $HOMEAI/.npm`"
+echo " rm -rf $PP/../build/cache/npm"
+echo " cp -a $HOMEAI/.npm $PP/../build/cache/npm"
+echo "################################"
+echo "Cache go: `du -sh $PP/../build/cache/go`"
+echo "Disk go: `du -sh $HOMEAI/go`"
+echo " rm -rf $PP/../build/cache/go"
+echo " cp -a $HOMEAI/go $PP/../build/cache"
+echo "################################"
+echo "Cache pnpm: `du -sh $PP/../build/cache/pnpmstore`"
+echo "Disk pnpm: `du -sh $HOMEAI/.local/share/pnpm`"
+echo " rm -rf $PP/../build/cache/pnpmstore"
+echo " cp -a $HOMEAI/.local/share/pnpm $PP/../build/cache/pnpmstore"
+echo "################################"
+echo "Cache yarn berry: `du -sh $PP/../build/cache/yarnberry`"
+echo "Disk yarn berry: `du -sh $HOMEAI/.yarn/berry`"
+echo " rm -rf $PP/../build/cache/yarnberry"
+echo " cp -a $HOMEAI/.yarn/berry $PP/../build/cache/yarnberry"
+echo "################################"
+echo "Cache yarn: `du -sh $PP/../build/cache/yarn`"
+echo "Disk yarn: `du -sh $DISK/usr/local/share/.cache/yarn`"
+echo " rm -rf $PP/../build/cache/yarn"
+echo " cp -a $DISK/usr/local/share/.cache/yarn $PP/../build/cache"
+echo "################################"
+echo "Cache composer: `du -sh $PP/../build/cache/composer`"
+echo "Disk composer: `du -sh $HOMEAI/.cache/composer`"
+echo " rm -rf $PP/../build/cache/composer"
+echo " cp -a $HOMEAI/.cache/composer $PP/../build/cache"
+echo "################################"
+echo "Need copy download:"
+while read F; do
+	echo " cp $HOMEAI/build/cache/download/$F $PP/../build/cache/download/"
+done < $HOMEAI/build/cache/download/.wget-downloaded
+echo "################################"
+ls $PP/../build/cache/download > /tmp/a
+echo "Not needed anymore download:"
+for F in `grep -Fxvf $HOMEAI/build/cache/download/.wget-used /tmp/a | xargs`; do echo " rm -f $PP/../build/cache/download/$F"; done
+rm -f /tmp/a
+echo "################################"
+echo "Need copy apt:"
+ls $PP/../build/cache/apt-archives/ > /tmp/a
+ls $DISK/var/cache/apt/archives/ > /tmp/b
+for F in `grep -Fxvf /tmp/a /tmp/b | xargs`; do if [ "$F" != "partial" ]; then echo " cp $DISK/var/cache/apt/archives/$F $PP/../build/cache/apt-archives/"; fi; done
+rm -f /tmp/a /tmp/b
+echo "\nDeal manually with caches. Type No to exit"
 read answer
 if [ "$answer" = "No" -o "$answer" = "no" ]; then
 	exit

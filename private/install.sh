@@ -114,7 +114,18 @@ if [ -f "/home/ai/cache.tbz2" ]; then
 	mv /home/ai/build/cache/npm /home/ai/.npm
 	rm -rf /home/ai/go
 	mv /home/ai/build/cache/go /home/ai
-	chown -R root:root /home/ai/.cache /home/ai/.npm /home/ai/go 2> /dev/null
+	rm -rf /home/ai/.local/share/pnpm
+	mkdir -p /home/ai/.local/share
+	mv /home/ai/build/cache/pnpmstore /home/ai/.local/share/pnpm
+	rm -rf /home/ai/.yarn/berry
+	mkdir -p /home/ai/.yarn
+	mv /home/ai/build/cache/yarnberry /home/ai/.yarn/berry
+	rm -rf /usr/local/share/.cache/yarn
+	mkdir -p /usr/local/share/.cache
+	mv /home/ai/build/cache/yarn /usr/local/share/.cache
+	rm -rf /home/ai/.cache/composer
+	mv /home/ai/build/cache/composer /home/ai/.cache
+	chown -R root:root /home/ai/.cache /home/ai/.npm /home/ai/go /home/ai/.local/share/pnpm /home/ai/.yarn /usr/local/share/.cache/yarn 2> /dev/null
 	rm -f /home/ai/cache.tbz2
 fi
 
