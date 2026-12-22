@@ -28,7 +28,7 @@ function _app_React(_app_El) {
 		const _app_Prop = _app_El[_app_Key];
 		_app_Prop.value = _app_El.value;
 		if (_app_Prop.onChange)
-			_app_Prop.onChange({ target: _app_El, currentTarget: _app_El, nativeEvent: new Event('input', { bubbles: true }) });
+			_app_Prop.onChange({ target: _app_El, currentTarget: _app_El, nativeEvent: new Event('input', { bubbles: true }), persist: () => {}, preventDefault: () => {}, stopPropagation: () => {} });
 	}
 }
 

@@ -38,6 +38,15 @@
 					"val1": 1,
 					"val2": 2
 				}
+			],
+			"post": [
+				{
+					"url": "/graphql",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
 			]
 		},
 		"autoLoginNoGzip": [
