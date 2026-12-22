@@ -57,7 +57,7 @@ else
 	OFF=${DISK}
 fi
 echo 3 > /proc/sys/vm/drop_caches
-dd if=${IMG} of=${OFF} bs=16M oflag=direct status=progress
+dd if=${IMG} of=${OFF} bs=16M oflag=direct,sync status=progress
 sync
 umount ${DISK}* || umount ${DISK}*
 if [ $COPY_IMG = 1 -o $RESIZE = 1 ]; then
