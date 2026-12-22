@@ -4,7 +4,7 @@
 
 # Rallly (lukevella/rallly, not the OpenStack "rally" package of Debian): as its Dockerfile, the Next.js standalone server of
 # apps/web (self-hosted build) and the prisma CLI for the migrations at start. Node 24 of the node module, pnpm of packageManager
-FILE=rally-${VERSION}.tar.gz
+FILE=rallly-${VERSION}.tar.gz
 cd /home/ai/build
 WGET https://github.com/lukevella/rallly/archive/refs/tags/${VERSION}.tar.gz $FILE
 rm -rf /home/ai/build/$MODULE
@@ -35,7 +35,7 @@ cp packages/database/prisma.config.ts $DIR/
 cp LICENSE $DIR/
 # The prerender cache of Next is written at run time (EACCES in the read-only image)
 rm -rf $DIR/apps/web/.next/cache
-ln -s /disk/admin/modules/rally/cache $DIR/apps/web/.next/cache
+ln -s /disk/admin/modules/rallly/cache $DIR/apps/web/.next/cache
 cd /home/ai/build
 rm -rf /home/ai/build/$MODULE $FILE
 [ -x $DIR/node_modules/.bin/prisma ] || exit 1

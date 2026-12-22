@@ -1,5 +1,5 @@
 {
-	"module": "rally",
+	"module": "rallly",
 	"name": "Rallly",
 	"title": "Scheduler",
 	"category": "Productivity",
@@ -75,7 +75,7 @@
 			}
 		],
 		"services": [
-			"rally"
+			"rallly"
 		],
 		"setup": true,
 		"setupRoot": true
