@@ -1,8 +1,14 @@
-import { mkdirSync, writeFileSync } from "fs";
+import { mkdirSync, renameSync, writeFileSync } from "fs";
 import { adminPath, has, num, children, printArray, suspendable, suspendClosure, osContainerized, resetExists } from "./common";
 
 //Variables
 const apache2Path = adminPath + "apache2/";
+
+// Write then rename: a reload of Apache2 during a write would read a truncated file (a cut "Use" line), fail and stop it
+function confWrite(name: string, content: string) {
+	writeFileSync(apache2Path + name + ".tmp", content, "utf-8");
+	renameSync(apache2Path + name + ".tmp", apache2Path + name);
+}
 
 //Functions
 function writePermissions(elPermissions, grantLocal: boolean, elLocalRanges, ipExtern: string): string {
@@ -245,14 +251,14 @@ export function buildApache2Conf(_core_, modulesDefault, modules, fqdn: string[]
 		m += "\n\n";
 	}
 	mkdirSync(apache2Path, { recursive:true });
-	writeFileSync(apache2Path + "ports.conf", p, "utf-8");
-	writeFileSync(apache2Path + "main.conf", m, "utf-8");
+	confWrite("ports.conf", p);
+	confWrite("main.conf", m);
 }
 
 export function buildApache2ConfBeforeSetup() {
 	mkdirSync(apache2Path, { recursive:true });
-	writeFileSync(apache2Path + "ports.conf", "Listen 80\n<IfModule ssl_module>\n\tListen 443\n</IfModule>\n", "utf-8");
-	writeFileSync(apache2Path + "main.conf", [
+	confWrite("ports.conf", "Listen 80\n<IfModule ssl_module>\n\tListen 443\n</IfModule>\n");
+	confWrite("main.conf", [
 		"<VirtualHost *:80>",
 		"\tRewriteEngine on",
 		"\tRewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]",
@@ -279,5 +285,5 @@ export function buildApache2ConfBeforeSetup() {
 		"\tSSLCertificateFile /disk/admin/modules/letsencrypt/fullchain.pem",
 		"\tSSLCertificateKeyFile /disk/admin/modules/letsencrypt/privkey.pem",
 		"</VirtualHost>"
-	].join("\n"), "utf-8");
+	].join("\n"));
 }
