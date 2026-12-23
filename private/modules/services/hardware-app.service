@@ -13,6 +13,7 @@ StandardOutput=inherit
 StandardError=inherit
 RestartSec=1s
 User=admin
+AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN
 ExecStart=/usr/local/modules/_core_/app -d
 
 [Install]
