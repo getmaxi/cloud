@@ -152,10 +152,7 @@ async function modulesWorkApache2(elCore, modulesDefault, modules, fqdn: string[
 	mkdirSync(adminPath + "apache2", { recursive:true, mode:0o775 });
 	if (elCore?.info?.localOnly === true)
 		await selfCertificate();
-	if (modules?.apache2?.overwrite === true)
-		console.log("Apache2: No creation of main.conf");
-	else
-		buildApache2Conf(elCore, modulesDefault, modules, fqdn);
+	buildApache2Conf(elCore, modulesDefault, modules, fqdn);
 	await serviceAction("apache2.service", "ReloadOrRestartUnit");
 }
 
