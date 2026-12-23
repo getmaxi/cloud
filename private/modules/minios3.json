@@ -34,9 +34,7 @@
 		"homepage": "/_status.php",
 		"localPort": 9503,
 		"noReset": true,
-		"permissions": [
-			"user"
-		],
+		"permissions": [],
 		"reverseProxy": [
 			{
 				"type": "http",

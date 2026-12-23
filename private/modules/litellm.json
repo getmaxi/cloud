@@ -61,9 +61,7 @@
 		"enabled": true,
 		"homepage": "/ui",
 		"localPort": 9486,
-		"permissions": [
-			"user"
-		],
+		"permissions": [],
 		"resetRoot": true,
 		"reverseProxy": [
 			{

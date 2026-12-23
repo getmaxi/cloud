@@ -12,7 +12,7 @@ function confWrite(name: string, content: string) {
 
 //Functions
 function writePermissions(elPermissions, grantLocal: boolean, elLocalRanges, ipExtern: string): string {
-//Permissions: [ "public", "hardware", "local", "admin", "user" ]
+//Permissions: [ "public", "hardware", "local", "admin", "user", "superadmin" ] (superadmin: only the first registered user, not every admin)
 	let st = "\t\t<RequireAny>\n";
 	if (grantLocal) {
 		for (const range of children(elLocalRanges))
@@ -21,6 +21,7 @@ function writePermissions(elPermissions, grantLocal: boolean, elLocalRanges, ipE
 			st += "\t\t\tRequire ip " + ipExtern + "\n";
 	}
 	let hasUser = false;
+	let superAdmin = false;
 	for (const permission of children(elPermissions)) {
 		if (permission === "public") {
 			st += "\t\t\tRequire all granted\n";
@@ -30,10 +31,11 @@ function writePermissions(elPermissions, grantLocal: boolean, elLocalRanges, ipE
 		else if (permission === "user") {
 			hasUser = true;
 			st += "\t\t\tRequire AppModulePermission user\n";
-		}
+		} else if (permission === "superadmin")
+			superAdmin = true;
 	}
 	if (!hasUser)
-		st += "\t\t\tRequire AppModulePermission admin\n";
+		st += "\t\t\tRequire AppModulePermission " + (superAdmin ? "superadmin" : "admin") + "\n";
 	return st + "\t\t</RequireAny>\n";
 }
 

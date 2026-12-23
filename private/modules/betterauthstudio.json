@@ -32,7 +32,9 @@
 		],
 		"enabled": true,
 		"localPort": 9419,
-		"permissions": [],
+		"permissions": [
+			"superadmin"
+		],
 		"permissionsPublicForbidden": true,
 		"reverseProxy": [
 			{

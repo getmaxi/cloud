@@ -30,9 +30,7 @@
 		"dependencies": [],
 		"enabled": true,
 		"localPort": 9593,
-		"permissions": [
-			"user"
-		],
+		"permissions": [],
 		"resetRoot": true,
 		"reverseProxy": [
 			{

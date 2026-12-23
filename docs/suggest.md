@@ -85,7 +85,7 @@ Each module is described by an exhaustive json config file. All the top-level pr
 		"noReset": "A boolean to set up the module (reset/module.sh) without a reset option, for a module others depend on (mysql, postgresql...).",
 		"path": "The DocumentRoot of the Apache2 module virtual host (default: /usr/local/modules/module).",
 		"permissions": [
-			"The permissions of the module ('user', 'public' or 'hardware')."
+			"The permissions of the module ('public', 'user', 'superadmin' or 'hardware'; empty: role admin only). 'public' for a passive module (no form, login or input), 'user' when it interacts with users, empty for a module that controls the box or is more serious, 'superadmin' for the first registered user only."
 		],
 		"permissionsPublicForbidden": "A boolean to indicate if the module cannot have public access.",
 		"resetRoot": "A boolean if reset/module.sh should be run with root privileges.",

@@ -29,6 +29,8 @@
 		"enabled": true,
 		"followSymLinks": true,
 		"localPort": 9405,
-		"permissions": []
+		"permissions": [
+			"public"
+		]
 	}
 }

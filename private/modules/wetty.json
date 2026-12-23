@@ -25,7 +25,7 @@
 		"Termius"
 	],
 	"default": {
-		"addConfigBegin": "Alias /access /usr/local/modules/wetty/access\n\t<Directory /usr/local/modules/wetty/access>\n\t\tRequire AppModulePermission admin\n\t</Directory>\n\tProxyPass /access !\n\tRewriteRule ^/$ /access/ [R=302,L]",
+		"addConfigBegin": "Alias /access /usr/local/modules/wetty/access\n\t<Directory /usr/local/modules/wetty/access>\n\t\tRequire AppModulePermission superadmin\n\t</Directory>\n\tProxyPass /access !\n\tRewriteRule ^/$ /access/ [R=302,L]",
 		"alias": [
 			"ssh"
 		],
@@ -33,7 +33,9 @@
 		"enabled": true,
 		"frameable": true,
 		"localPort": 9599,
-		"permissions": [],
+		"permissions": [
+			"superadmin"
+		],
 		"permissionsPublicForbidden": true,
 		"reservedToFirstUser": true,
 		"reverseProxy": [

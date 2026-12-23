@@ -31,9 +31,7 @@
 		"enabled": true,
 		"homepage": "/health",
 		"localPort": 9589,
-		"permissions": [
-			"user"
-		],
+		"permissions": [],
 		"reverseProxy": [
 			{
 				"type": "http",

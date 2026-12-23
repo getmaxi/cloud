@@ -158,7 +158,7 @@ const char *appJwt(request_rec *r) {
 	return cookieGet(r, apr_table_get(r->headers_in, "Cookie"), "jwt");
 }
 
-static int decodeAndCheck(server_rec *s, const char *token, const char *keyPem, const char *permission, int strict) {
+static int decodeAndCheck(server_rec *s, const char *token, const char *keyPem, const char *cloudName, const char *permission, int strict) {
 	int ret = 0;
 	jwt_t* jwt_decoded;
 	if (keyPem == NULL)
@@ -172,7 +172,11 @@ static int decodeAndCheck(server_rec *s, const char *token, const char *keyPem, 
 		if (jwt_get_alg(jwt_decoded) == JWT_ALG_ES256 && jwtRole != NULL && current_time < exp_time) {
 			if (strict)
 				ret = strcmp(jwtRole, "admin") == 0;
-			else {
+			else if (strcmp(permission, "superadmin") == 0) {
+				// The first registered user: its username is the cloud name (better-auth refuses to delete it)
+				const char *jwtUsername = jwt_get_grant(jwt_decoded, "username");
+				ret = strcmp(jwtRole, "admin") == 0 && cloudName != NULL && jwtUsername != NULL && strcmp(jwtUsername, cloudName) == 0;
+			} else {
 				//const char *jwtUsername = jwt_get_grant(jwt_decoded, "username");
 				//PRINTF("APP: JWT ret:%d role:%s username:%s\n", ret, jwtRole, jwtUsername);
 				if (strcmp(jwtRole, "admin") == 0 || strcmp(permission, "user") == 0)
@@ -195,7 +199,7 @@ int authorization2(request_rec *r, const char *permission, int strict) {
 	if (cookieJwt != NULL && strlen(cookieJwt) > 0) {
 		configVH *confVH = (configVH *)ap_get_module_config(s->module_config, &app_module);
 		//PRINTF("APP: authorization2 %s jwkPem: %.*s", permission, 32, confVH->jwkPem);
-		return decodeAndCheck(s, cookieJwt, confVH->jwkPem, permission, strict) == 1 ? AUTHZ_GRANTED : AUTHZ_DENIED;
+		return decodeAndCheck(s, cookieJwt, confVH->jwkPem, confVH->cloudname, permission, strict) == 1 ? AUTHZ_GRANTED : AUTHZ_DENIED;
 	}
 	return AUTHZ_DENIED;
 }

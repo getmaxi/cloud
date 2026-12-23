@@ -31,9 +31,7 @@
 		"enabled": true,
 		"followSymLinks": true,
 		"localPort": 9590,
-		"permissions": [
-			"user"
-		],
+		"permissions": [],
 		"reverseProxy": [
 			{
 				"type": "http",

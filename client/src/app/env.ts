@@ -495,6 +495,8 @@ permissions(st) {
 		return "Admin";
 	else if (st == "user")
 		return "User";
+	else if (st == "superadmin")
+		return "Super admin";
 	else
 		return null;
 }
@@ -507,7 +509,7 @@ colorWord(st, bckgd = true) {
 		return (bckgd ? "bg-green-100 " : "") + "text-green-800";
 	if (st == "local")
 		return (bckgd ? "bg-yellow-100 " : "") + "text-yellow-800";
-	if (st == "admin")
+	if (st == "admin" || st == "superadmin")
 		return (bckgd ? "bg-yellow-100 " : "") + "text-yellow-800";
 	if (st == "user")
 		return (bckgd ? "bg-purple-100 " : "") + "text-purple-800";
@@ -597,6 +599,9 @@ async modulesDataPrepare() {
 		value["permissions"] = modules[key]?.permissions ?? value["permissions"];
 		value["noSuspend"] = modules[key]?.noSuspend === true;
 		if (this.session.user.role == "user" && !(value["permissions"].includes("public") || value["permissions"].includes("user")))
+			return;
+		// Apache2 only lets the first registered user (username is the cloud name) in, not the other admins
+		if (value["web"] === true && value["permissions"].includes("superadmin") && this.session.user["username"] != this.session?.["_core_"]?.["info"]?.["name"])
 			return;
 		if (value["web"] !== true) {
 			value["permissions"] = ["admin"];

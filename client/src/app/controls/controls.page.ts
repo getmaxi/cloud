@@ -20,7 +20,17 @@ cardsOrig;
 filteredCards;
 searchTerm: string = "";
 sortProperty: string = "title";
-sortDirection = { title:"asc", name:"asc", category:"asc", hits:"asc", bDisabled:"asc", bPublic:"asc", bUser:"asc", bNoSuspend:"asc" };
+sortDirection = { title:"asc", name:"asc", hits:"asc", access:"asc", bNoSuspend:"asc" };
+// Access levels, from the narrowest: each one also lets in the ones above (admin always has access to an enabled module)
+accessLevels = [
+	{ value:"superadmin", label:"Super admin only (first registered)" },
+	{ value:"admin", label:"Visitors with role admin" },
+	{ value:"user", label:"Visitors with role user" },
+	{ value:"public", label:"Any visitor" },
+	{ value:"disabled", label:"Disabled" }
+];
+// Sort order: superadmin > admin > user > public > disabled
+accessRank = { disabled:0, public:1, user:2, admin:3, superadmin:4 };
 dResetSave: boolean = true;
 stats;
 localAllModules;
@@ -42,12 +52,13 @@ constructor(public global: Global, private cdr: ChangeDetectorRef, private httpC
 		if (event === "modules")
 			this.getData();
 	});
+	// Stored before the access drop-down: bDisabled, bPublic, bUser columns
 	const data1 = localStorage.getItem("sortPropertyControls");
-	if (data1)
+	if (data1 && data1 in this.sortDirection)
 		this.sortProperty = data1;
 	const data2 = localStorage.getItem("sortDirectionControls");
 	if (data2)
-		this.sortDirection = JSON.parse(data2);
+		this.sortDirection = { ...this.sortDirection, ...JSON.parse(data2) };
 	this.getData();
 }
 
@@ -116,15 +127,7 @@ leaveInfo() {
 }
 
 compare(i, j) {
-	if (this.cards[i]["bDisabled"] != this.cardsOrig[j]["bDisabled"]) {
-		return false;}
-	if (this.cards[i]["bPublic"] != this.cardsOrig[j]["bPublic"]) {
-		return false;}
-	if (this.cards[i]["bUser"] != this.cardsOrig[j]["bUser"]) {
-		return false;}
-	if (this.cards[i]["bNoSuspend"] != this.cardsOrig[j]["bNoSuspend"]) {
-		return false;}
-	return true;
+	return this.cards[i]["access"] == this.cardsOrig[j]["access"] && this.cards[i]["bNoSuspend"] == this.cardsOrig[j]["bNoSuspend"];
 }
 
 compareAll() {
@@ -137,25 +140,12 @@ compareAll() {
 	return ret;
 }
 
-updatePerm_(card) {
-	if (card["bDisabled"]) {
-		card["bPublic"] = false;
-		card["bUser"] = false;
-		card["dPublic"] = true;
-		card["dUser"] = true;
-	} else {
-		card["dPublic"] = false;
-		if (card["bPublic"]) {
-			card["bUser"] = false;
-			card["dUser"] = true;
-			return;
-		}
-		card["dUser"] = false;
-	}
+updatePerm() {
+	this.dResetSave = this.compareAll();
 }
 
-updatePerm(c) {
-	setTimeout(() => { this.updatePerm_(c); this.dResetSave = this.compareAll(); }, 1);
+accessForbidden(card, value) {
+	return (value == "disabled" && card["enabledUnalterable"]) || (value == "public" && card["permissionsPublicForbidden"]);
 }
 
 async save() {
@@ -165,16 +155,15 @@ async save() {
 			const module = this.cards[i]["module"];
 			if (this.modules[module] === undefined)
 				this.modules[module] = {};
-			if (this.cards[i]["bDisabled"]){
+			const access = this.cards[i]["access"];
+			if (access == "disabled") {
 				this.modules[module]["enabled"] = false;
 				delete this.modules[module]["permissions"];
 			} else {
 				delete this.modules[module]["enabled"];
 				this.modules[module]["permissions"] = [];
-				if (this.cards[i]["bPublic"])
-					this.modules[module]["permissions"].push("public");
-				if (this.cards[i]["bUser"])
-					this.modules[module]["permissions"].push("user");
+				if (access != "admin")
+					this.modules[module]["permissions"].push(access);
 				if (this.cards[i]["bLocal"])
 					this.modules[module]["permissions"].push("local");
 				if (this.cards[i]["bHardware"])
@@ -211,17 +200,10 @@ async getData(force = false) {
 			value["link"] = (location.protocol + "//" + location.host + "/m/" + ll).toLowerCase();
 			value["enabled"] = this.modules[key]?.enabled ?? value["enabled"] ?? true;
 			value["permissions"] = this.modules[key]?.permissions ?? value["permissions"];
-			value["bDisabled"] = value["enabled"] == false;
-			value["bPublic"] = false;
-			value["bUser"] = false;
-			value["bLocal"] = false;
-			value["bHardware"] = false;
-			for (let i = 0; i < value["permissions"].length; i++) {
-				value["bPublic"] ||= value["permissions"][i] == "public";
-				value["bUser"] ||= value["permissions"][i] == "user";
-				value["bLocal"] ||= value["permissions"][i] == "local";
-				value["bHardware"] ||= value["permissions"][i] == "hardware";
-			}
+			const perms = value["permissions"] ?? [];
+			value["bLocal"] = perms.includes("local");
+			value["bHardware"] = perms.includes("hardware");
+			value["access"] = value["enabled"] == false ? "disabled" : perms.includes("public") ? "public" : perms.includes("user") ? "user" : perms.includes("superadmin") ? "superadmin" : "admin";
 			// Services stopped or container suspended when idle (no suspendNever), unless the user's noSuspend (background work)
 			// or the DNS filter of Settings (kept running by better-auth)
 			value["suspendable"] = value["suspendNever"] !== true && (value["container"] !== undefined || (value["services"]?.length ?? 0) > 0);
@@ -229,7 +211,6 @@ async getData(force = false) {
 			value["dnsKept"] = this.global.session?._core_?.dns === key;
 			value["hits"] = this.stats?.[key]?.hits ?? 0;
 			this.cards.push(value);
-			this.updatePerm_(value);
 		}
 	});
 	this.cards.sort((a, b) => {
@@ -283,17 +264,9 @@ sortCards() {
 			return (a["hits"] - b["hits"]) * (this.sortDirection[this.sortProperty] === "asc" ? 1 : -1);
 		else if (this.sortProperty == "bNoSuspend")
 			return ((b["bNoSuspend"] ? 1 : 0) - (a["bNoSuspend"] ? 1 : 0) || (b["suspendable"] ? 1 : 0) - (a["suspendable"] ? 1 : 0)) * (this.sortDirection[this.sortProperty] === "asc" ? 1 : -1);
-		else if (this.sortProperty == "bDisabled" || this.sortProperty == "bPublic" || this.sortProperty == "bUser") {
-			let cD, cP, cU;
-			if (this.sortProperty == "bDisabled") {
-				cD = 10; cP = 5; cU = 1;
-			} else if (this.sortProperty == "bPublic") {
-				cD = 5; cP = 10; cU = 1;
-			} else if (this.sortProperty == "bUser") {
-				cD = 5; cP = 1; cU = 10;
-			}
-			return ( ((b["bDisabled"] ? 1 : 0) - (a["bDisabled"] ? 1 : 0)) * cD + ((b["bPublic"] ? 1 : 0) - (a["bPublic"] ? 1 : 0)) * cP + ((b["bUser"] ? 1 : 0) - (a["bUser"] ? 1 : 0)) * cU ) * (this.sortDirection[this.sortProperty] === "asc" ? 1 : -1);
-		} else {
+		else if (this.sortProperty == "access")
+			return (this.accessRank[b["access"]] - this.accessRank[a["access"]] || a["title"].localeCompare(b["title"])) * (this.sortDirection[this.sortProperty] === "asc" ? 1 : -1);
+		else {
 			const aValue = a[this.sortProperty];
 			const bValue = b[this.sortProperty];
 			return this.sortDirection[this.sortProperty] === "asc" ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);

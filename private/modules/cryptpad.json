@@ -31,7 +31,7 @@
 		"enabled": true,
 		"localPort": 9427,
 		"permissions": [
-			"public"
+			"user"
 		],
 		"resetRoot": true,
 		"reverseProxy": [

@@ -75,9 +75,7 @@
 		"dependencies": [],
 		"enabled": true,
 		"localPort": 9508,
-		"permissions": [
-			"user"
-		],
+		"permissions": [],
 		"reverseProxy": [
 			{
 				"type": "http",
