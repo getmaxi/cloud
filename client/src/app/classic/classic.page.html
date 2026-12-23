@@ -4,13 +4,13 @@
 <!-- Toolbar begin -->
 		<div class="flex flex-wrap items-center gap-3 px-4 mt-2 sm:px-6 lg:px-8">
 			<div class="relative w-full sm:w-80">
-				<input type="text" [(ngModel)]="searchTerm" #searchTermE (input)="filterCards(true)" (keydown.enter)="searchEnter()" (keydown.escape)="searchTerm = ''; filterCards()" autocomplete="off" placeholder="{{LG('Find modules...')}}" class="w-full h-11 pl-10 pr-9 rounded-xl bg-modernsecond text-white placeholder-gray-400 border-1 border-gray-700 focus:outline-none focus-visible:border-2 focus-visible:border-white/70 focus:bg-modernthird focus:border-1 focus:border-gray-400 transition-colors">
+				<input type="text" [(ngModel)]="searchTerm" #searchTermE (input)="filterCards(true)" (keydown.enter)="searchEnter()" (keydown.escape)="searchTerm = ''; filterCards()" autocomplete="off" placeholder="{{L('Filter by name...')}}" class="w-full h-11 pl-10 pr-9 rounded-xl bg-modernsecond text-white placeholder-gray-400 border-1 border-gray-700 focus:outline-none focus-visible:border-2 focus-visible:border-white/70 focus:bg-modernthird focus:border-1 focus:border-gray-400 transition-colors">
 				<button type="button" (click)="searchTerm = ''; filterCards()" *ngIf="searchTerm != ''" class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 cursor-pointer">
 					<ion-icon name="close-outline" class="w-4 h-4"></ion-icon>
 				</button>
-				<ion-icon name="search-outline" class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white pointer-events-none"></ion-icon>
+				<ion-icon name="filter-outline" class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white pointer-events-none"></ion-icon>
 			</div>
-			<span class="text-sm text-white/60">{{filteredCards.length}} {{LG("Apps")}} ({{global.formatCount(filteredGithubStars)}}&nbsp;⭐)</span>
+			<span class="text-sm text-white/60">{{filteredCards.length}} {{L("Apps")}} ({{global.formatCount(filteredGithubStars)}}&nbsp;⭐)</span>
 			<div class="flex-1"></div>
 			<button (click)="showDetails = !showDetails;" class="inline-flex items-center gap-2 h-11 px-4 border-1 border-white/10 rounded-xl text-sm font-medium text-white hover:bg-white/20 transition-colors cursor-pointer" [class]="showDetails ? 'bg-modernthird' : 'bg-modernsecond'">
 				<ion-icon name="aperture-outline" class="w-4 h-4"></ion-icon>
@@ -29,12 +29,12 @@
 			<div class="flex max-w-full overflow-x-auto rounded-xl border-1 border-white/10 bg-modernsecond p-1">
 				<div class="flex" *ngFor="let cat of CategoriesBar;">
 					<label class="relative flex flex-col cursor-pointer items-center justify-center rounded-md px-3 py-1.5 transition-all duration-300" *ngIf="!cat.separator">
-						<input type="radio" name="category" [(ngModel)]="category" value="{{LG(cat.value.name)}}" class="peer sr-only" (click)="filterCategory(cat);"/>
+						<input type="radio" name="category" [(ngModel)]="category" value="{{L(cat.value.name)}}" class="peer sr-only" (click)="filterCategory(cat);"/>
 						<span class="absolute inset-0 z-0 rounded-md bg-modernthird opacity-0 transition-all duration-300 peer-checked:opacity-100"></span>
 						<span class="relative z-10 text-sm font-medium transition-all duration-300">
 							<ion-icon name="{{cat.value.icon}}" class="w-5 h-5" [class]="global.colorWord(cat.value.name, false)"></ion-icon>
 						</span>
-						<span class="relative z-10 text-sm font-medium transition-all duration-300" [class]="global.colorWord(cat.value.name, false)">{{LG(cat.value.name)}}</span>
+						<span class="relative z-10 text-sm font-medium transition-all duration-300" [class]="global.colorWord(cat.value.name, false)">{{L(cat.value.name)}}</span>
 					</label>
 					<label class="bg-white/10 w-[2px] mx-1" *ngIf="cat.separator"></label>
 				</div>
@@ -98,12 +98,12 @@
 								<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium ml-1 mr-1" [class]="global.colorWord('_disabled_')">{{L("Disabled")}}</span>
 							</div>
 							<div class="-ml-2" *ngIf="showDetails && card.enabled">
-								<a routerLink="/controls" [queryParams]="{ search:card.module }" class="cursor-pointer"><span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium ml-1 mr-1" [class]="global.colorWord(pm)" *ngFor="let pm of card.permissions">{{LG(global.permissions(pm))}}</span></a>
+								<a routerLink="/controls" [queryParams]="{ search:card.module }" class="cursor-pointer"><span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium ml-1 mr-1" [class]="global.colorWord(pm)" *ngFor="let pm of card.permissions">{{L(global.permissions(pm))}}</span></a>
 							</div>
 						</div>
 						<div class="flex-1 min-w-1"></div>
 						<div class="flex flex-col items-end">
-							<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium" [class]="global.colorWord(card.category)" *ngIf="showDetails">{{LG(card.category)}}</span>
+							<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium" [class]="global.colorWord(card.category)" *ngIf="showDetails">{{L(card.category)}}</span>
 							<a href="https://github.com/{{card.github}}" title="GitHub {{card.github}}" class="mt-2 pl-2 flex items-center cursor-pointer" target="_blank" rel="noopener" *ngIf="showDetails && card.github != ''">
 								<ion-icon name="logo-github" class="w-6 h-6 cursor-pointer"></ion-icon>
 								<div class="flex flex-col items-center">
@@ -151,7 +151,7 @@
 							</div>
 						</td>
 						<td class="px-6 py-4 whitespace-nowrap text-left">
-							<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium" [class]="global.colorWord(card.category)">{{LG(card.category)}}</span>
+							<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium" [class]="global.colorWord(card.category)">{{L(card.category)}}</span>
 						</td>
 						<td class="px-6 py-4 text-left">
 							<div class="text-sm text-white/60 max-w-xs truncate" [class.line-through]="card?.completed">{{LMD(card.description)}}</div>
@@ -161,7 +161,7 @@
 								<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium ml-1 mr-1" [class]="global.colorWord('_disabled_')">{{L("Disabled")}}</span>
 							</div>
 							<div class="-ml-2" *ngIf="card.enabled">
-								<a routerLink="/controls" [queryParams]="{ search:card.module }" class="cursor-pointer"><span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium ml-1 mr-1" [class]="global.colorWord(pm)" *ngFor="let pm of card.permissions">{{LG(global.permissions(pm))}}</span></a>
+								<a routerLink="/controls" [queryParams]="{ search:card.module }" class="cursor-pointer"><span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium ml-1 mr-1" [class]="global.colorWord(pm)" *ngFor="let pm of card.permissions">{{L(global.permissions(pm))}}</span></a>
 							</div>
 						</td>
 						<td class="px-6 py-4 whitespace-nowrap text-left text-sm" *ngIf="showDetails">
@@ -210,7 +210,7 @@
 					<h1 class="break-words text-3xl font-extrabold leading-tight"><a [href]="moduleHref(card)" (click)="openModuleClick($event, card.module)" target="_blank" rel="noopener" class="hover:underline underline-offset-4">{{card.name}}</a></h1>
 					<p class="text-lg font-bold text-red-400">{{LMT(card.title)}}</p>
 					<div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
-						<span class="inline-flex items-center px-3 py-1 rounded-full font-medium" [class]="global.colorWord(card.category)">{{LG(card.category)}}</span>
+						<span class="inline-flex items-center px-3 py-1 rounded-full font-medium" [class]="global.colorWord(card.category)">{{L(card.category)}}</span>
 						<span class="rounded bg-white/15 px-2 py-0.5 font-bold">{{card.web ? "WEB" : "CLI"}}</span>
 						<span *ngIf="!card.enabled" class="inline-flex items-center px-3 py-1 rounded-full font-medium" [class]="global.colorWord('_disabled_')">{{L("Disabled")}}</span>
 						<span *ngIf="card.github != ''" class="inline-flex items-center gap-1 rounded-full bg-modernthird px-3 py-1"><ion-icon name="logo-github"></ion-icon>{{global.formatCount(card.githubStars)}} ⭐</span>
@@ -232,7 +232,7 @@
 						<dt class="text-white/50">{{L("Access")}}</dt>
 						<dd>
 							<span *ngIf="!card.enabled" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" [class]="global.colorWord('_disabled_')">{{L("Disabled")}}</span>
-							<a *ngIf="card.enabled" routerLink="/controls" [queryParams]="{ search:card.module }" (click)="closeModuleInfo()" class="flex flex-wrap gap-1 cursor-pointer"><span *ngFor="let pm of card.permissions" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" [class]="global.colorWord(pm)">{{LG(global.permissions(pm))}}</span></a>
+							<a *ngIf="card.enabled" routerLink="/controls" [queryParams]="{ search:card.module }" (click)="closeModuleInfo()" class="flex flex-wrap gap-1 cursor-pointer"><span *ngFor="let pm of card.permissions" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" [class]="global.colorWord(pm)">{{L(global.permissions(pm))}}</span></a>
 						</dd>
 						<ng-container *ngIf="card.github != ''">
 							<dt class="text-white/50">GitHub</dt>
@@ -283,7 +283,7 @@
 				<div>
 					<div class="mb-1 text-white/50">{{L("Access")}}</div>
 					<span *ngIf="!card.enabled" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" [class]="global.colorWord('_disabled_')">{{L("Disabled")}}</span>
-					<a *ngIf="card.enabled" routerLink="/controls" [queryParams]="{ search:card.module }" (click)="closeModuleSettings()" class="flex flex-wrap gap-1 cursor-pointer"><span *ngFor="let pm of card.permissions" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" [class]="global.colorWord(pm)">{{LG(global.permissions(pm))}}</span></a>
+					<a *ngIf="card.enabled" routerLink="/controls" [queryParams]="{ search:card.module }" (click)="closeModuleSettings()" class="flex flex-wrap gap-1 cursor-pointer"><span *ngFor="let pm of card.permissions" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" [class]="global.colorWord(pm)">{{L(global.permissions(pm))}}</span></a>
 				</div>
 				<div *ngIf="card.notReady != 0">
 					<div class="mb-1 text-white/50">{{L("Setup")}}</div>
