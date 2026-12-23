@@ -74,7 +74,7 @@ function header(_core_): string {
 		"#",
 		"#Relation between /usr/local/modules/_core_/web/assets/modulesdefault.json [1] and /disk/admin/_config_/_modules_.json [2]",
 		"#Overwritten values by [2] on [1]: enabled, permissions, DirectoryIndex, FollowSymLink, Indexes",
-		"#Values added up by [2] after [1]: addConfig, addLineInDirectory",
+		"#Values added up by [2] after [1]: addConfigBegin, addConfigEnd, addLineInDirectory",
 		"#",
 		"LoadModule app_module /usr/local/modules/apache2/mod_app.so",
 		"AppCloudName " + _core_.info?.name,
