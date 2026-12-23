@@ -40,6 +40,8 @@ if [ $FORCE = 0 ]; then
 	fi
 fi
 
+DATESTART=`date +%s`
+
 cd `dirname $0`
 echo "Current directory is now `pwd`"
 
@@ -75,3 +77,7 @@ if [ $COPY_IMG = 1 ]; then
 	sync
 	umount ${DISK}* || umount ${DISK}*
 fi
+
+DATEFINISH=`date +%s`
+DELTA=$((DATEFINISH - DATESTART))
+echo "Done in $((DELTA / 60))m $((DELTA % 60))s"
