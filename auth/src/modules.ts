@@ -451,6 +451,43 @@ export async function moduleWake(name) {
 	modulesWaking.delete(name);
 }
 
+// First request on a module never set up (starting.php, once Apache2 checked its permissions): its reset with the ones of its
+// dependencies not set up (reset.sh -d), as the first click on its card. One at a time (mysql shared), not during the first-time
+// setup, its image there. Failed twice (setupAttempts): not tried again, starting.php says so. Done: _modules_.json written, Apache2 rebuilt
+// img, t: the missing image (of the module or of a dependency) starting.php downloads first, with the token of its EventSource
+const modulesSettingUp = new Set<string>();
+export async function moduleSetup(name, img, t) {
+	if (typeof name !== "string" || !/^[0-9a-z_]+$/.test(name))
+		return;
+	const modulesDefault = jsonRead(modulesDefaultPath) ?? {};
+	if (typeof img === "string" && [...suspendClosure(modulesDefault, name), name].includes(img))
+		imgToken(t, img);
+	if (inSetup || modulesSettingUp.size > 0 || !resetExists(name))
+		return;
+	const el = jsonRead(modulesPath)?.[name];
+	if (!has(modulesDefault, name) || el?.setupDone === true || (el?.setupAttempts ?? 0) >= 2 || setupImgMissing(modulesDefault, name))
+		return;
+	modulesSettingUp.add(name);
+	console.log("Setup " + name + ": first request");
+	broadcast({ a:"status", module:name, state:"start" });
+	const ret = await run("sudo", [RESET, "-d", name]);
+	if (ret != 0) {
+		console.log("Setup " + name + ": failed");
+		broadcast({ a:"status", module:name, state:"error" });
+	}
+	// Only a failure counted (setupAttempts of the first-time setup): a second attempt running isn't shown as failed
+	await withLock(async () => {
+		const modules = jsonRead(modulesPath) ?? {};
+		if (ret == 0) {
+			modules[name] = { ...modules[name], setupDone:true };
+			delete modules[name].setupAttempts;
+		} else
+			modules[name] = { ...modules[name], setupAttempts:(modules[name]?.setupAttempts ?? 0) + 1 };
+		jsonWrite(modules, modulesPath);
+	});
+	modulesSettingUp.delete(name);
+}
+
 // separateSquashfs module not in /usr/local/modules
 function imgMissing(name: string, elModule): boolean {
 	if (elModule?.separateSquashfs !== true)

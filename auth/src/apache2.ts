@@ -210,9 +210,17 @@ function macroModule(name: string, _core_, elModule, elModule2, grantLocal: bool
 				m += "\tSetEnvIf Request_URI " + al + " no_gzip\n";
 			m += "\tRequestHeader unset Accept-Encoding env=no_gzip\n";
 		}
+	} else if (elEnabled === true && !torrentBlocked) {
+		// Not set up (reset/<name>.sh never run): starting.php, behind the permissions of the module, runs its reset and reloads
+		// APP_SETUP, set only by this rewrite: a request of starting.php itself (not rewritten) can't ask for a reset
+		// Not /_app_/auth/img: the download of a missing image followed by the page (its token checked by better-auth)
+		const elPermissions = has(elModule2, "permissions") ? elModule2.permissions : elModule.permissions;
+		m += "\tRewriteCond %{REQUEST_URI} !^/_app_/starting.php$\n\tRewriteCond %{REQUEST_URI} !^/_app_/auth/img$\n";
+		m += "\tRewriteRule ^/.*$ /_app_/starting.php?m=" + name + " [PT,L,E=APP_SETUP:" + name + "]\n";
+		m += "\t<Location /_app_/starting.php>\n" + writePermissions(elPermissions, grantLocal, elLocalRanges, _core_.ipExtern) + "\t</Location>\n";
 	} else {
 		m += "\tRewriteCond %{REQUEST_URI} !^/_app_/disabled.php$\n";
-		m += "\tRewriteRule ^/.*$ /_app_/disabled.php?m=" + name + (torrentBlocked ? "&torrent" : !ready ? "&notSetup" : "") + " [PT,L]\n";
+		m += "\tRewriteRule ^/.*$ /_app_/disabled.php?m=" + name + (torrentBlocked ? "&torrent" : "") + " [PT,L]\n";
 	}
 	m += "\tCustomLog /var/log/apache2/module-" + name + ".log combined\n";
 	return m + "</Macro>\n";

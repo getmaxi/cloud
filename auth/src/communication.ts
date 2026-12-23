@@ -1,7 +1,7 @@
 import { execFile } from "child_process";
 import { appSend, broadcast, webSend } from "./websocket";
 import { adminPath, jsonRead } from "./common";
-import { imgToken, modulesIdleCheck, modulesSuspendForce, modulesInitA2o, moduleSetupDone, moduleWake, modulesSetup1, modulesSetup2, touchClick, wifiAddActivate, wifiScan } from "./modules";
+import { imgToken, modulesIdleCheck, moduleSetup, modulesSuspendForce, modulesInitA2o, moduleSetupDone, moduleWake, modulesSetup1, modulesSetup2, touchClick, wifiAddActivate, wifiScan } from "./modules";
 
 //Define
 const RESET = "/usr/local/modules/_core_/reset.sh";
@@ -48,8 +48,8 @@ export async function communicationReceive(data: string, orig: string) {
 	const action = el?.a;
 	if (typeof action !== "string")
 		return;
-	if (action !== "pam" && action !== "wake")
-		console.log("communicationReceive: " + action + " via " + orig + ": " + data.slice(0, 64).replaceAll("	", " ").trim() + (data.length > 64 ? "..." : ""));
+	if (action !== "pam" && action !== "wake" && action !== "setup-module")
+		console.log("communicationReceive: " + action + " via " + orig + ": " + data.slice(0, 64).replaceAll("	", " ").trim() + (data.length > 64 ? ("... [" + data.length + " chars]") : ""));
 	if (action === "forward") {
 		if (orig === "app")
 			webSend(el.p);
@@ -87,6 +87,10 @@ export async function communicationReceive(data: string, orig: string) {
 		if (orig === "script")
 			imgToken(el.t, el.module);
 		moduleWake(el.module);
+	} else if (action === "setup-module") {
+		// Only from starting.php (localhost), Apache2 checked the permissions of the module not set up
+		if (orig === "script")
+			moduleSetup(el.module, el.img, el.t);
 	} else if (action === "try-suspend")
 		modulesIdleCheck();
 	else if (action === "force-suspend")
