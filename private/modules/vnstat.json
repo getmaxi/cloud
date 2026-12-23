@@ -1,0 +1,33 @@
+{
+	"module": "vnstat",
+	"name": "vnStat",
+	"title": "Network Traffic",
+	"category": "Utils",
+	"version": "2.13",
+	"installMethod": "apt",
+	"web": false,
+	"database": "",
+	"github": "vergoh/vnstat",
+	"description": "A console network traffic monitor that keeps hourly, daily and monthly bandwidth statistics per interface.",
+	"hero": "a lighthouse keeper logging ships of data packets crossing a harbor at night, ledger of tallies glowing. watchful, tidy, nautical",
+	"keywords": [
+		"bandwidth",
+		"interface",
+		"monitoring",
+		"network",
+		"statistics",
+		"terminal",
+		"traffic",
+		"usage"
+	],
+	"proprietary": [
+		"NetWorx",
+		"GlassWire",
+		"PRTG Network Monitor"
+	],
+	"default": {
+		"cmds": [
+			"/usr/bin/vnstat"
+		]
+	}
+}
