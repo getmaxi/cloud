@@ -199,6 +199,26 @@ cleanBuild() {
 	done
 }
 
+beep() {
+	if [ ! -f /tmp/nobuzzer ]; then
+		if [ -d /sys/module/dongle ]; then
+				echo 1 > /sys/devices/platform/dongle/buzzer
+		else
+			if [ ! -d /sys/class/pwm/pwmchip1/pwm0/ ]; then
+				echo 0 > /sys/class/pwm/pwmchip1/pwm0/enable
+				echo 0 > /sys/class/pwm/pwmchip1/unexport
+				pinctrl set 12 a0
+				echo 0 > /sys/class/pwm/pwmchip1/export
+				echo 322580 > /sys/class/pwm/pwmchip1/pwm0/period
+				echo 161290 > /sys/class/pwm/pwmchip1/pwm0/duty_cycle
+			fi
+			echo 1 > /sys/class/pwm/pwmchip1/pwm0/enable
+			sleep 0.1
+			echo 0 > /sys/class/pwm/pwmchip1/pwm0/enable
+		fi
+	fi
+}
+
 installModule() {
 	if [ -z $1 ]; then
 		return
@@ -253,6 +273,7 @@ installModule() {
 		DELTAM=$((DATEFINISHM - DATESTARTM))
 		echo "Duration: $1 in $((DELTAM / 60))m $((DELTAM % 60))s ($INSTALL_COUNT / $INSTALL_TOTAL)"
 		INSTALL_COUNT=$((INSTALL_COUNT + 1))
+		beep
 	fi
 }
 
