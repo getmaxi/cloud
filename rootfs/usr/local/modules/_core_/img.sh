@@ -9,7 +9,7 @@ MODULES=/usr/local/modules/_core_/web/assets/modulesdefault.json
 META=/usr/local/modules/_core_/web/assets/modulesmeta.json
 IMG=/disk/fs/img
 OVERLAY=/disk/fs/overlay
-URL=https://maxi.cloud/downloads
+URL=https://downloads.maxi.cloud/apps-disks
 
 helper() {
 echo "*******************************************************"
