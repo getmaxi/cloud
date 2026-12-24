@@ -118,24 +118,13 @@ foreach ($files as $file) {
 	// suspendNever: always running, otherwise stopped (services) or suspended (container) when idle
 	if (isset($module["default"]["suspendNever"]) && $module["default"]["suspendNever"] !== true)
 		$errorMsg[] = sprintf("ERROR: suspendNever (true only): %s\n", $name);
-	else if (isset($module["default"]["services"]) || isset($module["default"]["container"]) || isset($module["default"]["suspendNever"]))
+	if (isset($module["default"]["services"]) || isset($module["default"]["container"]) || isset($module["default"]["suspendNever"]))
 		array_push($modulesSuspend[isset($module["default"]["suspendNever"]) ? "never" : "idle"], $name);
-	foreach (array("hibernation", "suspend", "setupDependencies") as $k)
-		if (isset($module["default"][$k]))
-			$errorMsg[] = sprintf("ERROR: %s is removed (suspendNever, dependencies): %s\n", $k, $name);
-	foreach (array("setup", "reset", "setupRoot") as $k)
-		if (isset($module["default"][$k]))
-			$errorMsg[] = sprintf("ERROR: %s is removed (reset/%s.sh, noReset, resetRoot)\n", $k, $name);
 	if (isset($module["default"]["container"]))
 		array_push($modulesContainer, $name);
 	if (isset($module["default"]["separateSquashfs"])) {
-		$ok = 0;
-		if (isset($module["default"]["container"]))
-			$ok = 1;
-		// Its image downloaded by starting.php (503), mounted by img.sh: services woken once it is there, no reset needed
-		else if (isset($module["default"]["services"]))
-			$ok = 1;
-		if ($ok != 1)
+		//Container or image downloaded by starting.php (503), mounted by img.sh: services woken once it is there, no reset needed
+		if (!isset($module["default"]["container"]) && !isset($module["default"]["services"]))
 			$errorMsg[] = sprintf("ERROR: separateSquashfs: %s\n", $name);
 	}
 	if (!isset($modulesInstallMethod[$module["installMethod"]]))
@@ -203,7 +192,7 @@ foreach ($modulesDefault as $name => $d) {
 }
 if ($refreshGithub)
 	cacheGithubSerialize(__DIR__ . "/../build/github.csv", $cacheGithub);
-printf("\nSTATS: Install (%d), Setup (%d), Reset (%d), SeparateSquashfs (%d), Container (%d), Never (%d), Idle (%d), Total (%d, %d ⭐)\n", count($modulesInstall), count($modulesSetup), count($modulesReset), count($modulesSeparateSquashfs), count($modulesContainer), count($modulesSuspend["never"]), count($modulesSuspend["idle"]), $count, $starsTotal);
+printf("\nSTATS: Install (%d), Setup (%d), Can_Reset (%d), SeparateSquashfs (%d), Container (%d), Suspend_Never (%d), Suspend_Idle (%d), Total (%d, %d ⭐)\n", count($modulesInstall), count($modulesSetup), count($modulesReset), count($modulesSeparateSquashfs), count($modulesContainer), count($modulesSuspend["never"]), count($modulesSuspend["idle"]), $count, $starsTotal);
 ksort($modulesInstallMethod);
 $showInstallMethod = false;
 if ($showInstallMethod) {
