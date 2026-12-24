@@ -23,7 +23,7 @@ cat > $D/ov.conf << EOF
 	"embedding": {
 		"dense": { "provider": "openai", "model": "nomic-embed-text", "api_key": "ollama", "api_base": "http://127.0.0.1:11434/v1", "dimension": 768, "input": "text" }
 	},
-	"vlm": { "provider": "openai", "model": "_chat_", "api_key": "${AITOKEN}", "api_base": "http://127.0.0.1:8091/ai/v1", "temperature": 0.0 }
+	"vlm": { "provider": "openai", "model": "_chat_", "api_key": "${AITOKEN}", "api_base": "http://127.0.0.1:8093/v1", "temperature": 0.0 }
 }
 EOF
 chmod 600 $D/ov.conf

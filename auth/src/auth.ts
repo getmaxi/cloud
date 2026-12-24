@@ -15,8 +15,7 @@ import { Mmdb } from "./mmdb";
 import { communicationReceive } from "./communication";
 import { imgList, modulesInitA2o, wifiAddActivate, wifiStatus } from "./modules";
 import { broadcast } from "./websocket";
-import { webPath, jsonRead } from "./common";
-import { aiCredentials, aiRemaining, aiRoutes } from "./aiproxy";
+import { webPath, jsonRead, aiWrite } from "./common";
 import Database from "better-sqlite3";
 import "dotenv/config";
 
@@ -212,6 +211,16 @@ export function aiRead() {
 
 function aiKeyMask(key: string) {
 	return key.length > 8 ? "********" + key.slice(-4) : "********";
+}
+
+async function aiRemaining() {
+	try {
+		const r = await fetch("https://maxi.cloud/master/aiRouting.php/v1/usage", { headers:{ "authorization":"Bearer " + aiRead().keys.maxi }, signal:AbortSignal.timeout(3000) });
+		const ret = await r.json();
+		return ret?.remaining === undefined ? "" : String(ret.remaining);
+	} catch (e) {
+		return "";
+	}
 }
 
 // ControlGroup of each unit (empty when stopped), in one systemctl call
@@ -413,7 +422,7 @@ function extraEndpoints(): BetterAuthPlugin {
 				const ai = { keys:{ maxi:old.keys.maxi }, routing:{} };
 				for (const [id, key] of Object.entries<any>(ctx.body?.keys ?? {})) {
 					// Keys end up in module configs written by shell scripts: no whitespace or quotes
-					if (!aiCredentials.includes(id) || typeof key !== "string" || key.length > 4096 || /[\s"'`$\\]/.test(key))
+					if (typeof key !== "string" || key.length > 8192 || /[\s"'`$\\]/.test(key))
 						continue;
 					// The browser sends back the mask when the key was not changed
 					const value = old.keys[id] !== undefined && key == aiKeyMask(old.keys[id]) ? old.keys[id] : key;
@@ -421,12 +430,11 @@ function extraEndpoints(): BetterAuthPlugin {
 						ai.keys[id] = value;
 				}
 				for (const [name, id] of Object.entries<any>(ctx.body?.routing ?? {})) {
-					if (modulesDefault[name]?.aiProxy === true && aiRoutes.includes(id) && (id == "maxi" || ai.keys[id] !== undefined))
+					if (modulesDefault[name]?.aiProxy === true && (id == "maxi" || ai.keys[id] !== undefined))
 						ai.routing[name] = id;
 				}
 				try {
-					writeFileSync(aiPath, JSON.stringify(ai, null, "\t"), { encoding:"utf-8", mode:0o600 });
-					chmodSync(aiPath, 0o600);
+					aiWrite(ai, aiPath);
 				} catch (error) {
 					return Response.json({ status:"error" }, { status:200 });
 				}

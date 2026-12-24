@@ -6,7 +6,7 @@ import { watch } from "chokidar";
 import { buildApache2Conf, buildApache2ConfBeforeSetup } from "./apache2";
 import { appSend, broadcast } from "./websocket";
 import { auth, initCloud } from "./auth";
-import { adminPath, frpPath, webPath, jsonRead, jsonWrite, has, num, children, printArray, localIPs, suspendable, dependencies, suspendClosure, osContainerized, resetExists } from "./common";
+import { adminPath, frpPath, webPath, jsonRead, jsonWrite, aiWrite, has, num, children, printArray, localIPs, suspendable, dependencies, suspendClosure, osContainerized, resetExists } from "./common";
 
 //Define
 const PERFORMANCE = true;
@@ -777,12 +777,11 @@ export async function modulesSetup1(elSetup1, doSetup2: boolean) {
 		}
 		if (has(elCore, "info"))
 			elCore.info.setup = "progress1";
-		// Token of the cloud on maxi.cloud kept in _ai_.json (0600): _core_.json is sent to the browser in the session
+		// Token of the cloud on maxi.cloud kept in _ai_.json (0640, see aiWrite): _core_.json is sent to the browser in the session
 		if (typeof elCore.aiToken === "string" && elCore.aiToken != "") {
 			const ai = jsonRead(aiPath) ?? {};
 			ai.keys = { ...ai.keys, maxi:elCore.aiToken };
-			writeFileSync(aiPath, JSON.stringify(ai, null, "\t"), { encoding:"utf-8", mode:0o600 });
-			chmodSync(aiPath, 0o600);
+			aiWrite(ai, aiPath);
 		}
 		delete elCore.aiToken;
 		jsonWrite(elCore, corePath);

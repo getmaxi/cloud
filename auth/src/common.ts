@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { existsSync, readFileSync, writeFileSync } from "fs";
+import { chmodSync, chownSync, existsSync, readFileSync, writeFileSync } from "fs";
 import { networkInterfaces } from "os";
 
 //Variables
@@ -34,6 +34,18 @@ export function jsonWrite(el, path: string) {
 		writeFileSync(path, JSON.stringify(el, null, "\t"), "utf-8");
 	} catch (e) {
 		console.error("jsonWrite: " + path, e);
+	}
+}
+
+// _ai_.json (keys of the AI page): admin and the group www-data only (gid 33, admin is in it), read by the AI proxy
+// of 127.0.0.1:8093 (_core_/ai/v1/index.php). Throws on failure
+export function aiWrite(ai, path: string) {
+	writeFileSync(path, JSON.stringify(ai, null, "\t"), { encoding:"utf-8", mode:0o640 });
+	chmodSync(path, 0o640);
+	try {
+		chownSync(path, -1, 33);
+	} catch (e) {
+		console.error("aiWrite: chown " + path, e);
 	}
 }
 

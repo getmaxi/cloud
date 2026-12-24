@@ -24,3 +24,6 @@ apt-get install -y claude-code
 cd /home/ai/build
 curl -fsSL -o codex.sh https://chatgpt.com/codex/install.sh
 echo N | setsid -w sh codex.sh
+# The installer keeps the binary in ~/.codex/packages: codexRun() of _core_/ai/aiEngine.inc runs /usr/local/bin/codex
+CODEX=$(find "$HOME/.codex/packages" -path "*/bin/codex" -type f | sort -V | tail -n 1)
+install -m 755 "$CODEX" /usr/local/bin/codex

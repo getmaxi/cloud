@@ -85,7 +85,7 @@
 							<label for="route-all" class="grow text-sm font-medium text-white">{{L("Apply to all modules")}}</label>
 							<select id="route-all" [(ngModel)]="allRoute" class="focus:outline-none focus:border-2 focus:border-white/60 min-w-0 bg-slate-950/50 text-white rounded-xl border-1 border-white/15 px-3 py-2 w-full sm:w-64">
 								@for (id of routes(); track id) {
-								<option class="bg-modernsecond text-white" [value]="id" [disabled]="!proxyAvailable(id)">{{routeLabel(id)}}</option>
+								<option class="bg-modernsecond text-white" [value]="id">{{routeLabel(id)}}</option>
 								}
 							</select>
 							<button type="button" (click)="applyAll()" class="min-h-10 shrink-0 focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70 inline-flex items-center gap-2 px-4 py-2 bg-white border-1 border-white/10 rounded-lg text-sm font-medium text-slate-950 hover:bg-slate-200 transition-colors cursor-pointer"><ion-icon name="checkmark-done-outline" class="w-4 h-4"></ion-icon>{{L("Apply")}}</button>
@@ -103,7 +103,7 @@
 							</div>
 							<select [id]="'route-' + m.module" [ngModel]="routeOf(m)" (ngModelChange)="routing[m.module] = $event; dSave = false" class="focus:outline-none focus:border-2 focus:border-white/60 min-w-0 bg-slate-950/50 text-white rounded-xl border-1 border-white/15 px-3 py-2 w-full sm:w-64">
 								@for (id of routes(); track id) {
-								<option class="bg-modernsecond text-white" [value]="id" [disabled]="!proxyAvailable(id)">{{routeLabel(id)}}</option>
+								<option class="bg-modernsecond text-white" [value]="id">{{routeLabel(id)}}</option>
 								}
 							</select>
 						</li>

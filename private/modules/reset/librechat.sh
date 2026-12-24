@@ -48,7 +48,7 @@ interface:
 endpoints:
   custom:
     - name: "Internal System"
-      baseURL: "http://127.0.0.1:8091/ai/v1"
+      baseURL: "http://127.0.0.1:8093/v1"
       apiKey: "${AITOKEN}"
       models:
         default: ["_chat_", "_codechat_", "_mcp_"]

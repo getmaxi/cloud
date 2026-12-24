@@ -66,7 +66,7 @@ cat > /disk/admin/modules/openclaw/openclaw.json << EOF
     "providers": {
       "server": {
         "api": "openai-completions",
-        "baseUrl": "http://127.0.0.1:8091/ai/v1",
+        "baseUrl": "http://127.0.0.1:8093/v1",
         "apiKey": "${AITOKEN}",
         "models": [ {
           "id": "_mcp_",

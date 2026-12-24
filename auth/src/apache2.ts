@@ -255,6 +255,20 @@ export function buildApache2Conf(_core_, modulesDefault, modules, fqdn: string[]
 		m += "<VirtualHost *:80>\n" + fillServer(1, name, elModule, elModule2, fqdn) + "\tUse Macro_" + name + "\n</VirtualHost>\n";
 		m += "<IfModule mod_ssl.c>\n\t<VirtualHost *:443>\n" + fillServer(2, name, elModule, elModule2, fqdn);
 		m += "\t\tUse Macro_" + name + "\n\t\tUse Macro_SSL\n\t</VirtualHost>\n</IfModule>\n";
+		// internalPort: {port, path, addConfig}, plain site on 127.0.0.1 only (PHP by mod_php), for the box's own processes
+		// AppModuleName is required: mod_app (autologin filter) crashes the child on a vhost without a name
+		const internal = elModule.internalPort;
+		if (has(internal, "port") && has(internal, "path")) {
+			const internalPort = num(internal.port);
+			p += "Listen 127.0.0.1:" + internalPort + "\n";
+			m += "<VirtualHost 127.0.0.1:" + internalPort + ">\n\tAppModuleName " + name + "\n\tDocumentRoot " + internal.path + "\n\t<Directory " + internal.path + ">\n";
+			m += "\t\tOptions -Indexes\n\t\tRequire local\n\t</Directory>\n";
+			if (has(internal, "addConfig"))
+				m += "\t" + internal.addConfig + "\n";
+			// error_log() of its PHP pages (mylog of the AI proxy) goes to the ErrorLog, kept in the same file as the requests
+			m += "\tErrorLog /var/log/apache2/module-" + name + "-internal.log\n";
+			m += "\tCustomLog /var/log/apache2/module-" + name + "-internal.log combined\n</VirtualHost>\n";
+		}
 		m += "\n\n";
 	}
 	mkdirSync(apache2Path, { recursive:true });

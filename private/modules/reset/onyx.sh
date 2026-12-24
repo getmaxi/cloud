@@ -82,7 +82,7 @@ unset PGPASSWORD
 J=$(mktemp)
 curl -s -c $J -o /dev/null -X POST --data-urlencode "username=${EMAIL}" --data-urlencode "password=${PASSWD}" http://127.0.0.1:8206/auth/login
 ID=$(curl -s -b $J -X PUT -H "Content-Type: application/json" "http://127.0.0.1:8206/admin/llm/provider?is_creation=true" \
-	-d "{\"name\":\"mAxI\", \"provider\":\"openai\", \"api_key\":\"${AITOKEN}\", \"api_base\":\"http://127.0.0.1:8091/ai/v1\", \"is_public\":true, \"api_key_changed\":true, \"model_configurations\":[{\"name\":\"_chat_\", \"is_visible\":true, \"max_input_tokens\":128000}, {\"name\":\"_codechat_\", \"is_visible\":true, \"max_input_tokens\":128000}, {\"name\":\"_mcp_\", \"is_visible\":true, \"max_input_tokens\":128000}]}" | jq -r ".id // empty")
+	-d "{\"name\":\"mAxI\", \"provider\":\"openai\", \"api_key\":\"${AITOKEN}\", \"api_base\":\"http://127.0.0.1:8093/v1\", \"is_public\":true, \"api_key_changed\":true, \"model_configurations\":[{\"name\":\"_chat_\", \"is_visible\":true, \"max_input_tokens\":128000}, {\"name\":\"_codechat_\", \"is_visible\":true, \"max_input_tokens\":128000}, {\"name\":\"_mcp_\", \"is_visible\":true, \"max_input_tokens\":128000}]}" | jq -r ".id // empty")
 [ -n "$ID" ] && curl -s -b $J -o /dev/null -X POST -H "Content-Type: application/json" -d "{\"provider_id\":${ID}, \"model_name\":\"_chat_\"}" http://127.0.0.1:8206/admin/llm/default || echo "onyx: AI provider failed"
 rm -f $J
 

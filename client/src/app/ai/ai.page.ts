@@ -2,11 +2,13 @@ import { Component, ChangeDetectorRef, HostListener } from '@angular/core';
 import { Global } from '../env';
 import { HttpClient } from '@angular/common/http';
 
-// A credential is identified by the id used in _ai_.json and auth/src/aiproxy.ts (e.g. "anthropic" for the API key, "claude" for the subscription)
+// A credential is identified by the id used in _ai_.json and _core_/ai/aiEngine.inc (e.g. "anthropic" for the API key, "claude" for the subscription, "codex" for ChatGPT)
 interface AICredential {
 	id: string;
 	label: string;
 	placeholder: string;
+	// Subscription that the AI proxy can route to (aiEngine.inc runs it on the box)
+	routed?: boolean;
 }
 
 interface AIProvider {
@@ -27,8 +29,8 @@ LMT(st) { return this.global.mytranslateMT(st); }
 tabs = ["keys", "routing"];
 activeTab = "keys";
 providers: AIProvider[] = [
-	{ name:"Anthropic (Claude)", apikey:{ id:"anthropic", label:"Anthropic API", placeholder:"sk-ant-api..." }, subscription:{ id:"claude", label:"Claude Pro / Max", placeholder:"sk-ant-oat..." } },
-	{ name:"OpenAI (ChatGPT)", apikey:{ id:"openai", label:"OpenAI API", placeholder:"sk-proj-..." }, subscription:{ id:"chatgpt", label:"ChatGPT Plus / Pro (Codex)", placeholder:"..." } },
+	{ name:"Anthropic (Claude)", apikey:{ id:"anthropic", label:"Anthropic API", placeholder:"sk-ant-api..." }, subscription:{ id:"claude", label:"Claude Pro / Max", placeholder:"sk-ant-oat...", routed:true } },
+	{ name:"OpenAI (ChatGPT)", apikey:{ id:"openai", label:"OpenAI API", placeholder:"sk-proj-..." }, subscription:{ id:"codex", label:"ChatGPT Plus / Pro (Codex)", placeholder:"base64 -w0 ~/.codex/auth.json", routed:true } },
 	{ name:"Google Gemini", apikey:{ id:"gemini", label:"Gemini API", placeholder:"AIza..." } },
 	{ name:"Mistral", apikey:{ id:"mistral", label:"Mistral API", placeholder:"..." } },
 	{ name:"xAI Grok", apikey:{ id:"xai", label:"xAI API", placeholder:"xai-..." } },
@@ -68,15 +70,16 @@ aiModules() {
 	return this.global.modulesData.filter(m => m.aiProxy === true);
 }
 
-// Routes of a module: mAxI.cloud and the API keys (subscriptions are not routed yet)
+// Routes of a module: mAxI.cloud, then the API keys and the subscriptions the AI proxy runs (Claude, Codex) that have a key
 routes() {
-	return ["maxi", ...this.providers.filter(p => p.apikey).map(p => p.apikey.id)];
+	const ids = [...this.providers.filter(p => p.apikey).map(p => p.apikey.id), ...this.providers.filter(p => p.subscription?.routed).map(p => p.subscription.id)];
+	return ["maxi", ...ids.filter(id => this.proxyAvailable(id))];
 }
 
-// Name of a route in the menus, marked when its key is missing
+// Name of a route in the menus
 routeLabel(id: string) {
-	const name = id == "maxi" ? "mAxI cloud" : this.providers.find(p => p.apikey?.id == id)?.name ?? id;
-	return this.proxyAvailable(id) ? name : name + " (" + this.L("no key") + ")";
+	const subscription = this.providers.find(p => p.subscription?.id == id)?.subscription;
+	return id == "maxi" ? "mAxI cloud" : subscription ? subscription.label : this.providers.find(p => p.apikey?.id == id)?.name ?? id;
 }
 
 // mAxI.cloud needs no key, the others are only selectable once a key is set
@@ -86,7 +89,7 @@ proxyAvailable(id: string) {
 
 // At least one provider of the user's own keys is usable
 hasKeys() {
-	return this.routes().some(id => id != "maxi" && this.proxyAvailable(id));
+	return this.routes().length > 1;
 }
 
 applyAll() {
@@ -96,7 +99,7 @@ applyAll() {
 
 routeOf(m) {
 	const r = this.routing[m.module];
-	return this.routes().includes(r) && this.proxyAvailable(r) ? r : "maxi";
+	return this.routes().includes(r) ? r : "maxi";
 }
 
 async load() {

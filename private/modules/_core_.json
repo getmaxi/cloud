@@ -28,6 +28,11 @@
 		"addLineInDirectory": "RewriteBase /\n\t\tRewriteRule ^assets/ - [L]\n\t\tRewriteRule ^index\\.html$ - [L]\n\t\tRewriteCond %{REQUEST_FILENAME} !-f\n\t\tRewriteCond %{REQUEST_FILENAME} !-d\n\t\tRewriteRule . /index.html [L]",
 		"enabled": true,
 		"enabledUnalterable": true,
+		"internalPort": {
+			"port": 8093,
+			"path": "/usr/local/modules/_core_/ai",
+			"addConfig": "AliasMatch ^/v1(/.*)?$ /usr/local/modules/_core_/ai/aiRouting.php"
+		},
 		"localPort": 80,
 		"path": "/usr/local/modules/_core_/web",
 		"permissions": [

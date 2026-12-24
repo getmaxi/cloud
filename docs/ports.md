@@ -217,6 +217,7 @@ Other apps ports (not reverse proxied):
 |**7700**|[Meilisearch](https://github.com/meilisearch/meilisearch)|✅|||http|Used by librechat and karakeep|
 |**7881**|[LiveKit](https://github.com/livekit/livekit)||✅||ice (tcp)|WebRTC media over TCP, to forward for calls from outside the LAN|
 |**7882**|[LiveKit](https://github.com/livekit/livekit)||✅||ice (udp)|WebRTC media (mux, instead of 50000-60000), to forward for calls from outside the LAN|
+|**8093**|[Apache HTTP Server](https://github.com/apache/httpd)|✅|||http|Internal PHP pages of _Core_ in /usr/local/modules/_core_/ai (`internalPort`)|
 |**8097**|[Fail2Ban](https://github.com/fail2ban/fail2ban)|✅|||http|Feed-back if banned IP|
 |**8098**|[Fail2Ban](https://github.com/fail2ban/fail2ban)|✅|||https|Feed-back if banned IP|
 |**8107**|[Typesense](https://github.com/typesense/typesense)|✅|||http|Peering port|

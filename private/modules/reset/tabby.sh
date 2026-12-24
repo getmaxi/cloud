@@ -30,13 +30,13 @@ api_endpoint = "http://localhost:8099"
 
 [model.completion.http]
 kind = "mistral/completion"
-api_endpoint = "http://127.0.0.1:8091/ai"
+api_endpoint = "http://127.0.0.1:8093"
 api_key = "${AITOKEN}"
 model_name = "_codecompletion_"
 
 [model.chat.http]
 kind = "openai/chat"
-api_endpoint = "http://127.0.0.1:8091/ai/v1"
+api_endpoint = "http://127.0.0.1:8093/v1"
 api_key = "${AITOKEN}"
 model_name = "_codechat_"
 

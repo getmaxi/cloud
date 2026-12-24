@@ -123,7 +123,7 @@ rfapi() {
 	curl -s -X "$1" -H "Authorization: $AUTH" -H "Content-Type: application/json" -d "$3" "$U$2" | grep -q '"code":0' || echo "ragflow: AI provider failed at $1 $2"
 }
 rfapi PUT /providers "{\"provider_name\":\"$P\"}"
-rfapi POST /providers/$P/instances "{\"instance_name\":\"mAxI\",\"api_key\":\"${AITOKEN}\",\"base_url\":\"http://127.0.0.1:8091/ai/v1\",\"region\":\"default\"}"
+rfapi POST /providers/$P/instances "{\"instance_name\":\"mAxI\",\"api_key\":\"${AITOKEN}\",\"base_url\":\"http://127.0.0.1:8093/v1\",\"region\":\"default\"}"
 rfapi POST /providers/$P/instances/mAxI/models "{\"model_name\":\"_chat_\",\"model_type\":[\"chat\"],\"max_tokens\":128000}"
 rfapi PATCH /models/default "{\"model_name\":\"_chat_\",\"model_instance\":\"mAxI\",\"model_provider\":\"$P\",\"model_type\":\"chat\"}"
 

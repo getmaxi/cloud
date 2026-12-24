@@ -94,7 +94,7 @@ S3_ENABLE_PATH_STYLE=1
 
 ENABLED_OPENAI=0
 VLLM_API_KEY=${AITOKEN}
-VLLM_PROXY_URL=http://127.0.0.1:8091/ai/v1
+VLLM_PROXY_URL=http://127.0.0.1:8093/v1
 VLLM_MODEL_LIST=-all,+_chat_,+_codechat_,+_mcp_
 DEFAULT_AGENT_CONFIG="model=_chat_;provider=vllm"
 EOF
