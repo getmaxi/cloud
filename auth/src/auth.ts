@@ -34,7 +34,7 @@ const sshKeysPath = sshPath + "authorized_keys";
 // System languages of app (app/language.c)
 const languages = [ "en", "fr", "it", "de", "es", "pt", "ja", "ko", "zh" ];
 const modulesPath = adminPath + "_config_/_modules_.json";
-const modulesDefaultPath = webPath + "assets/modulesdefault.json";
+export const modulesDefaultPath = webPath + "assets/modulesdefault.json";
 const aiPath = adminPath + "_config_/_ai_.json";
 const certificatePath = adminPath + "letsencrypt/fullchain.pem";
 // VPN client, applied by vpn.sh (reset.sh -v) as root: { enabled, routing, username, password, conf } (0600: keys of the provider)
@@ -701,10 +701,10 @@ function extraEndpoints(): BetterAuthPlugin {
 				method: "GET",
 				use: [sensitiveSessionMiddleware]
 			}, async(ctx) => {
-				const modules = jsonRead(modulesDefaultPath) ?? {};
+				const modulesDefault = jsonRead(modulesDefaultPath) ?? {};
 				const units = {};
 				// Containers run as unit fc-<module>; otherwise the module's own services
-				for (const [m, d] of Object.entries<any>(modules))
+				for (const [m, d] of Object.entries<any>(modulesDefault))
 					if (d.web === true)
 						units[m] = d.container ? [ "fc-" + m ] : (d.services ?? []);
 				const cgroups = await unitsCgroup([...new Set(Object.values<string[]>(units).flat())]);

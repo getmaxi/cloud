@@ -5,7 +5,7 @@ import { pbkdf2Sync, randomBytes, X509Certificate } from "crypto";
 import { watch } from "chokidar";
 import { buildApache2Conf, buildApache2ConfBeforeSetup } from "./apache2";
 import { appSend, broadcast } from "./websocket";
-import { auth, initCloud } from "./auth";
+import { modulesDefaultPath, auth, initCloud } from "./auth";
 import { adminPath, frpPath, webPath, jsonRead, jsonWrite, aiWrite, has, num, children, printArray, localIPs, suspendable, dependencies, suspendClosure, osContainerized, resetExists } from "./common";
 
 //Define
@@ -20,7 +20,6 @@ const imgPath = "/disk/fs/img/";
 const corePath = adminPath + "_config_/_core_.json";
 const aiPath = adminPath + "_config_/_ai_.json";
 const modulesPath = adminPath + "_config_/_modules_.json";
-const modulesDefaultPath = webPath + "assets/modulesdefault.json";
 const modulesMetaPath = webPath + "assets/modulesmeta.json";
 
 //Variables
