@@ -7,4 +7,19 @@ Think Netflix for Cloud & AI apps: **mAxI.cloud** is a curated catalog of **300+
 <p align="center">🚀 <b>mAxI.cloud</b> is ①⓪⓪%&nbsp;&nbsp;🅾🅿🅴🅽 🆂🅾🆄🆁🅲🅴. 🚀</p>
 
 # Content of this folder
-`mac` is the installer for the Apple Mac.
+`mac` is the app for the Apple Mac, `MaxiCloud.app`. Its only executable is both the window and the command line, with the Linux kernel and an empty disk inside. It downloads one file, `_osfull_.img`.
+
+- `prepare.sh`: run it on the PC. It compiles on a Mac through ssh and creates `build/img/maxi-macos.zip`, which contains `MaxiCloud.app`. `-k` skips the extraction of the kernel (no root).
+- `build.sh`: the part run on the Mac by `prepare.sh`, with the Command Line Tools only.
+
+Window: open `MaxiCloud.app`. Terminal: `MaxiCloud.app/Contents/MacOS/MaxiCloud --start` (`--help` for the other options).
+
+# What is changed on the Mac
+| Where | What | When |
+|-|-|-|
+| `~/Library/Application Support/maxi.cloud` | Everything: the image (32 GB), your data (up to 4 GB), kernel, logs | Always, without root |
+| `/etc/resolver/<name of your cloud>` | Small text files: this Mac goes straight to the virtual machine | Only if you turn on the direct access, administrator password asked once |
+
+While it is running, the program listens on UDP port 53535 of 127.0.0.1 (direct access) and, only with the local network access, on TCP ports 80, 443 and 9400 to 9608.
+
+To remove maxi.cloud: turn off the direct access, stop, then delete the folder and the app.

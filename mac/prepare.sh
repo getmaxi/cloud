@@ -2,55 +2,67 @@
 
 helper() {
 echo "*******************************************************"
-echo "Usage for macos-zip [-h]"
+echo "Usage for prepare [-h -k -t target]"
 echo "h:	Print this usage and exit"
+echo "t:	Ssh target for compilation"
 exit 0
 }
 
-while getopts h opt; do
+KEEP=
+AS="sudo -u $SUDO_USER"
+TARGET="alwaysinnovating@vmware"
+while getopts hkt: opt; do
 	case "$opt" in
 		h) helper;;
+		t) TARGET=$OPTARG;;
 		*) helper;;
 	esac
 done
 
 if [ "m`id -u`" != "m0" ]; then
 	echo "You need to be root"
-	exit 0
+	exit 1
 fi
 
-cd `dirname $0`
+cd "`dirname "$0"`"
 PP=`pwd`
-
-echo "################################"
-echo "Downloading"
-echo "################################"
-TMP=/tmp/_macoszip
-curl -fsSL -o ${TMP}/vfkit https://github.com/crc-org/vfkit/releases/download/v0.6.4/vfkit-unsigned
+TMP=/tmp/_maxi-compilation
+OUT=${PP}/../build/img/maxi-macos.zip
 
 echo "################################"
 echo "Copying files"
 echo "################################"
-mkdir -p ${TMP}/a ${TMP}/b
-mount -o loop,offset=138412032 ${PP}/../build/img/maxi-full-arm64.img ${TMP}/a
-mount -o loop  ${TMP}/a/fs/img/_osfull_.img  ${TMP}/b
-cp ${TMP}/b/usr/local/modules/firecracker/Image ${TMP}/b/usr/local/modules/firecracker/initramfs.cpio.gz ${TMP}
-umount ${TMP}/b
-umount ${TMP}/a
-rmdir ${TMP}/a ${TMP}/b
+umount ${TMP}/mnt2 ${TMP}/mnt 2>/dev/null
+rm -rf --one-file-system ${TMP}
+mkdir -p ${TMP}/mnt ${TMP}/mnt2
+chmod 777 ${TMP}
+mount -o ro,loop,offset=138412032 ${PP}/../build/img/maxi-full-arm64.img ${TMP}/mnt
+mount -o ro,loop ${TMP}/mnt/fs/img/_osfull_.img ${TMP}/mnt2 && cp ${TMP}/mnt2/usr/local/modules/firecracker/Image ${TMP}/mnt2/usr/local/modules/firecracker/initramfs.cpio.gz ${TMP}
+umount ${TMP}/mnt2
+umount ${TMP}/mnt
+rmdir ${TMP}/mnt2 ${TMP}/mnt
 
 echo "################################"
-echo "Creating disk"
+echo "Creating disk and payload"
 echo "################################"
-truncate -s 4096M "$TMP/storage.ext4"
-mkfs.ext4 -q -F -m 0.5 "$TMP/storage.ext4" > /dev/null
+rm -f ${TMP}/storage.ext4 ${TMP}/payload.tar.xz
+truncate -s 4096M ${TMP}/storage.ext4
+mkfs.ext4 -q -F -m 0.5 ${TMP}/storage.ext4 > /dev/null
+# Sparse (-S): the 4 GiB of the empty disk take a few kB
+tar -C ${TMP} --owner=0 --group=0 -cSJf ${TMP}/payload.tar.xz Image initramfs.cpio.gz storage.ext4
+rm -f ${TMP}/storage.ext4
+chmod 644 ${TMP}/payload.tar.xz
 
 echo "################################"
-echo "Zipping the output"
+echo "Running on ${TARGET}"
 echo "################################"
-rm -f ${PP}/../build/img/maxi-macos.zip
-cd $TMP
-OUT=${PP}/../build/img/maxi-macos.zip
-zip -q -9 ${OUT} vfkit Image initramfs.cpio.gz storage.ext4
-ls -lah ${OUT}
+$AS ssh ${TARGET} "rm -rf ${TMP} && mkdir ${TMP}"
+$AS scp -q *.swift Info.plist MaxiCloud.entitlements build.sh ${TMP}/payload.tar.xz ${TARGET}:${TMP}/
+$AS ssh ${TARGET} "sh ${TMP}/build.sh -a"
+
+echo "################################"
+echo "Getting the app"
+echo "################################"
+rm -f ${OUT}
+$AS scp -q ${TARGET}:${TMP}/build/maxi-macos.zip ${OUT}
 echo "`basename ${OUT}`: `ls -lah ${OUT} | cut -d ' ' -f 5`"
