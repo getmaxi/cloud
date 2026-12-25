@@ -96,6 +96,13 @@ build() {
 		echo "Nothing to update for modules"
 	fi
 	${PP}/auth/prepare.sh -c
+	# version.txt names the _os_ image. The programs which have it built in are rebuilt when it changes
+	VERSIONFILE=/usr/local/modules/_core_/version.txt
+	if ! cmp -s ${PP}/rootfs${VERSIONFILE} ${ROOTFS}${VERSIONFILE}; then
+		cp ${PP}/rootfs${VERSIONFILE} ${ROOTFS}${VERSIONFILE}
+		rm -f ${ROOTFS}/usr/local/modules/_core_/app ${ROOTFS}/usr/local/modules/apache2/mod_app.so ${ROOTFS}/usr/local/modules/pam/pam_app.so
+		rm -rf ${ROOTFS}/usr/local/modules/_core_/web
+	fi
 	rm -rf ${PP}/rootfs/usr/local/modules/_core_/reset
 	cp -a ${PP}/private/modules/reset/ ${PP}/rootfs/usr/local/modules/_core_/
 	rm -rf ${ROOTFS}/usr/local/modules/_core_/reset
@@ -191,12 +198,15 @@ create() {
 	echo "${ROOTFS}/etc/fstab has been modified. It will be reverted once squashfs is finished"
 	cd ${ROOTFS}
 	DATESTARTS=`date +%s`
-	mksquashfs . ${ROOTLOOP}/fs/img/_os$([ $FULL = 2 ] && echo 'full')_.img -comp zstd -Xcompression-level $COMPRESSION -b 256K -small-readers 32 -block-readers 16 -noappend -wildcards -ef /tmp/squashfs-exclude.txt
+	VERSION=`cat ${ROOTFS}/usr/local/modules/_core_/version.txt`
+	mksquashfs . ${ROOTLOOP}/fs/img/_os$([ $FULL = 2 ] && echo 'full')_-${VERSION}.img -comp zstd -Xcompression-level $COMPRESSION -b 256K -small-readers 32 -block-readers 16 -noappend -wildcards -ef /tmp/squashfs-exclude.txt
 	sed -i -e 's|LABEL=rootfs  /disk|#LABEL=rootfs  /disk|' ${ROOTFS}/etc/fstab
 	rm -f /tmp/squashfs-exclude.txt
 	DATEFINISHS=`date +%s`
 	DELTAS=$((DATEFINISHS - DATESTARTS))
 	echo "Squashfs done in $((DELTAS / 60))m $((DELTAS % 60))s"
+	# For https://downloads.maxi.cloud/_osfull_-latest.txt, read by the Mac app: to upload after _osfull_-<version>.img
+	[ $FULL = 2 ] && echo ${VERSION} > ${IMG}/_osfull_-latest.txt
 	if [ $FULL = 1 ]; then
 		# <module>-<version>.img (version of modulesmeta.json, file-name safe: checked by modules-update.php) and its sha256: both go to
 		# https://maxi.cloud/downloads/ for the devices without the image (img.sh -d)
@@ -297,12 +307,13 @@ image
 umount ${DISK}* || umount ${DISK}*
 sync
 
-#To access _osfull_.img:
+#To access _osfull_-<version>.img:
+#VERSION=`cat build/img/_osfull_-latest.txt`
 #mount -o loop,offset=138412032 build/img/maxi-full-arm64.img /tmp/2
-#cp /tmp/2/fs/img/_osfull_.img destination
+#cp /tmp/2/fs/img/_osfull_-${VERSION}.img destination
 #umount /tmp/2
 #or
-#SIZE=`debugfs -R "stat /fs/img/_osfull_.img" /work/ai.maxi/build/img/maxi-full-arm64.img?offset=138412032 2>/dev/null | grep "Size:" | grep -v "Size: 0" | awk '/Size:/ {print $8}'`; debugfs -R "cat /fs/img/_osfull_.img" /work/ai.maxi/build/img/maxi-full-arm64.img?offset=138412032 2>/dev/null | pv -s $SIZE > /tmp/2/var/virtualization/img/_osfull_.img
+#SIZE=`debugfs -R "stat /fs/img/_osfull_-${VERSION}.img" /work/ai.maxi/build/img/maxi-full-arm64.img?offset=138412032 2>/dev/null | grep "Size:" | grep -v "Size: 0" | awk '/Size:/ {print $8}'`; debugfs -R "cat /fs/img/_osfull_-${VERSION}.img" /work/ai.maxi/build/img/maxi-full-arm64.img?offset=138412032 2>/dev/null | pv -s $SIZE > /tmp/2/var/virtualization/img/_osfull_-${VERSION}.img
 
 DATEFINISH=`date +%s`
 DELTA=$((DATEFINISH - DATESTART))

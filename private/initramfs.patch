@@ -34,22 +34,27 @@
  maybe_break premount
  [ "$quiet" != "y" ] && log_begin_msg "Running /scripts/init-premount"
  run_scripts /scripts/init-premount
-@@ -251,6 +262,32 @@
+@@ -251,6 +262,37 @@
  mountroot
  log_end_msg
  
 +insmod /usr/lib/modules/*/kernel/fs/squashfs/squashfs.ko
 +insmod /usr/lib/modules/*/kernel/fs/overlayfs/overlay.ko
 +mount -o remount,rw /root_
-+if [ -f /root_/fs/img/_os_.new.img ]; then
-+	mv /root_/fs/img/_os_.new.img /root_/fs/img/_os_.img
++# _os_-<version>.img or _osfull_-<version>.img. A new one comes as <name>.new.img: it replaces any other, with a new overlay
++for F in /root_/fs/img/_os*_*.new.img; do
++	[ -f "$F" ] || continue
 +	touch /root_/reset.overlay
-+fi
-+if [ -f /root_/fs/img/_osfull_.new.img ]; then
-+	mv /root_/fs/img/_osfull_.new.img /root_/fs/img/_osfull_.img
-+	touch /root_/reset.overlay
-+fi
-+mount -t squashfs -o loop /root_/fs/img/_os_.img /root_/fs/lower || mount -t squashfs -o loop /root_/fs/img/_osfull_.img /root_/fs/lower
++	for O in /root_/fs/img/_os*_*.img; do
++		[ "$O" = "$F" ] || rm -f "$O"
++	done
++	mv "$F" "${F%.new.img}.img"
++done
++OSIMG=""
++for F in /root_/fs/img/_osfull_*.img /root_/fs/img/_os_*.img; do
++	[ -f "$F" ] && OSIMG=$F
++done
++mount -t squashfs -o loop "$OSIMG" /root_/fs/lower
 +if [ -f /root_/reset.overlay ]; then
 +	rm -rf /root_/fs/upper /root_/fs/work /root_/fs/overlay/* /root_/reset.overlay
 +	mkdir /root_/fs/upper

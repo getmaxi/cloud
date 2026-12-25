@@ -21,7 +21,7 @@ struct ContentView: View {
 	}
 
 	private var installed: Bool {
-		return maxi.files.contains { $0.name == "_osfull_.img" }
+		return maxi.image != nil
 	}
 
 	var body: some View {

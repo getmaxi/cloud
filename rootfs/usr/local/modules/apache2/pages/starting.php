@@ -7,7 +7,7 @@ if (!preg_match("/^[0-9a-z_]+$/", $module))
 // by that rewrite only. better-auth runs its reset, the page reloads until Apache2 sends the requests to the module
 $setup = $module != "" && ($_SERVER["APP_SETUP"] ?? $_SERVER["REDIRECT_APP_SETUP"] ?? "") === $module;
 
-// separateSquashfs module not in /usr/local/modules (not in _os_.img, or added after the distribution of _osfull_.img): this page
+// separateSquashfs module not in /usr/local/modules (not in the _os_ image, or added after the distribution of _osfull_): this page
 // downloads its image through better-auth (/_app_/auth/img), then reloads. Empty folder: the mount point left by img.sh, not mounted
 function imgMissing($modulesDefault, $m) {
 	return ($modulesDefault[$m]["separateSquashfs"] ?? false) === true && count(@scandir("/usr/local/modules/" . $m) ?: []) <= 2;

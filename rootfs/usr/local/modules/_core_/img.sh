@@ -27,7 +27,7 @@ name() {
 	echo "$1-$(jq -r --arg m "$1" '.[$m].version // empty' "$META")"
 }
 
-# mountOne module: the image holds usr/local/modules/<module> (the layout the containers stack over _os_.img). That folder is the
+# mountOne module: the image holds usr/local/modules/<module> (the layout the containers stack over _os_-<version>.img). That folder is the
 # lower layer of an overlay on /usr/local/modules/<module>, writable like the rest of the OS; upper and work in
 # /disk/fs/overlay/<name> (one per version, emptied by reset.overlay in the initramfs)
 mountOne() {

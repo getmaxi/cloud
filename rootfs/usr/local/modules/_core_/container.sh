@@ -420,6 +420,26 @@ gvisor() {
 	esac
 }
 
+# Images of a new container: the newest OS image, _os_-<version>.img or else _osfull_-<version>.img, and the one of the module
+imagesNew() {
+	OS=""
+	for F in "$IMG"/_osfull_*.img "$IMG"/_os_*.img; do
+		[ -f "$F" ] && OS=$F
+	done
+	# Scenario server: a module has the OS image of its cloud
+	OSFILE="/var/virtualization/cloud/$CLOUD/images.txt"
+	[ -n "$CLOUD" ] && [ "$MODULE" != "_os_" ] && [ -f "$OSFILE" ] && read -r OS < "$OSFILE"
+	[ -n "$OS" ] || { echo "No OS image in $IMG"; exit 1; }
+	IMAGES=$OS
+	[ "$MODULE" = "_os_" ] && return
+	I="$IMG/$MODULE-$(jq -r --arg m "$MODULE" '.[$m].version' "$META").img"
+	case "$OS" in
+		# A module added after the distribution of _osfull_: its image over it
+		*/_osfull_*) [ -f "$I" ] && IMAGES="$OS $I";;
+		*) IMAGES="$OS $I";;
+	esac
+}
+
 # Generic entry point: boot (cold) or restore (snapshot)
 motor() {
 	if [ "$MODULE" = "_os_" ]; then
@@ -428,11 +448,6 @@ motor() {
 		VCPU=1
 		MEM=2048
 		RUN=""
-		if [ -f "$IMG/_os_.img" ]; then
-			IMAGES="$IMG/_os_.img"
-		else
-			IMAGES="$IMG/_osfull_.img"
-		fi
 	else
 		VCPU=1
 		containerValue ram
@@ -445,20 +460,21 @@ motor() {
 			[ -n "$SERVICES" ] && RUN="exec /usr/local/modules/gvisor/systemctl3.py init $SERVICES"
 		fi
 		[ -n "$RUN" ] || { echo "No container.run for $MODULE"; exit 1; }
-		I="$IMG/$MODULE-$(jq -r --arg m "$MODULE" '.[$m].version' "$META").img"
-		if [ -f "$IMG/_os_.img" ]; then
-			IMAGES="$IMG/_os_.img $I"
-		else
-			IMAGES="$IMG/_osfull_.img"
-			# A module added after the distribution of _osfull_.img: its image over it
-			[ -f "$I" ] && IMAGES="$IMAGES $I"
-		fi
 	fi
 	# An app of scenario hardware runs on the root of the host (Pi5 or Firecracker _os_, without /disk/fs/img): no image
-	hostRoot && IMAGES=""
-	for I in $IMAGES; do
-		[ -f "$I" ] || { echo "No image $I"; exit 1; }
-	done
+	# Others keep the images of their creation (images.txt): storage.ext4 (overlay) and the snapshot are only valid with them
+	IMAGES=""
+	if ! hostRoot; then
+		if [ -f "$DIR/images.txt" ]; then
+			read -r IMAGES < "$DIR/images.txt"
+		else
+			imagesNew
+		fi
+		for I in $IMAGES; do
+			[ -f "$I" ] || { echo "No image $I"; exit 1; }
+		done
+		echo "$IMAGES" > "$DIR/images.txt"
+	fi
 	# What a crash or a reboot left behind, then network, then engine
 	$ENGINE down
 	# Network of the host for an app of scenario hardware: no tap, no IP
@@ -626,7 +642,7 @@ $ENGINE down
 echo "#container.sh: Creation for $MODULE##################"
 if [ "$MODULE" = "_os_" ]; then
 	# The folder of the cloud also holds its HAProxy entry, its agent socket and the folders of its modules (run.sh)
-	rm -rf "$DIR/storage.ext4" "$DIR/vm.json" "$DIR/firecracker.snapshot" "$DIR/firecracker.ram"
+	rm -rf "$DIR/storage.ext4" "$DIR/vm.json" "$DIR/images.txt" "$DIR/firecracker.snapshot" "$DIR/firecracker.ram"
 else
 	rm -rf "$DIR"
 	mkdir -p "$DIR"

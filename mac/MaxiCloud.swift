@@ -1,14 +1,15 @@
-// maxi.cloud for macOS: downloads _osfull_.img, then runs it in a VM of Virtualization.framework (no root).
+// maxi.cloud for macOS: downloads _osfull_-<version>.img, then runs it in a VM of Virtualization.framework (no root).
 // The same program is the app (App.swift) and the command line (Cli.swift). Same boot as container.sh for _os_: the
-// kernel and initramfs of the Firecracker VMs, vda storage.ext4 (data of the user), vdb _osfull_.img (read-only).
-// Everything but _osfull_.img is inside this executable
+// kernel and initramfs of the Firecracker VMs, vda storage.ext4 (data of the user), vdb _osfull_ (read-only).
+// Everything but _osfull_ is inside this executable, which does not depend on the version of _osfull_
 
 import SwiftUI
 import Virtualization
 import Network
 import MachO
 
-let imgURL = URL(string: "https://downloads.maxi.cloud/_osfull_.img")!
+// _osfull_-latest.txt has the version to download, for _osfull_-<version>.img
+let downloadsURL = URL(string: "https://downloads.maxi.cloud/")!
 let vmMAC = "02:fc:00:00:01:01"
 // http, https, and the local ports of the apps (localPort)
 let lanPorts: [UInt16] = [80, 443] + Array(9400...9608)
@@ -237,8 +238,8 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 		refresh()
 	}
 
-	// Kernel and initramfs are those of this program. storage.ext4 and _osfull_.img are never replaced: the first is the
-	// data of the user, and it is only valid with the _osfull_.img it was started with (overlay)
+	// Kernel and initramfs are those of this program. storage.ext4 and _osfull_ are never replaced: the first is the
+	// data of the user, and it is only valid with the _osfull_ it was started with (overlay)
 	func install() async throws {
 		let fm = FileManager.default
 		phase = .downloading
@@ -248,20 +249,34 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 		activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "maxi.cloud")
 		try await extract()
 		refresh()
-		let needImg = !exists("_osfull_.img")
-		var imgSize: Int64 = 0
-		if needImg {
-			imgSize = try await remoteSize(imgURL)
+		if image == nil {
+			let version = try await latest()
+			let name = "_osfull_-\(version).img"
+			let imgURL = downloadsURL.appendingPathComponent(name)
+			// Of a version which is not the latest anymore
+			for part in osfull(".img.part") where part != name + ".part" {
+				try? fm.removeItem(at: dir.appendingPathComponent(part))
+			}
+			let imgSize = try await remoteSize(imgURL)
 			// Virtualization.framework: raw disks of whole 512-byte sectors only
 			guard imgSize >= 1_048_576 && imgSize % 512 == 0 else {
 				throw Failure("\(imgURL.absoluteString) is not a disk image (\(imgSize) bytes)")
 			}
-			try checkSpace(imgSize)
-		}
-		if needImg {
-			try await download(imgURL, "_osfull_.img", imgSize)
+			try checkSpace(imgSize, name)
+			try await download(imgURL, name, imgSize)
 		}
 		refresh()
+	}
+
+	// Files _osfull_-<version> with this end
+	private func osfull(_ end: String) -> [String] {
+		let names = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
+		return names.filter { $0.hasPrefix("_osfull_") && $0.hasSuffix(end) }.sorted()
+	}
+
+	// The image on this Mac, whatever its version
+	var image: String? {
+		return osfull(".img").last
 	}
 
 	private func exists(_ name: String) -> Bool {
@@ -347,9 +362,9 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 
 	// All that maxi.cloud has on this Mac, with the real use of the disk
 	func refresh() {
-		let uses = [
-			("_osfull_.img", "the system and all the apps, read-only"),
-			("_osfull_.img.part", "the same, download in progress"),
+		let images: [(String, String)] = osfull(".img").map { ($0, "the system and all the apps, read-only") }
+		let parts: [(String, String)] = osfull(".img.part").map { ($0, "the same, download in progress") }
+		let uses: [(String, String)] = images + parts + [
 			("storage.ext4", "your data and settings, 4 GB at most"),
 			("Image", "Linux kernel"),
 			("initramfs.cpio.gz", "Linux startup"),
@@ -422,6 +437,24 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 		NSWorkspace.shared.open(URL(string: "https://\(host)/")!)
 	}
 
+	// Version of the _osfull_ to download
+	private func latest() async throws -> String {
+		let url = downloadsURL.appendingPathComponent("_osfull_-latest.txt")
+		var request = URLRequest(url: url)
+		request.cachePolicy = .reloadIgnoringLocalCacheData
+		let (data, response) = try await URLSession.shared.data(for: request)
+		let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+		guard code == 200 else {
+			throw Failure("cannot reach \(url.absoluteString) (HTTP \(code))")
+		}
+		let version = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+		// Part of a file name
+		guard version.range(of: "^[0-9A-Za-z][0-9A-Za-z.]{0,31}$", options: .regularExpression) != nil else {
+			throw Failure("\(url.absoluteString) has no version")
+		}
+		return version
+	}
+
 	// Size of the file on the server, after the redirections
 	private func remoteSize(_ url: URL) async throws -> Int64 {
 		var request = URLRequest(url: url)
@@ -436,8 +469,8 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 	}
 
 	// The image and 5 GB, mostly for storage.ext4 when it is full
-	private func checkSpace(_ imgSize: Int64) throws {
-		let need = imgSize - (fileSize(dir.appendingPathComponent("_osfull_.img.part")) ?? 0) + 5 * 1_073_741_824
+	private func checkSpace(_ imgSize: Int64, _ name: String) throws {
+		let need = imgSize - (fileSize(dir.appendingPathComponent(name + ".part")) ?? 0) + 5 * 1_073_741_824
 		let values = try dir.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
 		if let free = values.volumeAvailableCapacityForImportantUsage, free < need {
 			throw Failure("not enough free disk space: \(need / 1_073_741_824) GB needed, \(free / 1_073_741_824) GB free")
@@ -453,7 +486,7 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 		guard size > 0 else {
 			throw Failure("\(url.absoluteString) has no size")
 		}
-		// From another release
+		// Larger than the file: not the same image
 		if let p = fileSize(part), p > size {
 			try? fm.removeItem(at: part)
 		}
@@ -536,9 +569,12 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 		let ram = min(max(ProcessInfo.processInfo.physicalMemory / 2, 2 * gib), 8 * gib)
 		config.memorySize = min(ram, VZVirtualMachineConfiguration.maximumAllowedMemorySize) / 1_048_576 * 1_048_576
 
-		// Order of the initramfs: vda the storage (upper), vdb _osfull_.img (lower)
+		// Order of the initramfs: vda the storage (upper), vdb _osfull_ (lower)
+		guard let image = image else {
+			throw Failure("no _osfull_ image in \(dir.path)")
+		}
 		let storage = try VZDiskImageStorageDeviceAttachment(url: dir.appendingPathComponent("storage.ext4"), readOnly: false)
-		let osfull = try VZDiskImageStorageDeviceAttachment(url: dir.appendingPathComponent("_osfull_.img"), readOnly: true)
+		let osfull = try VZDiskImageStorageDeviceAttachment(url: dir.appendingPathComponent(image), readOnly: true)
 		config.storageDevices = [VZVirtioBlockDeviceConfiguration(attachment: storage), VZVirtioBlockDeviceConfiguration(attachment: osfull)]
 
 		let net = VZVirtioNetworkDeviceConfiguration()

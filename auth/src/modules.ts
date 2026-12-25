@@ -634,7 +634,7 @@ function setupDone(modules, name: string): boolean {
 	return true;
 }
 
-// Its image or the image of a dependency not on the box (_os_.img): skipped without an attempt counted, set up from the
+// Its image or the image of a dependency not on the box (_os_ image): skipped without an attempt counted, set up from the
 // app after the download (first click)
 const setupImgSkipped = new Set<string>();
 function setupImgMissing(modulesDefault, name: string): boolean {
