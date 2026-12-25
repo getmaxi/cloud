@@ -107,6 +107,8 @@ static apr_status_t html_filter(ap_filter_t *f, apr_bucket_brigade *bb) {
 	//PRINTFc("APP: Html %lu %d", (long unsigned int)ctx, ctx->processedHtml);
 	if (ctx->processedHtml || authorization2(f->r, "admin", 1) != AUTHZ_GRANTED)
 		return ap_pass_brigade(f->next, bb);
+	// The headers may leave before the html to modify arrives: Apache recomputes the length or sends chunks
+	apr_table_unset(f->r->headers_out, "Content-Length");
 	if (ctx->saved_bb == NULL)
 		ctx->saved_bb = apr_brigade_create(f->r->pool, f->c->bucket_alloc);
 	APR_BRIGADE_CONCAT(ctx->saved_bb, bb);
@@ -155,12 +157,6 @@ static apr_status_t html_filter(ap_filter_t *f, apr_bucket_brigade *bb) {
 		apr_bucket *inject_b = apr_bucket_transient_create(szScript, strlen(szScript), f->c->bucket_alloc);
 		apr_bucket_split(b, offset);
 		APR_BUCKET_INSERT_AFTER(b, inject_b);
-		const char *cl_str = apr_table_get(f->r->headers_out, "Content-Length");
-		if (cl_str) {
-			apr_off_t current_len = (apr_off_t)apr_atoi64(cl_str);
-			apr_size_t insert_size = strlen(szScript);
-			ap_set_content_length(f->r, current_len + (apr_off_t)insert_size);
-		}
 		ctx->processedHtml = 1;
 	}
 	apr_status_t rv = ap_pass_brigade(f->next, ctx->saved_bb);
