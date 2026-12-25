@@ -161,6 +161,41 @@ function respond($name, $run, $stream) {
 
 /*
 ################################
+Prompt
+################################
+*/
+// $prompt of the backends: a text, or the messages of an OpenAI chat request ([["role" => ..., "content" => ...], ...]).
+// Returns [system texts, messages user/assistant with text content]
+function promptMessages($prompt) {
+	if (!is_array($prompt))
+		return [[], [["role" => "user", "content" => (string)$prompt]]];
+	$system = [];
+	$messages = [];
+	foreach ($prompt as $message) {
+		$content = $message["content"] ?? "";
+		// Content parts: only the text ones
+		if (is_array($content))
+			$content = implode("\n", array_map(fn($part) => is_array($part) ? (string)($part["text"] ?? "") : (string)$part, $content));
+		$role = $message["role"] ?? "user";
+		if ($role == "system" || $role == "developer")
+			$system[] = (string)$content;
+		else
+			$messages[] = ["role" => $role == "assistant" ? "assistant" : "user", "content" => (string)$content];
+	}
+	if (!$messages)
+		$messages[] = ["role" => "user", "content" => ""];
+	return [$system, $messages];
+}
+
+// Prompt of the CLIs (one text): a single user message as it is, a conversation as a transcript
+function promptText($messages) {
+	if (count($messages) == 1 && $messages[0]["role"] == "user")
+		return $messages[0]["content"];
+	return implode("\n\n", array_map(fn($message) => ($message["role"] == "assistant" ? "Assistant: " : "User: ") . $message["content"], $messages));
+}
+
+/*
+################################
 Claude backend
 ################################
 */
@@ -190,6 +225,10 @@ function claudeRun($prompt, $modelType, $schema = null, $onEvent = null) {
 		// With a schema the answer arrives as StructuredOutput tool input (input_json_delta), else as text_delta
 		if ($schema !== null)
 			array_push($command, "--json-schema", json_encode($schema, JSON_UNESCAPED_SLASHES));
+		// System messages added to the default system prompt (kept: the subscription login expects it)
+		[$system, $messages] = promptMessages($prompt);
+		if ($system)
+			array_push($command, "--append-system-prompt", implode("\n\n", $system));
 		$deltaType = $schema !== null ? "input_json_delta" : "text_delta";
 		$deltaKey = $schema !== null ? "partial_json" : "text";
 		$descriptors = [0 => ["pipe", "r"], 1 => ["pipe", "w"], 2 => ["pipe", "w"]];
@@ -197,7 +236,7 @@ function claudeRun($prompt, $modelType, $schema = null, $onEvent = null) {
 		if (!is_resource($process))
 			throw new RuntimeException("Failed to start Claude");
 		// Claude reads the whole prompt before writing anything, so a blocking write cannot deadlock
-		$data = $prompt;
+		$data = promptText($messages);
 		while ($data !== "") {
 			$n = fwrite($pipes[0], $data);
 			if ($n === false || $n === 0)
@@ -315,6 +354,7 @@ Codex backend
 function codexRun($prompt, $modelType, $schema = null, $onEvent = null) {
 	set_time_limit(0);
 	$model = aiModel("codex", $modelType);
+	[$system, $messages] = promptMessages($prompt);
 	$env = getenv();
 	$env["CODEX_HOME"] = CWD . "/codex";
 	if (!is_dir($env["CODEX_HOME"]))
@@ -417,6 +457,8 @@ function codexRun($prompt, $modelType, $schema = null, $onEvent = null) {
 						// Model of the thread; none = the model of config.toml in CODEX_HOME
 						if ($model !== "")
 							$thread["model"] = $model;
+						if ($system)
+							$thread["developerInstructions"] = implode("\n\n", $system);
 						rpc($pipes[0], [
 							"id" => 1,
 							"method" => "thread/start",
@@ -429,7 +471,7 @@ function codexRun($prompt, $modelType, $schema = null, $onEvent = null) {
 						$turn = [
 							"threadId" => $threadId,
 							"input" => [
-								["type" => "text", "text" => $prompt]
+								["type" => "text", "text" => promptText($messages)]
 							]
 						];
 						if ($schema !== null)
@@ -533,13 +575,12 @@ function apiRun($backend, $prompt, $modelType, $schema = null, $onEvent = null) 
 	$model = aiModel($backend, $modelType);
 	if ($key === "" || $url === "" || $model === "")
 		throw new RuntimeException("Backend " . $backend . " not configured", 503);
-	// Same input as Codex: one user message, no system prompt, default token limit.
+	// Messages as given (a text = one user message), system messages apart; default token limit.
 	// Effort pinned to one level for every backend (defaults differ per provider); set Codex's in its config.toml
 	$stream = $onEvent !== null;
 	$maxTokens = null;
 	$effort = "medium";
-	$system = [];
-	$messages = [["role" => "user", "content" => $prompt]];
+	[$system, $messages] = promptMessages($prompt);
 	if ($backend === "anthropic") {
 		$url .= "/messages";
 		$headers = ["x-api-key: " . $key, "anthropic-version: 2026-10-21"];
@@ -831,8 +872,8 @@ function tests($provider) {
 	tests_($provider, true);
 }
 
-// Self-test: php aiEngine.inc [provider]
-if (PHP_SAPI === "cli") {
+// Self-test: php aiEngine.inc [provider]; not when included by a CLI script (helper.json)
+if (PHP_SAPI === "cli" && realpath($_SERVER["SCRIPT_FILENAME"]) === realpath(__FILE__)) {
 	foreach ([ "aiBackend-device.inc", "aiBackend-server.inc" ] as $inc)
 		if (file_exists(__DIR__ . "/" . $inc))
 			include __DIR__ . "/" . $inc;

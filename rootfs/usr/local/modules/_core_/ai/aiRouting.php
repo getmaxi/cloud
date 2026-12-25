@@ -86,15 +86,14 @@ if (!$isChat) {
 	exit;
 }
 
-// Chat completion: the conversation is given to ai.inc as one JSON prompt
+// Chat completion: the messages go to aiEngine.inc as they are (system apart, the CLIs get a transcript)
 $messages = $body["messages"] ?? null;
 if (!is_array($messages) || count($messages) < 1)
 	error(400, "invalid_request_error", "Invalid messages");
-$conversation = [];
+$prompt = [];
 foreach ($messages as $message)
 	if (is_array($message) && is_string($message["role"] ?? null))
-		$conversation[] = [ "role" => $message["role"], "content" => $message["content"] ?? "" ];
-$prompt = json_encode([ "messages" => $conversation ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+		$prompt[] = [ "role" => $message["role"], "content" => $message["content"] ?? "" ];
 // OpenAI structured output: response_format json_schema becomes the schema of ai.inc
 $schema = null;
 if (($body["response_format"]["type"] ?? "") === "json_schema" && is_array($body["response_format"]["json_schema"]["schema"] ?? null))
