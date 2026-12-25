@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { chmodSync, chownSync, existsSync, readFileSync, writeFileSync } from "fs";
+import { chmodSync, chownSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { networkInterfaces } from "os";
 
 //Variables
@@ -47,6 +47,17 @@ export function aiWrite(ai, path: string) {
 	} catch (e) {
 		console.error("aiWrite: chown " + path, e);
 	}
+	// Work folder of the AI engine run by mod_php (CWD of aiBackend-device.inc: claude/codex config, Codex login), kept across
+	// reboots and Apache2 restarts (PrivateTmp): admin:www-data, setgid, group rwx
+	const tmpAI = adminPath + "_core_/tmp-ai";
+	if (!existsSync(tmpAI))
+		try {
+			mkdirSync(tmpAI, { recursive:true });
+			chownSync(tmpAI, -1, 33);
+			chmodSync(tmpAI, 0o2770);
+		} catch (e) {
+			console.error("aiWrite: " + tmpAI, e);
+		}
 }
 
 // Equivalent of cJSON_HasObjectItem

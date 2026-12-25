@@ -1,7 +1,8 @@
 <?php
 //Public variables
 $provider = "";
-const CWD = "/tmp/ai";
+// Not /tmp: Apache2 has PrivateTmp, wiped at each restart (Codex login would be lost). Created by aiWrite() of better-auth
+const CWD = "/disk/admin/modules/_core_/tmp-ai";
 
 //Private variable
 const AISETTINGS = "/disk/admin/modules/_config_/_ai_.json";
