@@ -14,12 +14,12 @@ function cacheGithubSerialize($path, $array) {
 	$fp = fopen($path, "w");
 	if ($fp === false)
 		return;
-	fputcsv($fp, array_merge(["key"], $headers), ",", "\"", "");
+	fputcsv($fp, array_merge(["key"], $headers), ";", "\"", "");
 	foreach ($array as $rowKey => $subArray) {
 		$row = [$rowKey];
 		foreach ($headers as $colKey)
 			$row[] = $subArray[$colKey] ?? "";
-		fputcsv($fp, $row, ",", "\"", "");
+		fputcsv($fp, $row, ";", "\"", "");
 	}
 	fclose($fp);
 }
@@ -29,12 +29,12 @@ function cacheGithubUnSerialize($path) {
 	$fp = @fopen($path, "r");
 	if ($fp === false)
 		return $array;
-	$headers = fgetcsv($fp, null, ",", "\"", "");
+	$headers = fgetcsv($fp, null, ";", "\"", "");
 	if ($headers === false) {
 		fclose($fp);
 		return $array;
 	}
-	while (($row = fgetcsv($fp, null, ",", "\"", "")) !== false) {
+	while (($row = fgetcsv($fp, null, ";", "\"", "")) !== false) {
 		if ($row === [null])
 			continue;
 		$key = $row[0];
