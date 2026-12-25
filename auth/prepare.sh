@@ -60,7 +60,9 @@ elif [ $CLEAN = 2 ]; then
 	./prepare.sh
 else
 	#On PC only
-	echo "export const VERSION = '`cat ../rootfs/usr/local/modules/_core_/version.txt`';" > ../client/src/app/version.ts
+	VERSION=`jq -r .version ../private/modules/_core_.json`
+	echo $VERSION > ../rootfs/usr/local/modules/_core_/version.txt
+	echo "export const VERSION = '$VERSION';" > ../client/src/app/version.ts
 	if [ ! -d node_modules ]; then
 		npm install
 	fi

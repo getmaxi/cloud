@@ -3,7 +3,7 @@
 	"name": "_Core_",
 	"title": "Cloud App",
 	"category": "Server",
-	"version": "2025-11-11",
+	"version": "20261212",
 	"installMethod": "install",
 	"web": true,
 	"database": "",
