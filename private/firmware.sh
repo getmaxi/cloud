@@ -96,13 +96,6 @@ build() {
 		echo "Nothing to update for modules"
 	fi
 	${PP}/auth/prepare.sh -c
-	# version.txt names the _os_ image. The programs which have it built in are rebuilt when it changes
-	VERSIONFILE=/usr/local/modules/_core_/version.txt
-	if ! cmp -s ${PP}/rootfs${VERSIONFILE} ${ROOTFS}${VERSIONFILE}; then
-		cp ${PP}/rootfs${VERSIONFILE} ${ROOTFS}${VERSIONFILE}
-		rm -f ${ROOTFS}/usr/local/modules/_core_/app ${ROOTFS}/usr/local/modules/apache2/mod_app.so ${ROOTFS}/usr/local/modules/pam/pam_app.so
-		rm -rf ${ROOTFS}/usr/local/modules/_core_/web
-	fi
 	rm -rf ${PP}/rootfs/usr/local/modules/_core_/reset
 	cp -a ${PP}/private/modules/reset/ ${PP}/rootfs/usr/local/modules/_core_/
 	rm -rf ${ROOTFS}/usr/local/modules/_core_/reset
@@ -152,7 +145,7 @@ build() {
 	else
 		echo "Nothing to update for client"
 	fi
-	if [ ! -f ${ROOTFS}/usr/local/modules/apache2/mod_app.so -o $(find ${PP}/moduleApache2 -type f -printf '%T@ %p\n' | sort -n | tail -1 | cut -d " " -f2-) -nt ${ROOTFS}/usr/local/modules/apache2/mod_app.so -o $(find ${PP}/private/modules -name "*.json" -printf '%T@ %p\n' | sort -n | tail -1 | cut -d " " -f2-) -nt ${ROOTFS}/usr/local/modules/apache2/mod_app.so ]; then
+	if [ ! -f ${ROOTFS}/usr/local/modules/apache2/mod_app.so -o $(find ${PP}/moduleApache2 -type f -printf '%T@ %p\n' | sort -n | tail -1 | cut -d " " -f2-) -nt ${ROOTFS}/usr/local/modules/apache2/mod_app.so ]; then
 		rm -rf ${ROOTFS}/home/ai/moduleApache2
 		cp -a ${PP}/moduleApache2 ${ROOTFS}/home/ai/
 		chroot ${ROOTFS} sh -c 'cd /home/ai/moduleApache2 && make clean && make'

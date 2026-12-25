@@ -13,8 +13,10 @@ ln -sf /etc/systemd/system/hardware-app.service /etc/systemd/system/multi-user.t
 mkdir -p /usr/local/modules/apache2
 cd /home/ai/moduleApache2
 make
+make install
 cd /home/ai/moduleIpApache2
 make
+make install
 
 mkdir -p /usr/local/modules/pam
 TT=`cat /etc/pam.d/common-auth`
@@ -27,6 +29,7 @@ $TT
 EOF
 cd /home/ai/pam
 make
+make install
 
 ln -sf /etc/systemd/system/hardware-init.service /etc/systemd/system/sysinit.target.wants/hardware-init.service
 ln -sf /etc/systemd/system/hardware-otg.service /etc/systemd/system/sysinit.target.wants/hardware-otg.service
