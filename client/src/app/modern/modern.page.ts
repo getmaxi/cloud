@@ -110,6 +110,69 @@ helperKey(e: Event, el: HTMLTextAreaElement) {
 	}
 }
 
+// The answer is shown as text: the markdown the model sometimes writes is turned into plain text (bold, code, links,
+// headings removed, list items as bullets). Works on a partial answer while it streams
+helperPlain(text: string) {
+	return text
+		.replace(/\*\*(.+?)\*\*/g, "$1")
+		.replace(/__(.+?)__/g, "$1")
+		.replace(/`([^`]*)`/g, "$1")
+		.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+		.replace(/^[ \t]*#{1,6}[ \t]+/gm, "")
+		.replace(/^[ \t]*(?:[-*+]|\d+[.)])[ \t]+/gm, "• ")
+		.replace(/\*\*/g, "")
+		.replace(/\n{3,}/g, "\n\n");
+}
+
+// Markdown of the answer to HTML, shown with [innerHTML]: the text is escaped first, so the model can't inject tags.
+// Bold, italic, code, https links, headings, lists, paragraphs; works on a partial answer while it streams
+helperMarkdown(text: string) {
+	const escape = (st: string) => st.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+	const inline = (st: string) => escape(st)
+		.replace(/`([^`]+)`/g, "<code class=\"px-1 rounded bg-white/10\">$1</code>")
+		.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+		.replace(/__(.+?)__/g, "<strong>$1</strong>")
+		.replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>")
+		.replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, "<a href=\"$2\" target=\"_blank\" rel=\"noopener\" class=\"underline\">$1</a>")
+		.replace(/\*\*/g, "");
+	let html = "";
+	let list = "";
+	let paragraph: string[] = [];
+	// Ends the open paragraph and list
+	const flush = () => {
+		if (paragraph.length)
+			html += "<p class=\"mb-2\">" + paragraph.map(inline).join("<br>") + "</p>";
+		paragraph = [];
+		if (list)
+			html += "</" + list + ">";
+		list = "";
+	};
+	for (const line of text.split("\n")) {
+		const item = /^[ \t]*([-*+]|\d+[.)])[ \t]+(.*)$/.exec(line);
+		const heading = /^[ \t]*#{1,6}[ \t]+(.*)$/.exec(line);
+		if (item) {
+			const type = /\d/.test(item[1]) ? "ol" : "ul";
+			if (paragraph.length || list != type) {
+				flush();
+				html += "<" + type + " class=\"" + (type == "ol" ? "list-decimal" : "list-disc") + " pl-5 mb-2 space-y-1\">";
+				list = type;
+			}
+			html += "<li>" + inline(item[2]) + "</li>";
+		} else if (heading) {
+			flush();
+			html += "<p class=\"font-semibold mb-1\">" + inline(heading[1]) + "</p>";
+		} else if (line.trim() == "")
+			flush();
+		else {
+			if (list)
+				flush();
+			paragraph.push(line);
+		}
+	}
+	flush();
+	return html;
+}
+
 helperPreviewAnswer(raw) {
 	const match = /"answer"\s*:\s*"/.exec(raw);
 	if (!match)
