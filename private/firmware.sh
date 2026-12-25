@@ -142,7 +142,9 @@ build() {
 		echo "Updating web"
 		rm -rf ${PP}/client/web
 		cd ${PP}/client
-		echo "export const VERSION = '`cat ../rootfs/usr/local/modules/_core_/version.txt`';" > src/app/version.ts
+		VERSION=`jq -r .version ../private/modules/_core_.json`
+		echo $VERSION > ../rootfs/usr/local/modules/_core_/version.txt
+		echo "export const VERSION = '$VERSION';" > src/app/version.ts
 		ionic --prod build
 		rm -rf ${ROOTFS}/usr/local/modules/_core_/web
 		cp -a ${PP}/client/web ${ROOTFS}/usr/local/modules/_core_
