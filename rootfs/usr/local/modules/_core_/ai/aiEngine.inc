@@ -872,11 +872,12 @@ function tests($provider) {
 	tests_($provider, true);
 }
 
-// Self-test: php aiEngine.inc [provider]; not when included by a CLI script (helper.json)
+// Self-test: php aiEngine.inc [provider]; not when included by a CLI script (such as helper.json)
 if (PHP_SAPI === "cli" && realpath($_SERVER["SCRIPT_FILENAME"]) === realpath(__FILE__)) {
-	foreach ([ "aiBackend-device.inc", "aiBackend-server.inc" ] as $inc)
-		if (file_exists(__DIR__ . "/" . $inc))
-			include __DIR__ . "/" . $inc;
+	if (file_exists(dirname($_SERVER["SCRIPT_FILENAME"]) . "/aiBackend-server.inc"))
+		include dirname($_SERVER["SCRIPT_FILENAME"]) . "/aiBackend-server.inc";
+	else if (file_exists(__DIR__ . "/aiBackend-device.inc"))
+		include __DIR__ . "/aiBackend-device.inc";
 	if ($argc > 1)
 		tests($argv[1]);
 	else {
