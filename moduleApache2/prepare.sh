@@ -33,18 +33,3 @@ else
 	}" login.c > login_.c
 	rm -f login.js.tmp
 fi
-
-PP=/usr/local/modules/_core_/web/assets/modulesdefault.json
-if [ ! -f "/usr/local/modules/_core_/web/assets/modulesdefault.json" ]; then
-	PP="../client/src/assets/modulesdefault.json"
-fi
-jq -r 'to_entries[] | .key as $name | .value.autoLogin.inject[]? | "\t{ \"\($name)\", \"\(.url)\", \"\(.form)\", \"\(.arg1)\", \"\(.arg2)\", \"\(.arg3)\", VAL\(.val1), VAL\(.val2) },"' $PP > login.tmp
-sed "/static char \*html\[\]\[8\] = {/ {
-	r login.tmp
-}" login_.c > login__.c
-
-jq -r 'to_entries[] | .key as $name | .value.autoLogin.post[]? | "\t{ \"\($name)\", \"\(.url)\", \"\(.arg1)\", \"\(.arg2)\", VAL\(.val1), VAL\(.val2) },"' $PP > login.tmp
-sed "/static char \*post\[\]\[6\] = {/ {
-	r login.tmp
-}" login__.c > login_.c
-rm -f login.tmp login__.c

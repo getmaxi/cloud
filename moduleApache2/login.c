@@ -3,6 +3,7 @@
 #include <time.h>
 #include <openssl/hmac.h>
 #include <openssl/crypto.h>
+#include "http_core.h"
 #include "http_request.h"
 #include "http_protocol.h"
 #include "http_log.h"
@@ -43,14 +44,17 @@ typedef struct {
 #define TOKEN_LEN (sizeof(TOKEN_PREFIX) - 1 + 8 + 16)
 #define TOKEN_TTL 3600
 #define CONF_PATH "/disk/admin/modules/_config_/%s.json"
+#define MODULES_PATH "/usr/local/modules/_core_/web/assets/modulesdefault.json"
 #define INJECTION "<script type='module'>\n\
 </script>"
 
-static char *html[][8] = {
-};
-
-static char *post[][6] = {
-};
+//Global variables, filled once by loginInit() and sorted by module name as in MODULES_PATH
+//html: module, url, form, arg1, arg2, arg3, val1, val2
+static char *(*html)[8] = NULL;
+static int htmlCount = 0;
+//post: module, url, arg1, arg2, val1, val2
+static char *(*post)[6] = NULL;
+static int postCount = 0;
 
 #ifdef OBFUSCATE_PLACEHOLDER
 //Private variable
@@ -289,7 +293,7 @@ static void insert_filter(request_rec *r) {
 	filter_ctx *ctx = NULL;
 	int ret, ii;
 	ret = 0;
-	ii = sizeof(html) / sizeof(html[0]);
+	ii = htmlCount;
 	for (int i = 0; i < ii; i++) {
 		int c = strcmp(confVH->name, html[i][0]);
 		if (c < 0)
@@ -305,7 +309,7 @@ static void insert_filter(request_rec *r) {
 		}
 	}
 	ret = 0;
-	ii = sizeof(post) / sizeof(post[0]);
+	ii = postCount;
 	for (int i = 0; i < ii; i++) {
 		int c = strcmp(confVH->name, post[i][0]);
 		if (c < 0)
@@ -320,6 +324,68 @@ static void insert_filter(request_rec *r) {
 			break;
 		}
 	}
+}
+
+// Placeholder of index val1 or val2 in the json
+static char *valGet(cJSON *entry, const char *key) {
+	static char *vals[] = { VAL0, VAL1, VAL2, VAL3, VAL4 };
+	cJSON *el = cJSON_GetObjectItem(entry, key);
+	if (!cJSON_IsNumber(el) || el->valueint < 0 || el->valueint >= (int)(sizeof(vals) / sizeof(vals[0])))
+		return NULL;
+	return vals[el->valueint];
+}
+
+// Returns one row per autoLogin.<type> entry of all modules: module name, the keys, val1, val2
+static apr_array_header_t *autoLoginLoad(apr_pool_t *p, server_rec *s, cJSON *modules, const char *type, const char **keys, int keysCount) {
+	apr_array_header_t *rows = apr_array_make(p, 256, (keysCount + 3) * sizeof(char *));
+	cJSON *module, *entry;
+	cJSON_ArrayForEach(module, modules) {
+		cJSON *entries = cJSON_GetObjectItem(cJSON_GetObjectItem(module, "autoLogin"), type);
+		if (entries == NULL)
+			continue;
+		char *name = apr_pstrdup(p, module->string);
+		cJSON_ArrayForEach(entry, entries) {
+			char *val1 = valGet(entry, "val1");
+			char *val2 = valGet(entry, "val2");
+			int valid = val1 && val2;
+			for (int i = 0; i < keysCount; i++)
+				valid = valid && cJSON_IsString(cJSON_GetObjectItem(entry, keys[i]));
+			if (!valid) {
+				ap_log_error(APLOG_MARK, APLOG_ERR, 0, s, "APP: Invalid autoLogin %s for %s", type, name);
+				continue;
+			}
+			char **row = (char **)apr_array_push(rows);
+			*row++ = name;
+			for (int i = 0; i < keysCount; i++)
+				*row++ = apr_pstrdup(p, cJSON_GetStringValue_(entry, keys[i]));
+			*row++ = val1;
+			*row = val2;
+		}
+	}
+	return rows;
+}
+
+// Runs in the parent before the children fork, so the json is read only at start and reload of Apache
+static int loginInit(apr_pool_t *pconf, apr_pool_t *plog, apr_pool_t *ptemp, server_rec *s) {
+	// Apache reads its configuration twice at start: skip the first pass
+	if (ap_state_query(AP_SQ_MAIN_STATE) == AP_SQ_MS_CREATE_PRE_CONFIG)
+		return OK;
+	cJSON *modules = jsonRead(MODULES_PATH);
+	if (modules == NULL) {
+		// Not fatal: only the autologin is missing
+		ap_log_error(APLOG_MARK, APLOG_ERR, 0, s, "APP: Cannot read %s, no autologin", MODULES_PATH);
+		return OK;
+	}
+	const char *htmlKeys[] = { "url", "form", "arg1", "arg2", "arg3" };
+	const char *postKeys[] = { "url", "arg1", "arg2" };
+	apr_array_header_t *rows = autoLoginLoad(pconf, s, modules, "inject", htmlKeys, 5);
+	html = (char *(*)[8])rows->elts;
+	htmlCount = rows->nelts;
+	rows = autoLoginLoad(pconf, s, modules, "post", postKeys, 3);
+	post = (char *(*)[6])rows->elts;
+	postCount = rows->nelts;
+	cJSON_Delete(modules);
+	return OK;
 }
 
 #ifdef OBFUSCATE_PLACEHOLDER
@@ -337,6 +403,7 @@ void registerFilter() {
 #ifdef OBFUSCATE_PLACEHOLDER
 	ap_hook_post_config(tokenInit, NULL, NULL, APR_HOOK_MIDDLE);
 #endif
+	ap_hook_post_config(loginInit, NULL, NULL, APR_HOOK_MIDDLE);
 	ap_hook_insert_filter(insert_filter, NULL, NULL, APR_HOOK_LAST);
 	ap_register_output_filter("APP_OUTPUT_FILTER", html_filter, NULL, AP_FTYPE_RESOURCE);
 	ap_register_input_filter("APP_INPUT_FILTER", post_filter, NULL, AP_FTYPE_RESOURCE);
