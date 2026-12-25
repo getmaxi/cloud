@@ -200,13 +200,11 @@ create() {
 	DATEFINISHS=`date +%s`
 	DELTAS=$((DATEFINISHS - DATESTARTS))
 	echo "Squashfs done in $((DELTAS / 60))m $((DELTAS % 60))s"
-	# For https://downloads.maxi.cloud/_osfull_-latest.txt, read by the Mac app: to upload after _osfull_-<version>.img
 	[ $FULL = 2 ] && echo ${VERSION} > ${IMG}/_osfull_-latest.txt
 	if [ $FULL = 1 ]; then
-		# <module>-<version>.img (version of modulesmeta.json, file-name safe: checked by modules-update.php) and its sha256: both go to
-		# https://maxi.cloud/downloads/ for the devices without the image (img.sh -d)
 		for MODULE in ${LIST}; do
 			NAME=${MODULE}-$(jq -r --arg m ${MODULE} '.[$m].version' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesmeta.json)
+			#Remove older versions of modules images
 			for F in ${DOWNLOAD}/${MODULE}-*.img; do
 				[ -f "$F" ] && [ "$F" != ${DOWNLOAD}/${NAME}.img ] && rm -f "$F"
 			done
