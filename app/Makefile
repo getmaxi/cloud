@@ -93,9 +93,7 @@ clean: cleanup
 
 pre_build:
 	@mkdir -p $(PRE)
-ifeq ($(shell [ "$$(uname -m)" = "aarch64" ] || ischroot ; echo $$?), 0)
-	@ln -sf /usr/local/modules/_core_/version.txt version.txt
-endif
+	@jq -r .version ../private/modules/_core_.json > version.txt
 
 app_exec: $(OBJs_APP)
 	$(MYLINKPP) $(DEBUG) $(OBJs_APP) $(MYLDFLAGS_APP) -o app

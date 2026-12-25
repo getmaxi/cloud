@@ -55,6 +55,7 @@ IMG=${PP}/build/img
 DOWNLOAD=${IMG}/downloads
 ROOTFS=/tmp/2
 ROOTLOOP=/tmp/3
+VERSION=`jq -r .version ${PP}/private/modules/_core_.json`
 
 umount ${DISK}* || umount ${DISK}*
 sync
@@ -135,8 +136,6 @@ build() {
 		echo "Updating web"
 		rm -rf ${PP}/client/web
 		cd ${PP}/client
-		VERSION=`jq -r .version ../private/modules/_core_.json`
-		echo $VERSION > ../rootfs/usr/local/modules/_core_/version.txt
 		echo "export const VERSION = '$VERSION';" > src/app/version.ts
 		ionic --prod build
 		rm -rf ${ROOTFS}/usr/local/modules/_core_/web
@@ -193,7 +192,6 @@ create() {
 	echo "${ROOTFS}/etc/fstab has been modified. It will be reverted once squashfs is finished"
 	cd ${ROOTFS}
 	DATESTARTS=`date +%s`
-	VERSION=`cat ${ROOTFS}/usr/local/modules/_core_/version.txt`
 	mksquashfs . ${ROOTLOOP}/fs/img/_os$([ $FULL = 2 ] && echo 'full')_-${VERSION}.img -comp zstd -Xcompression-level $COMPRESSION -b 256K -small-readers 32 -block-readers 16 -noappend -wildcards -ef /tmp/squashfs-exclude.txt
 	sed -i -e 's|LABEL=rootfs  /disk|#LABEL=rootfs  /disk|' ${ROOTFS}/etc/fstab
 	rm -f /tmp/squashfs-exclude.txt
@@ -301,12 +299,11 @@ umount ${DISK}* || umount ${DISK}*
 sync
 
 #To access _osfull_-<version>.img:
-#VERSION=`cat build/img/_osfull_-latest.txt`
-#mount -o loop,offset=138412032 build/img/maxi-full-arm64.img /tmp/2
-#cp /tmp/2/fs/img/_osfull_-${VERSION}.img destination
+#mount -o loop,offset=138412032 build/img/maxi-full-arm64*.img /tmp/2
+#cp /tmp/2/fs/img/_osfull_*.img destination
 #umount /tmp/2
 #or
-#SIZE=`debugfs -R "stat /fs/img/_osfull_-${VERSION}.img" /work/ai.maxi/build/img/maxi-full-arm64.img?offset=138412032 2>/dev/null | grep "Size:" | grep -v "Size: 0" | awk '/Size:/ {print $8}'`; debugfs -R "cat /fs/img/_osfull_-${VERSION}.img" /work/ai.maxi/build/img/maxi-full-arm64.img?offset=138412032 2>/dev/null | pv -s $SIZE > /tmp/2/var/virtualization/img/_osfull_-${VERSION}.img
+#VERSION=`jq -r .version ../private/modules/_core_.json`; SIZE=`debugfs -R "stat /fs/img/_osfull_*.img" /work/ai.maxi/build/img/maxi-full-arm64*.img?offset=138412032 2>/dev/null | grep "Size:" | grep -v "Size: 0" | awk '/Size:/ {print $8}'`; debugfs -R "cat /fs/img/_osfull_*.img" /work/ai.maxi/build/img/maxi-full-arm64*.img?offset=138412032 2>/dev/null | pv -s $SIZE > /tmp/2/var/virtualization/img/_osfull_*.img
 
 DATEFINISH=`date +%s`
 DELTA=$((DATEFINISH - DATESTART))
