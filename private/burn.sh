@@ -68,9 +68,9 @@ if [ $COPY_IMG = 1 -o $RESIZE = 1 ]; then
 fi
 if [ $COPY_IMG = 1 ]; then
 	mount ${DISK}2 /tmp/2
-	for F in `ls ../build/downloads/`; do
+	for F in `ls ../build/img/downloads/`; do
 		echo "Copying $F"
-		cp ../build/downloads/$F /tmp/2/fs/img/${F}
+		cp ../build/img/downloads/$F /tmp/2/fs/img/${F}
 	done
 	sync
 	umount ${DISK}* || umount ${DISK}*
