@@ -271,11 +271,6 @@ async sleepms(ms) {
 	return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-openHome() {
-	if (this.router.url == "/")
-		this.refreshUI.next("reset");
-}
-
 async openModuleClick(event, identifier:number|string) {
 	let id = identifier;
 	if (typeof identifier == "string")
