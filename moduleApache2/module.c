@@ -208,7 +208,8 @@ static authz_status app_permission_check(request_rec *r, const char *require_lin
 	const char *permission = ap_getword_conf(r->pool, &require_line);
 	server_rec *s = r->server;
 	const char *current_uri = r->uri;
-	if (current_uri != NULL && strncmp(current_uri, "/_app_/", 7) == 0)
+	//Not starting.php: after a rewrite of apache2.ts it wakes or sets up the module, which needs the permissions of the module
+	if (current_uri != NULL && strncmp(current_uri, "/_app_/", 7) == 0 && strncmp(current_uri, "/_app_/starting.php", 19) != 0)
 		return AUTHZ_GRANTED;
 	configVH *confVH = (configVH *)ap_get_module_config(s->module_config, &app_module);
 	//PRINTF("APP: name:%s uri:%s", confVH->name, r->uri);

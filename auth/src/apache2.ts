@@ -222,9 +222,10 @@ function macroModule(name: string, _core_, elModule, elModule2, grantLocal: bool
 	} else if (elEnabled === true && !torrentBlocked) {
 		// Not set up (reset/<name>.sh never run): starting.php, behind the permissions of the module, runs its reset and reloads
 		// APP_SETUP, set only by this rewrite: a request of starting.php itself (not rewritten) can't ask for a reset
-		// Not /_app_/auth/img: the download of a missing image followed by the page (its token checked by better-auth)
+		// Nothing of /_app_/: the login, the download of a missing image followed by the page (its token checked by better-auth), and
+		// unauthorized.php, the internal redirect of a refused request: Apache2 doesn't check its permissions again
 		const elPermissions = has(elModule2, "permissions") ? elModule2.permissions : elModule.permissions;
-		m += "\tRewriteCond %{REQUEST_URI} !^/_app_/starting.php$\n\tRewriteCond %{REQUEST_URI} !^/_app_/auth/img$\n";
+		m += "\tRewriteCond %{REQUEST_URI} !^/_app_/\n";
 		m += "\tRewriteRule ^/.*$ /_app_/starting.php?m=" + name + " [PT,L,E=APP_SETUP:" + name + "]\n";
 		m += "\t<Location /_app_/starting.php>\n" + writePermissions(elPermissions, grantLocal, elLocalRanges, _core_.ipExtern) + "\t</Location>\n";
 	} else {
