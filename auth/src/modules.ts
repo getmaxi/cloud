@@ -487,15 +487,23 @@ export async function moduleSetup(name, img, t) {
 	modulesSettingUp.delete(name);
 }
 
-// separateSquashfs module not in /usr/local/modules
+// separateSquashfs module whose image is not on the disk (on the disk but not mounted: mounted by its wake or its reset). No image
+// file but a folder with its files: gVisor _os_ of a server
 function imgMissing(name: string, elModule): boolean {
-	if (elModule?.separateSquashfs !== true)
+	if (elModule?.separateSquashfs !== true || existsSync(imgPath + name + "-" + jsonRead(modulesMetaPath)?.[name]?.version + ".img"))
 		return false;
 	try {
 		return readdirSync("/usr/local/modules/" + name).length === 0;
 	} catch {
 		return true;
 	}
+}
+
+// Restart of services from the app: their module may be stopped since the boot, its image not mounted
+export async function imgMount(services) {
+	for (const [name, elModule] of Object.entries<any>(jsonRead(modulesDefaultPath) ?? {}))
+		if (elModule.separateSquashfs === true && children(elModule.services).some((s) => children(services).includes(s)))
+			await run("sudo", [IMG_PATH, "-m", name]);
 }
 
 // Token sent by starting.php with its wake: the page passed the permissions of the module in Apache2, its EventSource can follow the download

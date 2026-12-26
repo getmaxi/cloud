@@ -13,11 +13,11 @@ URL=https://downloads.maxi.cloud/apps-disks
 
 helper() {
 echo "*******************************************************"
-echo "Usage for img [-h -d module -m [module] -s module]"
+echo "Usage for img [-h -d module -m module -s module]"
 echo "Images of the separateSquashfs modules: /disk/fs/img/<module>-<version>.img"
 echo "d:	Download the image of the module if missing, then mount it"
 echo "h:	Print this usage and exit"
-echo "m:	Mount the image of the module, of every separateSquashfs module without module"
+echo "m:	Mount the image of the module if it is on the disk (by its wake or its reset, none is mounted at boot)"
 echo "s:	Print the size of the image of the module to download (size <bytes>)"
 exit 0
 }
@@ -33,6 +33,9 @@ name() {
 mountOne() {
 	N=$(name "$1")
 	[ -f "$IMG/$N.img" ] || return 1
+	# Two wakes at once can need the same module (dependency)
+	exec 9> /run/img.lock
+	flock 9
 	O=$OVERLAY/$N
 	mkdir -p "$O/lower" "$O/upper" "$O/work" "/usr/local/modules/$1"
 	mountpoint -q "$O/lower" || mount -t squashfs -o loop,ro "$IMG/$N.img" "$O/lower" || return 1
@@ -62,19 +65,13 @@ done
 shift $((OPTIND -1))
 MODULE=$1
 case "$MODULE" in *[!a-z0-9_]*) echo "Bad module"; exit 1;; esac
+[ -n "$MODULE" ] || helper
 if [ $ACTION = "mount" ]; then
-	if [ -n "$MODULE" ]; then
-		mountOne "$MODULE"
-		exit
-	fi
-	for M in $(jq -r 'to_entries[] | select(.value.separateSquashfs == true) | .key' $MODULES); do
-		mountOne "$M" || echo "No image for $M"
-	done
-	exit 0
+	mountOne "$MODULE"
+	exit
 fi
 
 if [ $ACTION = "download" ] || [ $ACTION = "size" ]; then
-	[ -n "$MODULE" ] || helper
 	[ "$(jq -r --arg m "$MODULE" '.[$m].separateSquashfs == true' $MODULES)" = "true" ] || { echo "$MODULE has no image"; exit 1; }
 fi
 
@@ -112,7 +109,7 @@ if [ $ACTION = "download" ]; then
 		fi
 		mv "$IMG/$N.img.part" "$IMG/$N.img"
 	fi
-	# The images and overlays of the other versions of the module (never mounted: init.sh mounts the version of the json)
+	# The images and overlays of the other versions of the module (never mounted: mountOne mounts the version of the json)
 	for F in "$IMG/$MODULE"-*.img "$IMG/$MODULE"-*.img.part; do
 		[ -f "$F" ] && [ "$F" != "$IMG/$N.img" ] && rm -f "$F"
 	done
@@ -120,7 +117,7 @@ if [ $ACTION = "download" ]; then
 		[ -d "$F" ] && [ "$F" != "$OVERLAY/$N" ] && ! mountpoint -q "$F/lower" && rm -rf "$F"
 	done
 	mountOne "$MODULE" || fail "Cannot mount $IMG/$N.img"
-	# Their start at boot failed without the image: clear the start limit before the wake starts them
+	# If their start failed without the image: clear the start limit before the wake starts them
 	for SV in $(jq -r --arg m "$MODULE" '.[$m].services // [] | .[]' $MODULES); do
 		systemctl reset-failed "$SV.service" 2> /dev/null
 	done

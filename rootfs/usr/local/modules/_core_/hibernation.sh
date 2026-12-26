@@ -58,6 +58,8 @@ if [ $ACTION = "stop" ]; then
 fi
 
 if [ $ACTION = "wake" ]; then
+	# separateSquashfs: its files, not mounted at boot
+	"$(dirname "$0")/img.sh" -m "$MODULE"
 	for SV in $(services "$MODULE"); do
 		systemctl start "$SV.service"
 	done

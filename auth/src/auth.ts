@@ -13,7 +13,7 @@ import { sendMagicLinkEmail, sendVerificationEmail, sendPasswordResetVerificatio
 import { folderAndChildren } from "./tree";
 import { Mmdb } from "./mmdb";
 import { communicationReceive } from "./communication";
-import { imgList, modulesInitA2o, wifiAddActivate, wifiStatus } from "./modules";
+import { imgList, imgMount, modulesInitA2o, wifiAddActivate, wifiStatus } from "./modules";
 import { broadcast } from "./websocket";
 import { webPath, jsonRead, aiWrite } from "./common";
 import Database from "better-sqlite3";
@@ -791,8 +791,10 @@ function extraEndpoints(): BetterAuthPlugin {
 			}, async(ctx) => {
 				if (ctx.context.session?.user?.role != "admin")
 					return Response.json({ status:"error" }, { status:200 });
-				if (process.env.PRODUCTION === "true")
+				if (process.env.PRODUCTION === "true") {
+					await imgMount(ctx.body?.services);
 					ctx.body?.services?.forEach((value) => { execSync("systemctl restart " + value); });
+				}
 				return Response.json({ status:"success" }, { status:200 });
 			}),
 

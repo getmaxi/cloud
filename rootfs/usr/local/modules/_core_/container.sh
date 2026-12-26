@@ -465,10 +465,12 @@ motor() {
 		fi
 		[ -n "$RUN" ] || { echo "No container.run for $MODULE"; exit 1; }
 	fi
-	# An app of scenario hardware runs on the root of the host (Pi5 or Firecracker _os_, its image mounted by img.sh): no image
+	# An app of scenario hardware runs on the root of the host (Pi5 or Firecracker _os_): its image is mounted there, not at boot
 	# Others keep the images of their creation (images.txt): storage.ext4 (overlay) and the snapshot are only valid with them
 	IMAGES=""
-	if ! hostRoot; then
+	if hostRoot; then
+		"$(dirname "$0")/img.sh" -m "$MODULE"
+	else
 		if [ -f "$DIR/images.txt" ]; then
 			read -r IMAGES < "$DIR/images.txt"
 		else

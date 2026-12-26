@@ -19,10 +19,6 @@ do
 	esac
 done
 
-# Modules in their own squashfs (separateSquashfs): /disk/fs/img/<module>-<version>.img mounted on /usr/local/modules/<module>
-# A missing image is downloaded by the page of the app (starting.php → /_app_/auth/img → better-auth → img.sh -d)
-`dirname $0`/img.sh -m
-
 `dirname $0`/container.sh -i
 
 echo "Init done"

@@ -7,10 +7,16 @@ if (!preg_match("/^[0-9a-z_]+$/", $module))
 // by that rewrite only. better-auth runs its reset, the page reloads until Apache2 sends the requests to the module
 $setup = $module != "" && ($_SERVER["APP_SETUP"] ?? $_SERVER["REDIRECT_APP_SETUP"] ?? "") === $module;
 
-// separateSquashfs module not in /usr/local/modules (its image is not on this disk, as with maxi-arm64-<version>.img): this page
-// downloads its image through better-auth (/_app_/auth/img), then reloads. Empty folder: the mount point left by img.sh, not mounted
-function imgMissing($modulesDefault, $m) {
-	return ($modulesDefault[$m]["separateSquashfs"] ?? false) === true && count(@scandir("/usr/local/modules/" . $m) ?: []) <= 2;
+// Module whose files are served by Apache2 itself, its image not mounted yet: no proxy to answer 503, a rewrite as for the setup
+$wake = $module != "" && ($_SERVER["APP_WAKE"] ?? $_SERVER["REDIRECT_APP_WAKE"] ?? "") === $module;
+
+// separateSquashfs module whose image is not on this disk (as with maxi-arm64-<version>.img): this page downloads it through
+// better-auth (/_app_/auth/img), then reloads. On the disk but not mounted: mounted by the wake or the reset. No image file but
+// a folder with its files: gVisor _os_ of a server
+function imgMissing($modulesDefault, $modulesMeta, $m) {
+	if (($modulesDefault[$m]["separateSquashfs"] ?? false) !== true || is_file("/disk/fs/img/" . $m . "-" . ($modulesMeta[$m]["version"] ?? "") . ".img"))
+		return false;
+	return count(@scandir("/usr/local/modules/" . $m) ?: []) <= 2;
 }
 
 // Its dependencies and theirs, each once (as suspendClosure of better-auth)
@@ -26,11 +32,12 @@ function closure($modulesDefault, $m, &$out) {
 $download = "";
 if ($module != "") {
 	$modulesDefault = json_decode(@file_get_contents("/usr/local/modules/_core_/web/assets/modulesdefault.json"), true);
+	$modulesMeta = json_decode(@file_get_contents("/usr/local/modules/_core_/web/assets/modulesmeta.json"), true);
 	$list = [$module];
 	if ($setup)
 		closure($modulesDefault, $module, $list);
 	foreach ($list as $m)
-		if (imgMissing($modulesDefault, $m)) {
+		if (imgMissing($modulesDefault, $modulesMeta, $m)) {
 			$download = $m;
 			break;
 		}
@@ -46,10 +53,10 @@ if ($setup) {
 	$busy = str_starts_with($core["info"]["setup"] ?? "", "progress");
 }
 
-// Only the internal redirect of Apache2 sets REDIRECT_STATUS, after the permissions of the module were checked
+// Only the internal redirect of Apache2 sets REDIRECT_STATUS, and its rewrites $wake and $setup, all behind the permissions of the module
 // The token of the wake (or of the setup) lets the EventSource of this page start and follow the download
 $token = "";
-if ($module != "" && (($_SERVER["REDIRECT_STATUS"] ?? "") == "503" || ($setup && !$failed && !$busy))) {
+if ($module != "" && (($_SERVER["REDIRECT_STATUS"] ?? "") == "503" || $wake || ($setup && !$failed && !$busy))) {
 	$message = ["a" => $setup ? "setup-module" : "wake", "module" => $module];
 	if ($download != "") {
 		$token = bin2hex(random_bytes(16));

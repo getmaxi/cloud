@@ -171,6 +171,13 @@ function macroModule(name: string, _core_, elModule, elModule2, grantLocal: bool
 			m += "\t<Proxy *>\n" + writePermissions(elPermissions, grantLocal, elLocalRanges, _core_.ipExtern) + "\t</Proxy>\n";
 		}
 		if (doDirectory) {
+			// Its files are served from its image, mounted by its wake: no proxy to answer 503 before. starting.php, behind the
+			// permissions of the module, wakes it. APP_WAKE, set only by this rewrite, as APP_SETUP below
+			if (elModule.separateSquashfs === true) {
+				m += "\tRewriteCond " + path + " !-d\n\tRewriteCond %{REQUEST_URI} !^/_app_/\n";
+				m += "\tRewriteRule ^/.*$ /_app_/starting.php?m=" + name + " [PT,L,E=APP_WAKE:" + name + "]\n";
+				m += "\t<Location /_app_/starting.php>\n" + writePermissions(elPermissions, grantLocal, elLocalRanges, _core_.ipExtern) + "\t</Location>\n";
+			}
 			m += "\tDocumentRoot " + path + "\n\t<Directory " + path + ">\n";
 			if (has(elModule, "addLineInDirectory"))
 				m += "\t\t" + elModule.addLineInDirectory + "\n";
