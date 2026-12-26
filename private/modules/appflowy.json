@@ -91,6 +91,7 @@
 				"path": "/console"
 			}
 		],
+		"separateSquashfs": true,
 		"services": [
 			"appflowygotrue",
 			"appflowy",

@@ -68,6 +68,7 @@
 				"path2": "/videoplayback/ nocanon"
 			}
 		],
+		"separateSquashfs": true,
 		"services": [
 			"pipedbackend",
 			"pipedproxy"

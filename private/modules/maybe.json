@@ -75,6 +75,7 @@
 				"path": "/"
 			}
 		],
+		"separateSquashfs": true,
 		"services": [
 			"maybe",
 			"maybeworker"

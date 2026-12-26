@@ -107,6 +107,7 @@
 				"path": "/webhooks/"
 			}
 		],
+		"separateSquashfs": true,
 		"services": [
 			"lago",
 			"lagoworker",

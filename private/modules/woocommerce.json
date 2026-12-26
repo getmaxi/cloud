@@ -61,6 +61,7 @@
 		"permissions": [
 			"user"
 		],
-		"resetRoot": true
+		"resetRoot": true,
+		"separateSquashfs": true
 	}
 }

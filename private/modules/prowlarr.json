@@ -38,6 +38,7 @@
 				"path": "/"
 			}
 		],
+		"separateSquashfs": true,
 		"services": [
 			"prowlarr"
 		]
