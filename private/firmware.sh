@@ -270,13 +270,13 @@ EOF
 		dd if=/tmp/_mnt_os/fs/img/_os_-${VERSION}.img of=${ROOTLOOP}/fs/img/_os_-${VERSION}.img bs=16M oflag=direct,sync
 		umount /tmp/_mnt_os
 		rmdir /tmp/_mnt_os
-		for F in `ls ${DOWNLOADS}/*`; do
+		for F in `ls ${DOWNLOADS}/*.img`; do
 			echo "Copying ${F}"
 			dd if=${F} of=${ROOTLOOP}/fs/img/`basename ${F}` bs=16M oflag=direct,sync
 		done;
 	else
 		create $FULL
-		#for F in `ls ${DOWNLOADS}/ollama* ${DOWNLOADS}/openwebui*`; do dd if=${F} of=${ROOTLOOP}/fs/img/`basename ${F}` bs=16M oflag=direct,sync; done
+		#for F in `ls ${DOWNLOADS}/openwebui*.img ${DOWNLOADS}/stirlingpdf*.img`; do dd if=${F} of=${ROOTLOOP}/fs/img/`basename ${F}` bs=16M oflag=direct,sync; done
 	fi
 	sync
 	umount ${LOSETUP}* || umount ${LOSETUP}*
