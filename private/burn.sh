@@ -2,12 +2,11 @@
 
 helper() {
 echo "*******************************************************"
-echo "Usage for burn [-d disk -f -F -h -i -r -z]"
+echo "Usage for burn [-d disk -f -F -h -r -z]"
 echo "d disk:	set /dev/disk[1-2] (sda or mmcblk0p)"
-echo "f:	Resize disk and copy modules imgs"
+echo "f:	Resize disk and copy modules images"
 echo "F:	Use full image"
 echo "h:	Print this usage and exit"
-echo "i:	Copy all modules img"
 echo "r:	Resize disk"
 echo "z:	Force if disk size is not the usual"
 exit 0
@@ -18,7 +17,7 @@ FULL=0
 COPY_IMG=0
 FORCE=0
 RESIZE=0
-while getopts d:fFhirz opt; do
+while getopts d:fFhrz opt; do
 	case "$opt" in
 		d) DISK="/dev/${OPTARG}";FORCE=1;;
 		f) RESIZE=1;FULL=1;;
