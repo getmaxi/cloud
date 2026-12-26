@@ -167,7 +167,6 @@ build() {
 }
 
 create() {
-	FULL=$1
 	grep -v -e '^#' -e '^$' ${PP}/private/squashfs-exclude.txt > /tmp/squashfs-exclude.txt
 	if [ $PRODUCTION = 1 ]; then
 		sed -i -e '/home\/ai/d' /tmp/squashfs-exclude.txt
@@ -178,6 +177,7 @@ create() {
 		sed -i -e '/etc\/netplan\//d' /tmp/squashfs-exclude.txt
 	fi
 	LIST=""
+	#FULL is never 2 in this function
 	if [ $FULL != 2 ]; then
 		for MODULEJSON in `ls ${PP}/private/modules | grep .json`; do
 			if jq -e '.default.separateSquashfs' "${PP}/private/modules/${MODULEJSON}" 2>&1 > /dev/null; then
