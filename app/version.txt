@@ -1,1 +1,1 @@
-../rootfs/usr/local/modules/_core_/version.txt
+20261212

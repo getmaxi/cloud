@@ -165,7 +165,8 @@ firecracker() {
 			else
 				BOOT_ARG="-- systemd"
 			fi
-			# Drives in the order of the initramfs: vda the storage (upper), then vdb, vdc the squashfs (lowers)
+			# Drives in the order of the initramfs: vda the storage (upper), then vdb the maxi-full image for the _os_ container,
+			# vdb, vdc the squashfs (lowers) for a module
 			DRIVES=""
 			for I in $IMAGES; do
 				DRIVES="$DRIVES, {
@@ -238,21 +239,26 @@ EOF
 	esac
 }
 
-# Mount root for gVisor: squashfs lowers, upper and work on storage.ext4
+# Mount root for gVisor: squashfs lowers, already mounted in $FULLMNT by run.sh -i, upper and work on storage.ext4
 gvisorMount() {
 	mkdir -p "$DIR/mnt/storage" "$DIR/mnt/rootfs"
 	mount -o loop "$DIR/storage.ext4" "$DIR/mnt/storage"
 	mkdir -p "$DIR/mnt/storage/upper" "$DIR/mnt/storage/work"
-	# Patched overlay for the squashfs image
+	# The _os_ container cannot mount the image of a module (no loop device in gVisor), so all of them are lowers of its root
+	if [ "$MODULE" = "_os_" ]; then
+		set -- "$FULLMNT"/_os_-* "$FULLMNT"/[a-z0-9]*-*
+	else
+		set -- $(for I in $IMAGES; do echo "$FULLMNT/$(basename "$I" .img)"; done)
+	fi
+	# One lowerdir+ per folder: a single lowerdir=a:b:c is limited to 256 characters by the kernel
 	LOWER=""
-	[ -d "$IMG/patch" ] && LOWER="$IMG/patch"
-	for I in $IMAGES; do
-		L="$DIR/mnt/$(basename "$I" .img)"
-		mkdir -p "$L"
-		mount -t squashfs -o ro,loop "$I" "$L"
-		LOWER="$LOWER${LOWER:+:}$L"
+	# Patched overlay for the squashfs image
+	[ -d "$IMG/patch" ] && LOWER="lowerdir+=$IMG/patch,"
+	for L in "$@"; do
+		mountpoint -q "$L" || { echo "$L is not mounted, use run.sh -i"; exit 1; }
+		LOWER="${LOWER}lowerdir+=$L,"
 	done
-	mount -t overlay none "$DIR/mnt/rootfs" -o "lowerdir=$LOWER,upperdir=$DIR/mnt/storage/upper,workdir=$DIR/mnt/storage/work"
+	mount -t overlay none "$DIR/mnt/rootfs" -o "${LOWER}upperdir=$DIR/mnt/storage/upper,workdir=$DIR/mnt/storage/work"
 }
 
 # For _os_ container, systemd cannot be PID 1, so systemctl.py (docker-systemctl-replacement)
@@ -420,24 +426,22 @@ gvisor() {
 	esac
 }
 
-# Images of a new container: the newest OS image, _os_-<version>.img or else _osfull_-<version>.img, and the one of the module
+# Images of a new container: maxi-full-arm64-<version>.img for the _os_ container, _os_-<version>.img and the one of the module
+# for a module. In scenario server, those two are inside the maxi-full image of the cloud, mounted by run.sh -i
 imagesNew() {
+	if [ "$MODULE" = "_os_" ]; then
+		[ -n "$FULL" ] || { echo "No maxi-full-arm64-<version>.img in $IMG"; exit 1; }
+		IMAGES=$FULL
+		return
+	fi
+	F=$IMG
+	[ -n "$CLOUD" ] && F=$FULLMNT/full/fs/img
 	OS=""
-	for F in "$IMG"/_osfull_*.img "$IMG"/_os_*.img; do
-		[ -f "$F" ] && OS=$F
+	for I in "$F"/_os_-*.img; do
+		[ -f "$I" ] && OS=$I
 	done
-	# Scenario server: a module has the OS image of its cloud
-	OSFILE="/var/virtualization/cloud/$CLOUD/images.txt"
-	[ -n "$CLOUD" ] && [ "$MODULE" != "_os_" ] && [ -f "$OSFILE" ] && read -r OS < "$OSFILE"
-	[ -n "$OS" ] || { echo "No OS image in $IMG"; exit 1; }
-	IMAGES=$OS
-	[ "$MODULE" = "_os_" ] && return
-	I="$IMG/$MODULE-$(jq -r --arg m "$MODULE" '.[$m].version' "$META").img"
-	case "$OS" in
-		# A module added after the distribution of _osfull_: its image over it
-		*/_osfull_*) [ -f "$I" ] && IMAGES="$OS $I";;
-		*) IMAGES="$OS $I";;
-	esac
+	[ -n "$OS" ] || { echo "No OS image in $F"; exit 1; }
+	IMAGES="$OS $F/$MODULE-$(jq -r --arg m "$MODULE" '.[$m].version' "$META").img"
 }
 
 # Generic entry point: boot (cold) or restore (snapshot)
@@ -461,7 +465,7 @@ motor() {
 		fi
 		[ -n "$RUN" ] || { echo "No container.run for $MODULE"; exit 1; }
 	fi
-	# An app of scenario hardware runs on the root of the host (Pi5 or Firecracker _os_, without /disk/fs/img): no image
+	# An app of scenario hardware runs on the root of the host (Pi5 or Firecracker _os_, its image mounted by img.sh): no image
 	# Others keep the images of their creation (images.txt): storage.ext4 (overlay) and the snapshot are only valid with them
 	IMAGES=""
 	if ! hostRoot; then
@@ -532,8 +536,7 @@ fi
 
 case "$MODULE" in ""|*[!a-z0-9_]*) echo "Bad module"; exit 1;; esac
 
-MODULES=/usr/local/modules/_core_/web/assets/modulesdefault.json
-META=/usr/local/modules/_core_/web/assets/modulesmeta.json
+ASSETS=/usr/local/modules/_core_/web/assets
 TIMEOUT=30
 if [ -n "$CLOUD" ]; then
 	# In scenario server: one folder, API socket and unit per module of each cloud
@@ -546,6 +549,20 @@ if [ -n "$CLOUD" ]; then
 		TIMEOUT=60
 	fi
 	IMG=/var/virtualization/img
+	# The maxi-full-arm64-<version>.img of the cloud, kept in images.txt since its creation. The newest one for a new cloud
+	FULL=""
+	F="/var/virtualization/cloud/$CLOUD/images.txt"
+	[ -f "$F" ] && read -r FULL < "$F"
+	if [ -z "$FULL" ] || [ "$ACTION $MODULE" = "create _os_" ]; then
+		for F in "$IMG"/maxi-full-arm64-*.img; do
+			[ -f "$F" ] && FULL=$F
+		done
+	fi
+	VERSION=${FULL##*/maxi-full-arm64-}
+	VERSION=${VERSION%.img}
+	# Its images, mounted by run.sh -i: full (its partition 2), _os_-<version>, <module>-<version>...
+	FULLMNT=/var/virtualization/mnt/$VERSION
+	ASSETS=$FULLMNT/_os_-$VERSION$ASSETS
 else
 	[ "$MODULE" = "_os_" ] && { echo "_os_ container of scenario server (-u)"; exit 1; }
 	# Not /disk/admin/modules/<module>: that folder holds the data written by the reset of the module on the host.
@@ -561,6 +578,8 @@ else
 	IMG=/disk/fs/img
 	UNIT="fc-$MODULE"
 fi
+MODULES=$ASSETS/modulesdefault.json
+META=$ASSETS/modulesmeta.json
 # One API socket per container: several run at the same time
 SOCKET="$DIR/firecracker.socket"
 # One action at a time per container: an idle suspend (-S) during a poweroff would snapshot a VM shutting down

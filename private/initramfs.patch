@@ -41,17 +41,17 @@
 +insmod /usr/lib/modules/*/kernel/fs/squashfs/squashfs.ko
 +insmod /usr/lib/modules/*/kernel/fs/overlayfs/overlay.ko
 +mount -o remount,rw /root_
-+# _os_-<version>.img or _osfull_-<version>.img. A new one comes as <name>.new.img: it replaces any other, with a new overlay
-+for F in /root_/fs/img/_os*_*.new.img; do
++# _os_-<version>.img. A new one comes as _os_-<version>.new.img: it replaces any other, with a new overlay
++for F in /root_/fs/img/_os_*.new.img; do
 +	[ -f "$F" ] || continue
 +	touch /root_/reset.overlay
-+	for O in /root_/fs/img/_os*_*.img; do
++	for O in /root_/fs/img/_os_*.img; do
 +		[ "$O" = "$F" ] || rm -f "$O"
 +	done
 +	mv "$F" "${F%.new.img}.img"
 +done
 +OSIMG=""
-+for F in /root_/fs/img/_osfull_*.img /root_/fs/img/_os_*.img; do
++for F in /root_/fs/img/_os_*.img; do
 +	[ -f "$F" ] && OSIMG=$F
 +done
 +mount -t squashfs -o loop "$OSIMG" /root_/fs/lower

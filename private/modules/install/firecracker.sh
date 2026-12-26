@@ -245,15 +245,16 @@ cp linux-6.18.54/arch/arm64/boot/Image /usr/local/modules/firecracker
 cd /home/ai/build
 rm -rf initramfs
 mkdir -p initramfs/bin
-wget -nv http://ftp.us.debian.org/debian/pool/main/b/busybox/busybox-static_1.38.0-3+b2_arm64.deb
+WGET http://ftp.us.debian.org/debian/pool/main/b/busybox/busybox-static_1.38.0-3+b3_arm64.deb
 rm -rf extracted
-dpkg-deb -x busybox-static_1.38*.deb extracted
+# Debian removes the previous rebuild (+b2...) of a package from its server: without busybox, no VM could boot
+dpkg-deb -x busybox-static_1.38.0-3+b3_arm64.deb extracted || exit 1
 cp ./extracted/usr/bin/busybox initramfs/bin/
 chmod +x initramfs/bin/busybox
 rm -rf extracted
 cd initramfs
 # Real links: once /proc is moved to the new root, the busybox shell can no longer run an applet without one (/proc/self/exe)
-for cmd in sh mount mkdir base64 switch_root ip ln cp; do
+for cmd in sh mount mkdir base64 switch_root ip ln cp losetup; do
 	ln -s /bin/busybox bin/$cmd
 done
 cat > init << 'EOF'
@@ -267,12 +268,21 @@ mount -t sysfs sysfs /sys
 mkdir -p /mnt
 mount -t ext4 /dev/vda /mnt
 mkdir -p /mnt/lower1 /mnt/upper /mnt/work /mnt/final
-mount -t squashfs -o ro /dev/vdb /mnt/lower1
 LOWER=/mnt/lower1
-if [ -b /dev/vdc ]; then
-	mkdir -p /mnt/lower2
-	mount -t squashfs -o ro /dev/vdc /mnt/lower2
-	LOWER=$LOWER:/mnt/lower2
+if [ "$1" = "systemd" ]; then
+	# Cloud VM: vdb is the whole maxi-full-arm64-<version>.img of firmware.sh, read-only. The images are used from inside it,
+	# never extracted: its partition 2 (at 138412032) has fs/img/_os_-<version>.img and fs/img/<module>-<version>.img
+	mkdir -p /mnt/full
+	losetup -r -o 138412032 /dev/loop0 /dev/vdb
+	mount -t ext4 -o ro /dev/loop0 /mnt/full
+	mount -t squashfs -o ro,loop /mnt/full/fs/img/_os_-*.img /mnt/lower1
+else
+	mount -t squashfs -o ro /dev/vdb /mnt/lower1
+	if [ -b /dev/vdc ]; then
+		mkdir -p /mnt/lower2
+		mount -t squashfs -o ro /dev/vdc /mnt/lower2
+		LOWER=$LOWER:/mnt/lower2
+	fi
 fi
 mount -t overlay none /mnt/final -o lowerdir=$LOWER,upperdir=/mnt/upper,workdir=/mnt/work,index=on,metacopy=on
 mkdir -p /mnt/final/proc /mnt/final/sys /mnt/final/dev
@@ -331,6 +341,9 @@ if [ "$1" = "systemd" ]; then
 	[ -d /mnt/admin ] || cp -a /mnt/final/home/admin.default /mnt/admin
 	mkdir -p /mnt/final/disk
 	mount -o bind /mnt /mnt/final/disk
+	# /disk/fs/img as on the Pi5 for img.sh: the images of maxi-full, over them (storage.ext4) the ones it downloads
+	mkdir -p /mnt/fs/img /mnt/fs/imgUpper /mnt/fs/imgWork
+	mount -t overlay none /mnt/final/disk/fs/img -o lowerdir=/mnt/full/fs/img,upperdir=/mnt/fs/imgUpper,workdir=/mnt/fs/imgWork
 	exec switch_root /mnt/final /sbin/init
 elif [ "$#" -gt 0 ]; then
 	CONTAINER_RUN=$(printf '%s' "$1" | base64 -d)

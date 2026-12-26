@@ -2,9 +2,10 @@
 
 helper() {
 echo "*******************************************************"
-echo "Usage for burn [-d disk -f -h -i -r -z]"
+echo "Usage for burn [-d disk -f -F -h -i -r -z]"
 echo "d disk:	set /dev/disk[1-2] (sda or mmcblk0p)"
-echo "f:	Use full image"
+echo "f:	Resize disk and copy modules imgs"
+echo "F:	Use full image"
 echo "h:	Print this usage and exit"
 echo "i:	Copy all modules img"
 echo "r:	Resize disk"
@@ -13,21 +14,24 @@ exit 0
 }
 
 DISK=/dev/sda
-FULL=""
+FULL=0
 COPY_IMG=0
 FORCE=0
 RESIZE=0
-while getopts d:fhirz opt; do
+while getopts d:fFhirz opt; do
 	case "$opt" in
 		d) DISK="/dev/${OPTARG}";FORCE=1;;
-		f) FULL="-full";;
+		f) RESIZE=1;FULL=1;;
+		F) FULL=2;;
 		h) helper;;
-		i) COPY_IMG=1;;
 		r) RESIZE=1;;
 		z) FORCE=1;;
 	esac
 done
-IMG=../build/img/maxi${FULL}-arm64.img
+cd `dirname $0`
+PP=`pwd`/..
+VERSION=`jq -r .version ${PP}/private/modules/_core_.json`
+IMG=${PP}/build/img/maxi$([ $FULL = 2 ] && echo '-full')-arm64-${VERSION}.img
 
 if [ "m`id -u`" != "m0" ]; then
 	echo "You need to be root"
@@ -58,7 +62,7 @@ echo 3 > /proc/sys/vm/drop_caches
 dd if=${IMG} of=${OFF} bs=16M oflag=direct,sync status=progress
 sync
 umount ${DISK}* || umount ${DISK}*
-if [ $COPY_IMG = 1 -o $RESIZE = 1 ]; then
+if [ $FULL = 1 -o $RESIZE = 1 ]; then
 	echo "Resizing"
 	growpart ${OFF} 2
 	sleep 1
@@ -66,11 +70,11 @@ if [ $COPY_IMG = 1 -o $RESIZE = 1 ]; then
 	#e2fsck -f -p ${DISK}2
 	umount ${DISK}* || umount ${DISK}*
 fi
-if [ $COPY_IMG = 1 ]; then
+if [ $FULL = 1 ]; then
 	mount ${DISK}2 /tmp/2
-	for F in `ls ../build/img/downloads/`; do
+	for F in `ls ${PP}/build/img/downloads/`; do
 		echo "Copying $F"
-		cp ../build/img/downloads/$F /tmp/2/fs/img/${F}
+		dd if=${PP}/build/img/downloads/$F of=/tmp/2/fs/img/${F} bs=16M oflag=direct,sync
 	done
 	sync
 	umount ${DISK}* || umount ${DISK}*

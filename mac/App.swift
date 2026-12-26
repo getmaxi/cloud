@@ -31,8 +31,8 @@ struct ContentView: View {
 				Text("""
 					mAxI.cloud can run on a Silicon Mac. When you click on Start:
 
-					•  Around 35 GB of data is downloaded from downloads.maxi.cloud. The download can be interrupted and resumed.
-					•  Everything goes in one folder, which needs about 40 GB of space: \(maxi.dir.path)
+					•  Around 45 GB of data is downloaded from downloads.maxi.cloud. The download can be interrupted and resumed.
+					•  Everything goes in one folder, which needs about 50 GB of space: \(maxi.dir.path)
 					•  No administrator password is asked, and nothing else changes on this Mac.
 					""").fixedSize(horizontal: false, vertical: true)
 			}

@@ -36,9 +36,10 @@ umount ${TMP}/mnt2 ${TMP}/mnt 2>/dev/null
 rm -rf --one-file-system ${TMP}
 mkdir -p ${TMP}/mnt ${TMP}/mnt2
 chmod 777 ${TMP}
-mount -o ro,loop,offset=138412032 ${PP}/../build/img/maxi-full-arm64.img ${TMP}/mnt
-# Only the kernel and the initramfs of Firecracker are taken: the app works with any version of _osfull_
-mount -o ro,loop ${TMP}/mnt/fs/img/_osfull_*.img ${TMP}/mnt2 && cp ${TMP}/mnt2/usr/local/modules/firecracker/Image ${TMP}/mnt2/usr/local/modules/firecracker/initramfs.cpio.gz ${TMP}
+VERSION=`jq -r .version ${PP}/../private/modules/_core_.json`
+mount -o ro,loop,offset=138412032 ${PP}/../build/img/maxi-arm64-${VERSION}.img ${TMP}/mnt
+# Only the kernel and the initramfs of Firecracker are taken: the app works with any version of maxi-arm64
+mount -o ro,loop ${TMP}/mnt/fs/img/_os_-${VERSION}.img ${TMP}/mnt2 && cp ${TMP}/mnt2/usr/local/modules/firecracker/Image ${TMP}/mnt2/usr/local/modules/firecracker/initramfs.cpio.gz ${TMP}
 umount ${TMP}/mnt2
 umount ${TMP}/mnt
 rmdir ${TMP}/mnt2 ${TMP}/mnt

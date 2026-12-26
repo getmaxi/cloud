@@ -52,7 +52,7 @@ cd `dirname $0`
 echo "Current directory is now `pwd`"
 PP=`pwd`/..
 IMG=${PP}/build/img
-DOWNLOAD=${IMG}/downloads
+DOWNLOADS=${IMG}/downloads
 ROOTFS=/tmp/2
 ROOTLOOP=/tmp/3
 VERSION=`jq -r .version ${PP}/private/modules/_core_.json`
@@ -71,17 +71,17 @@ fi
 
 mkdir -p ${IMG}
 if [ $FULL = 2 ]; then
-	rm -f ${IMG}/maxi-full-arm64.img
+	rm -f ${IMG}/maxi-full-arm64-$VERSION.img
 else
-	rm -f ${IMG}/maxi-arm64.img
+	rm -f ${IMG}/maxi-arm64-$VERSION.img
 fi
-mkdir -p ${DOWNLOAD}
+mkdir -p ${DOWNLOADS}
 if [ "$CLEAN" = "1" ]; then
-	rm -rf ${DOWNLOAD}
+	rm -rf ${DOWNLOADS}
 elif [ "$CLEAN" != "0" ]; then
-	rm -f ${DOWNLOAD}/*${CLEAN}*
+	rm -f ${DOWNLOADS}/*${CLEAN}*
 fi
-mkdir -p ${DOWNLOAD}
+mkdir -p ${DOWNLOADS}
 
 rm -f ${IMG}/partition1.zip
 mount ${DISK}1 /tmp/1
@@ -167,6 +167,7 @@ build() {
 }
 
 create() {
+	FULL=$1
 	grep -v -e '^#' -e '^$' ${PP}/private/squashfs-exclude.txt > /tmp/squashfs-exclude.txt
 	if [ $PRODUCTION = 1 ]; then
 		sed -i -e '/home\/ai/d' /tmp/squashfs-exclude.txt
@@ -192,28 +193,28 @@ create() {
 	echo "${ROOTFS}/etc/fstab has been modified. It will be reverted once squashfs is finished"
 	cd ${ROOTFS}
 	DATESTARTS=`date +%s`
-	mksquashfs . ${ROOTLOOP}/fs/img/_os$([ $FULL = 2 ] && echo 'full')_-${VERSION}.img -comp zstd -Xcompression-level $COMPRESSION -b 256K -small-readers 32 -block-readers 16 -noappend -wildcards -ef /tmp/squashfs-exclude.txt
+	#FULL is never 2 in this function
+	mksquashfs . ${ROOTLOOP}/fs/img/_os$([ $FULL = 2 ] && echo 'FULL')_-${VERSION}.img -comp zstd -Xcompression-level $COMPRESSION -b 256K -small-readers 32 -block-readers 16 -noappend -wildcards -ef /tmp/squashfs-exclude.txt
 	sed -i -e 's|LABEL=rootfs  /disk|#LABEL=rootfs  /disk|' ${ROOTFS}/etc/fstab
 	rm -f /tmp/squashfs-exclude.txt
 	DATEFINISHS=`date +%s`
 	DELTAS=$((DATEFINISHS - DATESTARTS))
 	echo "Squashfs done in $((DELTAS / 60))m $((DELTAS % 60))s"
-	[ $FULL = 2 ] && echo ${VERSION} > ${IMG}/_osfull_-latest.txt
 	if [ $FULL = 1 ]; then
 		for MODULE in ${LIST}; do
 			NAME=${MODULE}-$(jq -r --arg m ${MODULE} '.[$m].version' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesmeta.json)
 			#Remove older versions of modules images
-			for F in ${DOWNLOAD}/${MODULE}-*.img; do
-				[ -f "$F" ] && [ "$F" != ${DOWNLOAD}/${NAME}.img ] && rm -f "$F"
+			for F in ${DOWNLOADS}/${MODULE}-*.img; do
+				[ -f "$F" ] && [ "$F" != ${DOWNLOADS}/${NAME}.img ] && rm -f "$F"
 			done
-			if [ ! -f ${DOWNLOAD}/${NAME}.img ] || [ ${ROOTFS}/usr/local/modules/${MODULE} -nt ${DOWNLOAD}/${NAME}.img ]; then
+			if [ ! -f ${DOWNLOADS}/${NAME}.img ] || [ ${ROOTFS}/usr/local/modules/${MODULE} -nt ${DOWNLOADS}/${NAME}.img ]; then
 				mkdir -p /tmp/_stage/usr/local/modules/${MODULE}
 				mount --bind ${ROOTFS}/usr/local/modules/${MODULE} /tmp/_stage/usr/local/modules/${MODULE}
-				mksquashfs /tmp/_stage ${DOWNLOAD}/${NAME}.img -comp zstd -Xcompression-level $COMPRESSION -b 256K -small-readers 32 -block-readers 16 -noappend
+				mksquashfs /tmp/_stage ${DOWNLOADS}/${NAME}.img -comp zstd -Xcompression-level $COMPRESSION -b 256K -small-readers 32 -block-readers 16 -noappend
 				umount /tmp/_stage/usr/local/modules/${MODULE}
 				rmdir /tmp/_stage/usr/local/modules/${MODULE}
 			fi
-			[ ${DOWNLOAD}/${NAME}.img.sha256 -nt ${DOWNLOAD}/${NAME}.img ] || (cd ${DOWNLOAD} && sha256sum ${NAME}.img) > ${DOWNLOAD}/${NAME}.img.sha256
+			[ ${DOWNLOADS}/${NAME}.img.sha256 -nt ${DOWNLOADS}/${NAME}.img ] || (cd ${DOWNLOADS} && sha256sum ${NAME}.img) > ${DOWNLOADS}/${NAME}.img.sha256
 		done
 	fi
 	cd ${PP}
@@ -221,11 +222,11 @@ create() {
 
 image() {
 	if [ $FULL = 2 ]; then
-		SIZE=$((35 * 1024 * 1024 * 1024))
+		SIZE=$((45 * 1024 * 1024 * 1024))
 	else
-		SIZE=$((15 * 1024 * 1024 * 1024))
+		SIZE=$((20 * 1024 * 1024 * 1024))
 	fi
-	IMGF=${IMG}/maxi$([ $FULL = 2 ] && echo '-full')-arm64.img
+	IMGF=${IMG}/maxi$([ $FULL = 2 ] && echo '-full')-arm64-$VERSION.img
 	echo "Max img size: $((SIZE / 1024 / 1024 / 1024)) GiB"
 	truncate -s $SIZE ${IMGF}
 	dd if=${IMG}/sdcard-bootdelay1-m-s of=${IMGF} bs=$((1024 * 1024)) conv=notrunc
@@ -261,9 +262,22 @@ EOF
 		sed -i -e "s/^initramfs /#initramfs/" /tmp/1/config.txt
 	fi
 	mount ${LOSETUP}p2 ${ROOTLOOP}
-	rm -rf ${ROOTLOOP}/lost+found/
 	mkdir -p ${ROOTLOOP}/fs/upper/ ${ROOTLOOP}/fs/lower/ ${ROOTLOOP}/fs/overlay/ ${ROOTLOOP}/fs/work/ ${ROOTLOOP}/fs/img/
-	create
+	if [ $FULL = 2 ]; then
+		mkdir -p /tmp/_mnt_os
+		mount -o loop,offset=138412032 ${IMG}/maxi-arm64-${VERSION}.img /tmp/_mnt_os
+		echo "Copying _os_"
+		dd if=/tmp/_mnt_os/fs/img/_os_-${VERSION}.img of=${ROOTLOOP}/fs/img/_os_-${VERSION}.img bs=16M oflag=direct,sync
+		umount /tmp/_mnt_os
+		rmdir /tmp/_mnt_os
+		for F in `ls ${DOWNLOADS}/*`; do
+			echo "Copying ${F}"
+			dd if=${F} of=${ROOTLOOP}/fs/img/`basename ${F}` bs=16M oflag=direct,sync
+		done;
+	else
+		create $FULL
+		#for F in `ls ${DOWNLOADS}/ollama* ${DOWNLOADS}/openwebui*`; do dd if=${F} of=${ROOTLOOP}/fs/img/`basename ${F}` bs=16M oflag=direct,sync; done
+	fi
 	sync
 	umount ${LOSETUP}* || umount ${LOSETUP}*
 	#Resize until small (free blocks < 5120, free space < 20 MiB)
@@ -293,17 +307,14 @@ EOF
 }
 
 mount ${DISK}2 ${ROOTFS}
-build
+if [ $FULL != 2 ]; then
+	build
+fi
 image
+#Version to download, read by the Mac app. To upload after the image
+echo ${VERSION} > ${IMG}/maxi-full-arm64-latest.txt
 umount ${DISK}* || umount ${DISK}*
 sync
-
-#To access _osfull_-<version>.img:
-#mount -o loop,offset=138412032 build/img/maxi-full-arm64*.img /tmp/2
-#cp /tmp/2/fs/img/_osfull_*.img destination
-#umount /tmp/2
-#or
-#VERSION=`jq -r .version ../private/modules/_core_.json`; SIZE=`debugfs -R "stat /fs/img/_osfull_*.img" /work/ai.maxi/build/img/maxi-full-arm64*.img?offset=138412032 2>/dev/null | grep "Size:" | grep -v "Size: 0" | awk '/Size:/ {print $8}'`; debugfs -R "cat /fs/img/_osfull_*.img" /work/ai.maxi/build/img/maxi-full-arm64*.img?offset=138412032 2>/dev/null | pv -s $SIZE > /tmp/2/var/virtualization/img/_osfull_*.img
 
 DATEFINISH=`date +%s`
 DELTA=$((DATEFINISH - DATESTART))
