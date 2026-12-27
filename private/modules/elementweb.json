@@ -1,0 +1,74 @@
+{
+	"module": "elementweb",
+	"name": "Element Web",
+	"title": "Matrix Chat",
+	"category": "Collaboration",
+	"version": "v1.12.38",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "element-hq/element-web",
+	"description": "Matrix chat client.",
+	"hero": "green circular ribbons weaving a protected conversation. secure, open, fluid",
+	"keywords": [
+		"chat",
+		"encryption",
+		"federation",
+		"matrix",
+		"messaging",
+		"team"
+	],
+	"proprietary": [
+		"Slack",
+		"WhatsApp"
+	],
+	"default": {
+		"addLineInDirectory": "DirectoryIndex index.html",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/index.html",
+					"form": "form",
+					"arg1": "input[name=username]",
+					"arg2": "input[name=password]",
+					"arg3": "button.mx_Login_submit",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/_matrix/client/v3/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/$",
+			"^/index.html$"
+		],
+		"config": true,
+		"dependencies": [
+			"tuwunel"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"homepage": "/#/login",
+		"localPort": 9713,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8312,
+				"path": "/_matrix/"
+			}
+		]
+	}
+}
