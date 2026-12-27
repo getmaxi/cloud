@@ -1,0 +1,30 @@
+{
+	"module": "pocketid",
+	"name": "Pocket ID",
+	"title": "Passkey Login",
+	"category": "Server",
+	"version": "v3.4.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "pocket-id/pocket-id",
+	"description": "Login with passkeys (OIDC).",
+	"hero": "a pocket holding one glowing fingerprint key that opens every door. simple, secure, elegant",
+	"keywords": [
+		"authentication",
+		"identity",
+		"login",
+		"oidc",
+		"passkey",
+		"sso"
+	],
+	"proprietary": [
+		"Auth0",
+		"Okta"
+	],
+	"default": {
+		"localPort": 9635,
+		"permissions": []
+	}
+}
