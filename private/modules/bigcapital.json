@@ -1,0 +1,99 @@
+{
+	"module": "bigcapital",
+	"name": "Bigcapital",
+	"title": "Accounting & Finance",
+	"category": "Productivity",
+	"version": "v0.25.58",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "MySQL",
+	"github": "bigcapitalhq/bigcapital",
+	"description": "Accounting (QuickBooks alternative).",
+	"hero": "a marble hall where balanced scales weigh glowing ledgers. serious, clear, balanced",
+	"keywords": [
+		"accounting",
+		"bookkeeping",
+		"finance",
+		"inventory",
+		"invoicing",
+		"report"
+	],
+	"proprietary": [
+		"QuickBooks",
+		"Xero"
+	],
+	"default": {
+		"addConfigBegin": "# r->uri of the login kept for the autologin of mod_app\n\tAliasMatch ^/auth/login$ /usr/local/modules/bigcapital/packages/webapp/dist/index.html",
+		"addLineInDirectory": "DirectoryIndex index.html\n\t\tAllowOverride None\n\t\tFallbackResource /index.html",
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/auth/login",
+					"form": "form",
+					"arg1": "input[name=crediential]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				},
+				{
+					"url": "/index.html",
+					"form": "form",
+					"arg1": "input[name=crediential]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/auth/signin",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"redis",
+			"minio",
+			"gotenberg",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/auth/login",
+		"localPort": 9812,
+		"path": "/usr/local/modules/bigcapital/packages/webapp/dist",
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "ws",
+				"port": 8388,
+				"path": "/socket"
+			},
+			{
+				"type": "http",
+				"port": 8388,
+				"path": "/socket"
+			},
+			{
+				"type": "http",
+				"port": 8388,
+				"path": "/api"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"bigcapital"
+		]
+	}
+}
