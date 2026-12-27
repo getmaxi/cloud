@@ -1,0 +1,86 @@
+{
+	"module": "openreader",
+	"name": "OpenReader",
+	"title": "Read Aloud Documents",
+	"category": "AI Generative",
+	"version": "v5.8.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "richardr1126/openreader",
+	"description": "Reads EPUB and PDF aloud.",
+	"hero": "a book opening like a mouth to tell its own story. soothing, literary, accessible",
+	"keywords": [
+		"accessibility",
+		"audio",
+		"ebook",
+		"pdf",
+		"reading",
+		"speech",
+		"voice"
+	],
+	"proprietary": [
+		"NaturalReader",
+		"Speechify"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/signin",
+					"form": "form",
+					"arg1": "input[type=email]",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/auth/sign-in/email",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/signin$"
+		],
+		"config": true,
+		"dependencies": [
+			"minio"
+		],
+		"enabled": true,
+		"homepage": "/signin",
+		"localPort": 9632,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8416,
+				"path": "/v1/"
+			},
+			{
+				"type": "http",
+				"port": 8416,
+				"path": "/health/"
+			},
+			{
+				"type": "http",
+				"port": 8417,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"openreader"
+		]
+	}
+}

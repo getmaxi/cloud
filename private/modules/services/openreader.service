@@ -1,0 +1,22 @@
+[Unit]
+Description=OpenReader
+After=network.target minio.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+SuccessExitStatus=143
+User=admin
+WorkingDirectory=/usr/local/modules/openreader
+EnvironmentFile=/disk/admin/modules/openreader/env
+ExecStart=/usr/local/bin/node packages/bootstrap/src/cli.mjs -- /usr/local/bin/node .next/standalone/server.js
+
+[Install]
+WantedBy=multi-user.target
