@@ -8,7 +8,8 @@ import SwiftUI
 import Virtualization
 import MachO
 
-// latest/maxi-full-arm64-latest.txt has the version to download, for <version>/maxi-full-arm64-<version>.img
+// maxi-full-arm64-latest.txt has the images of the last release. The version is the one of _os_-<version>.img, to download
+// <version>/maxi-full-arm64-<version>.img
 let releasesURL = URL(string: "https://downloads.maxi.cloud/releases/")!
 let imagePrefix = "maxi-full-arm64-"
 let vmMAC = "02:fc:00:00:01:01"
@@ -474,7 +475,7 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 
 	// Version of the image to download
 	private func latest() async throws -> String {
-		let url = releasesURL.appendingPathComponent("latest/\(imagePrefix)latest.txt")
+		let url = releasesURL.appendingPathComponent("\(imagePrefix)latest.txt")
 		var request = URLRequest(url: url)
 		request.cachePolicy = .reloadIgnoringLocalCacheData
 		let (data, response) = try await URLSession.shared.data(for: request)
@@ -482,12 +483,12 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 		guard code == 200 else {
 			throw Failure("cannot reach \(url.absoluteString) (HTTP \(code))")
 		}
-		let version = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+		let names = String(decoding: data, as: UTF8.self).components(separatedBy: .newlines)
 		// Part of a file name
-		guard version.range(of: "^[0-9A-Za-z][0-9A-Za-z.]{0,31}$", options: .regularExpression) != nil else {
+		guard let name = names.first(where: { $0.range(of: "^_os_-[0-9A-Za-z][0-9A-Za-z.]{0,31}\\.img$", options: .regularExpression) != nil }) else {
 			throw Failure("\(url.absoluteString) has no version")
 		}
-		return version
+		return String(name.dropFirst("_os_-".count).dropLast(".img".count))
 	}
 
 	// Size of the file on the server, after the redirections

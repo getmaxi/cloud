@@ -12,7 +12,7 @@ Think Netflix for Cloud & AI apps: **mAxI.cloud** is a curated catalog of **300+
 | `https://downloads.maxi.cloud/releases/` | From `build/img` |
 |-|-|
 | `<version>/maxi-full-arm64-<version>.img` | `maxi-full-arm64-<version>.img` |
-| `latest/maxi-full-arm64-latest.txt` | `maxi-full-arm64-latest.txt`, to upload after the image |
+| `maxi-full-arm64-latest.txt` | `maxi-full-arm64-<version>.txt`, to upload after the image. The version is the one of its line `_os_-<version>.img` |
 
 - `prepare.sh`: run it on a Linux machine. This needs to be Linux because it formats an empty ext4 disk. It compiles on a Mac through ssh and creates `build/img/maxi-macos.zip`, which contains `MaxiCloud.app`.
 - `build.sh`: the part run on the Mac by `prepare.sh`, with the Command Line Tools only.

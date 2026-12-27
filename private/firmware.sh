@@ -310,8 +310,9 @@ if [ $FULL != 2 ]; then
 	build
 fi
 image
-#Version to download, read by the Mac app. To upload after the image
-echo ${VERSION} > ${IMG}/maxi-full-arm64-latest.txt
+#Version to download, read by the Mac app. To upload after the image and link to maxi-full-arm64-latest.txt
+echo "_os_-${VERSION}.img" > ${IMG}/maxi-full-arm64-${VERSION}.txt
+basename -a ${DOWNLOADS}/*.img >> ${IMG}/maxi-full-arm64-${VERSION}.txt
 umount ${DISK}* || umount ${DISK}*
 sync
 
