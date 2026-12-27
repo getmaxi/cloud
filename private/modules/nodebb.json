@@ -1,0 +1,82 @@
+{
+	"module": "nodebb",
+	"name": "NodeBB",
+	"title": "Modern Forum",
+	"category": "Knowledge",
+	"version": "v4.17.3",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "NodeBB/NodeBB",
+	"description": "Modern forum.",
+	"hero": "an agora with neon balconies where conversations rise as lights. social, modern, vibrant",
+	"keywords": [
+		"category",
+		"community",
+		"discussion",
+		"forum",
+		"realtime",
+		"topic"
+	],
+	"proprietary": [
+		"Discourse Hosting",
+		"Reddit"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "#login-form,form[component=\"login/local\"],form",
+					"arg1": "input[name=username]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/login",
+		"localPort": 9771,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8339,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8339,
+				"path": "/socket.io"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"nodebb"
+		]
+	}
+}
