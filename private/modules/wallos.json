@@ -1,0 +1,64 @@
+{
+	"module": "wallos",
+	"name": "Wallos",
+	"title": "Subscription Tracker",
+	"category": "Personal",
+	"version": "v6.2.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "ellite/Wallos",
+	"description": "Subscription tracker.",
+	"hero": "a wallet with tiny subscription logos trying to escape on a leash. witty, tidy, thrifty",
+	"keywords": [
+		"budget",
+		"expense",
+		"payment",
+		"reminder",
+		"renewal",
+		"subscription"
+	],
+	"proprietary": [
+		"Bobby",
+		"Rocket Money"
+	],
+	"default": {
+		"addLineInDirectory": "AllowOverride All",
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login.php",
+					"form": "form",
+					"arg1": "input[id=username]",
+					"arg2": "input[id=password]",
+					"arg3": "input[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/login.php",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"postfix",
+			"php"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"localPort": 9750,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true
+	}
+}

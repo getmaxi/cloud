@@ -1,0 +1,14 @@
+[Unit]
+Description=Wallos daily jobs
+After=network.target
+
+[Service]
+Type=oneshot
+User=www-data
+WorkingDirectory=/usr/local/modules/wallos
+ExecStart=/usr/bin/php endpoints/cronjobs/updatenextpayment.php
+ExecStart=-/usr/bin/php endpoints/cronjobs/updateexchange.php
+ExecStart=-/usr/bin/php endpoints/cronjobs/sendcancellationnotifications.php
+ExecStart=-/usr/bin/php endpoints/cronjobs/sendnotifications.php
+ExecStart=-/usr/bin/php endpoints/cronjobs/storetotalyearlycost.php
+ExecStart=-/usr/bin/php endpoints/cronjobs/cleanupresettokens.php
