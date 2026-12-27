@@ -1,0 +1,52 @@
+{
+	"module": "owncast",
+	"name": "Owncast",
+	"title": "Live Streaming",
+	"category": "Media",
+	"version": "v0.3.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "owncast/owncast",
+	"description": "Your own live streaming (Twitch alternative).",
+	"hero": "a home rooftop antenna broadcasting purple waves to a cheering crowd. independent, live, bold",
+	"keywords": [
+		"broadcast",
+		"chat",
+		"live",
+		"rtmp",
+		"streaming",
+		"video"
+	],
+	"proprietary": [
+		"Twitch",
+		"YouTube Live"
+	],
+	"default": {
+		"addConfigBegin": "AppRemoteUser header\n\tIncludeOptional /disk/admin/modules/owncast/apache2.conf",
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9707,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8307,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8307,
+				"path": "/ws"
+			}
+		],
+		"services": [
+			"owncast"
+		]
+	}
+}

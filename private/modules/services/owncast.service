@@ -1,0 +1,20 @@
+[Unit]
+Description=Owncast
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+ExecStart=/usr/local/modules/owncast/owncast -webserverip 127.0.0.1 -webserverport 8307 -database /disk/admin/modules/owncast/data/owncast.db -logdir /disk/admin/modules/owncast/logs -backupdir /disk/admin/modules/owncast/backups
+WorkingDirectory=/usr/local/modules/owncast
+
+[Install]
+WantedBy=multi-user.target
