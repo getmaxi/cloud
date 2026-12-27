@@ -1,0 +1,57 @@
+{
+	"module": "espocrm",
+	"name": "EspoCRM",
+	"title": "Customer Relationship CRM",
+	"category": "Productivity",
+	"version": "10.1.10",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "MySQL",
+	"github": "espocrm/espocrm",
+	"description": "Classic CRM.",
+	"hero": "a coffee table where every client has a remembered cup. attentive, classic, efficient",
+	"keywords": [
+		"contact",
+		"crm",
+		"customer",
+		"lead",
+		"opportunity",
+		"sales"
+	],
+	"proprietary": [
+		"HubSpot",
+		"Salesforce"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline, blocked by the nonce\n\tHeader edit Content-Security-Policy \"'nonce-[^']*'\" \"'unsafe-inline'\"\n\tAppRemoteUser header\n\tAlias /client/ /usr/local/modules/espocrm/client/\n\t<Directory /usr/local/modules/espocrm/client>\n\t\tOptions +FollowSymLinks\n\t\tRequire all granted\n\t</Directory>\n\tIncludeOptional /disk/admin/modules/espocrm/apache2.conf",
+		"addLineInDirectory": "AllowOverride All",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/index.php",
+					"form": "form[id=login-form]",
+					"arg1": "input[name=username]",
+					"arg2": "input[name=password]",
+					"arg3": "button[id=btn-login]",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"postfix",
+			"php"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"localPort": 9732,
+		"path": "/usr/local/modules/espocrm/public",
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true
+	}
+}
