@@ -1,0 +1,74 @@
+{
+	"module": "archivebox",
+	"name": "ArchiveBox",
+	"title": "Web Archive",
+	"category": "Media",
+	"version": "v0.9.77",
+	"installMethod": "pip",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "ArchiveBox/ArchiveBox",
+	"description": "Personal web archive.",
+	"hero": "a cardboard box holding whole web pages like butterflies under glass. nostalgic, careful, permanent",
+	"keywords": [
+		"archive",
+		"bookmark",
+		"history",
+		"offline",
+		"preservation",
+		"snapshot",
+		"web"
+	],
+	"proprietary": [
+		"Archive.today",
+		"Pocket"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/admin/login/",
+					"form": "form",
+					"arg1": "input[name=username]",
+					"arg2": "input[name=password]",
+					"arg3": "input[type=submit],button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/admin/login/",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/admin/login/$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"homepage": "/admin/login/",
+		"localPort": 9759,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8326,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"archivebox"
+		]
+	}
+}

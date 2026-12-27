@@ -1,0 +1,21 @@
+[Unit]
+Description=ArchiveBox
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/disk/admin/modules/archivebox/data
+EnvironmentFile=/disk/admin/modules/archivebox/env
+ExecStart=/usr/local/modules/archivebox/bin/archivebox server 127.0.0.1:8326
+
+[Install]
+WantedBy=multi-user.target
