@@ -102,8 +102,6 @@ foreach ($files as $file) {
 	foreach (array("noReset", "resetRoot", "setupPriority") as $k)
 		if (isset($module["default"][$k]) && !$hasReset)
 			$errorMsg[] = sprintf("ERROR: %s without reset/%s.sh\n", $k, $name);
-	if ($hasReset && !isset($module["default"]["dependencies"]))
-		$errorMsg[] = sprintf("ERROR: reset without dependencies: %s\n", $name);
 	// The version names the image /disk/fs/img/<name>-<version>.img (firmware.sh, img.sh, container.sh, better-auth): file-name safe
 	if (!preg_match("/^[A-Za-z0-9._+-]*$/", $module["version"] ?? ""))
 		$errorMsg[] = sprintf("ERROR: version: %s %s\n", $name, $module["version"]);
