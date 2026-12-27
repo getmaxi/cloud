@@ -1,0 +1,73 @@
+{
+	"module": "lubelogger",
+	"name": "LubeLogger",
+	"title": "Vehicle Maintenance",
+	"category": "Personal",
+	"version": "v1.7.5",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "hargata/lubelog",
+	"description": "Vehicle maintenance log.",
+	"hero": "a cared-for old car in a garage with a glowing logbook. mechanical, loyal, practical",
+	"keywords": [
+		"car",
+		"fuel",
+		"garage",
+		"maintenance",
+		"mileage",
+		"reminder",
+		"vehicle"
+	],
+	"proprietary": [
+		"CARFAX Car Care",
+		"Fuelly"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/Login/Index",
+					"form": "body",
+					"arg1": "input[id=inputUserName]",
+					"arg2": "input[id=inputUserPassword]",
+					"arg3": "button.btn-warning",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/Login/Login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/Login/Index$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9717,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8316,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"lubelogger"
+		]
+	}
+}
