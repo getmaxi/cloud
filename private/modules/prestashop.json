@@ -1,0 +1,76 @@
+{
+	"module": "prestashop",
+	"name": "PrestaShop",
+	"title": "Online Store",
+	"category": "Productivity",
+	"version": "9.2.2",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "MySQL",
+	"github": "PrestaShop/PrestaShop",
+	"description": "Online shop, very popular in Europe.",
+	"hero": "a small street shop whose window opens onto the whole world. commercial, welcoming, european",
+	"keywords": [
+		"catalog",
+		"ecommerce",
+		"payment",
+		"product",
+		"shop",
+		"store"
+	],
+	"proprietary": [
+		"BigCommerce",
+		"Shopify"
+	],
+	"default": {
+		"addLineInDirectory": "AllowOverride All",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/admin-maxi/index.php",
+					"form": "form",
+					"arg1": "input[name=email]",
+					"arg2": "input[name=passwd]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				},
+				{
+					"url": "/index.php",
+					"form": "form[action*=login]",
+					"arg1": "input[id=login_email],input[name=email],input[name=_username]",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/admin-maxi/index.php",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"postfix",
+			"php"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"homepage": "/admin-maxi/",
+		"localPort": 9747,
+		"path": "/disk/admin/modules/prestashop/www",
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"separateSquashfs": true
+	}
+}
