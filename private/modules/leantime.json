@@ -1,0 +1,68 @@
+{
+	"module": "leantime",
+	"name": "Leantime",
+	"title": "Friendly Project Management",
+	"category": "Collaboration",
+	"version": "v3.19.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "MySQL",
+	"github": "Leantime/leantime",
+	"description": "Goal-based projects for non-project managers.",
+	"hero": "a relaxed team arranging goals like stepping stones across a river. human, clear, encouraging",
+	"keywords": [
+		"goals",
+		"ideas",
+		"planning",
+		"project",
+		"strategy",
+		"task",
+		"team"
+	],
+	"proprietary": [
+		"Asana",
+		"Monday.com"
+	],
+	"default": {
+		"addConfigBegin": "# r->uri of the login kept for the autologin of mod_app\n\tAliasMatch ^/auth/login$ /usr/local/modules/leantime/public/index.php",
+		"addLineInDirectory": "AllowOverride All",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/auth/login",
+					"form": "form[id=login]",
+					"arg1": "input[name=username]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit],input[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/auth/login",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"postfix",
+			"php"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"localPort": 9740,
+		"path": "/usr/local/modules/leantime/public",
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"separateSquashfs": true
+	}
+}
