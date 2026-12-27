@@ -1,0 +1,37 @@
+{
+	"module": "omnitools",
+	"name": "OmniTools",
+	"title": "Everyday Tools",
+	"category": "Utils",
+	"version": "v0.7.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "iib0011/omni-tools",
+	"description": "Everyday image, text and file tools.",
+	"hero": "a swiss army knife unfolding dozens of tiny glowing screens. handy, complete, clever",
+	"keywords": [
+		"converter",
+		"file",
+		"image",
+		"offline",
+		"text",
+		"tools",
+		"utilities"
+	],
+	"proprietary": [
+		"Smallpdf",
+		"TinyWow"
+	],
+	"default": {
+		"addLineInDirectory": "FallbackResource /index.html",
+		"dependencies": [],
+		"directoryIndex": "index.html",
+		"enabled": true,
+		"localPort": 9724,
+		"permissions": [
+			"user"
+		]
+	}
+}
