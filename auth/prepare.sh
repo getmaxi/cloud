@@ -61,7 +61,6 @@ elif [ $CLEAN = 2 ]; then
 else
 	#On PC only
 	VERSION=`jq -r .version ../private/modules/_core_.json`
-	echo "export const VERSION = '$VERSION';" > ../client/src/app/version.ts
 	if [ ! -d node_modules ]; then
 		npm install
 	fi
