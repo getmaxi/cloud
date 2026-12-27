@@ -1,0 +1,11 @@
+[Unit]
+Description=Dolibarr scheduled jobs
+After=network.target
+# Its image is mounted by the first visit: nothing to do before
+ConditionDirectoryNotEmpty=/usr/local/modules/dolibarr
+
+[Service]
+Type=oneshot
+User=www-data
+EnvironmentFile=/disk/admin/modules/dolibarr/env
+ExecStart=/usr/bin/php /usr/local/modules/dolibarr/scripts/cron/cron_run_jobs.php ${CRONKEY} firstadmin

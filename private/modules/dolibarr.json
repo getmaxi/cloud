@@ -1,0 +1,66 @@
+{
+	"module": "dolibarr",
+	"name": "Dolibarr",
+	"title": "Small Business ERP",
+	"category": "Productivity",
+	"version": "24.0.4",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "MySQL",
+	"github": "Dolibarr/dolibarr",
+	"description": "Simple ERP and CRM for small companies.",
+	"hero": "a craftsman's counter with invoices, stock and clients in one drawer. simple, honest, practical",
+	"keywords": [
+		"accounting",
+		"business",
+		"crm",
+		"erp",
+		"invoice",
+		"stock"
+	],
+	"proprietary": [
+		"QuickBooks",
+		"Sage 50"
+	],
+	"default": {
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/index.php",
+					"form": "form[id=login]",
+					"arg1": "input[id=username]",
+					"arg2": "input[id=password]",
+					"arg3": "input[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/index.php",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"postfix",
+			"php"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"localPort": 9730,
+		"path": "/usr/local/modules/dolibarr/htdocs",
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"separateSquashfs": true
+	}
+}
