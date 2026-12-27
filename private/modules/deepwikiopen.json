@@ -1,0 +1,31 @@
+{
+	"module": "deepwikiopen",
+	"name": "DeepWiki Open",
+	"title": "AI Code Wiki",
+	"category": "AI Generative",
+	"version": "ae9300ca",
+	"installMethod": "none",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "AsyncFuncAI/deepwiki-open",
+	"description": "Generates a wiki from a git repository.",
+	"hero": "a diver with a lamp discovering a wiki inside a submarine cavern of source code. deep, curious, luminous",
+	"keywords": [
+		"ai",
+		"analysis",
+		"code",
+		"diagram",
+		"documentation",
+		"repository",
+		"wiki"
+	],
+	"proprietary": [
+		"DeepWiki",
+		"Swimm"
+	],
+	"default": {
+		"localPort": 9617,
+		"permissions": []
+	}
+}
