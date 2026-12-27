@@ -1,0 +1,83 @@
+{
+	"module": "paperlessai",
+	"name": "Paperless-AI",
+	"title": "AI Document Tagging",
+	"category": "AI Generative",
+	"version": "v4.12.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "clusterzx/paperless-ai",
+	"description": "Tags documents and answers questions about them.",
+	"hero": "a robot librarian labeling floating papers in one glance. orderly, quick, intelligent",
+	"keywords": [
+		"ai",
+		"archive",
+		"chat",
+		"classification",
+		"document",
+		"ocr",
+		"tagging"
+	],
+	"proprietary": [
+		"Docsumo"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline: allowed on the login page only\n\tHeader edit* Content-Security-Policy \"'(nonce|sha256)-[^']*'|'strict-dynamic'\" \"\" \"expr=%{REQUEST_URI} =~ m#^/(login)?$#\"\n\tHeader edit* Content-Security-Policy \"(script-src(-elem)?) \" \"$1 'unsafe-inline' \" \"expr=%{REQUEST_URI} =~ m#^/(login)?$#\"",
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "input[autocomplete=username]",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				},
+				{
+					"url": "/",
+					"form": "form",
+					"arg1": "input[autocomplete=username]",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/auth/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/(login)?$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9788,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8355,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"paperlessai"
+		]
+	}
+}
