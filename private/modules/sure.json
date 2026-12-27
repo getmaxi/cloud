@@ -1,0 +1,87 @@
+{
+	"module": "sure",
+	"name": "Sure",
+	"title": "Personal Finance",
+	"category": "Personal",
+	"version": "v2026.12.9",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "we-promise/sure",
+	"description": "Personal finance with AI.",
+	"hero": "a calm captain steering a small boat across a sea of charts at sunrise. reassuring, clear, wealthy",
+	"keywords": [
+		"account",
+		"budget",
+		"finance",
+		"investment",
+		"money",
+		"networth",
+		"spending"
+	],
+	"proprietary": [
+		"Mint",
+		"Monarch Money",
+		"YNAB"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline: allowed on the login page only\n\tHeader edit* Content-Security-Policy \"'(nonce|sha256)-[^']*'|'strict-dynamic'\" \"\" \"expr=%{REQUEST_URI} =~ m#^/sessions/new$#\"\n\tHeader edit* Content-Security-Policy \"(script-src(-elem)?) \" \"$1 'unsafe-inline' \" \"expr=%{REQUEST_URI} =~ m#^/sessions/new$#\"",
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/sessions/new",
+					"form": "form[data-turbo=false]",
+					"arg1": "input[type=email]",
+					"arg2": "input[type=password]",
+					"arg3": "[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/sessions",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/sessions/new$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/sessions/new",
+		"localPort": 9796,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8363,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8363,
+				"path": "/cable"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"sure",
+			"sureworker"
+		]
+	}
+}
