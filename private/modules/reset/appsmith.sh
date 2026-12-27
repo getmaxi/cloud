@@ -94,7 +94,7 @@ curl_exec($ch);
 if (curl_getinfo($ch, CURLINFO_RESPONSE_CODE) != 200) {
 	$_GET["m"] = "appsmith";
 	$_SERVER["REDIRECT_STATUS"] = "503";
-	include "/usr/local/modules/apache2/pages/starting.php";
+	include "/usr/local/modules/apache2/pages/error.php";
 	exit;
 }
 header("Location: /");

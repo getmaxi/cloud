@@ -13,12 +13,13 @@ URL=https://downloads.maxi.cloud/apps-imgs
 
 helper() {
 echo "*******************************************************"
-echo "Usage for img [-h -d module -m module -s module]"
+echo "Usage for img [-h -d module -m module -s module -u module]"
 echo "Images of the separateSquashfs modules: /disk/fs/img/<module>-<version>.img"
 echo "d:	Download the image of the module if missing, then mount it"
 echo "h:	Print this usage and exit"
 echo "m:	Mount the image of the module if it is on the disk (by its wake or its reset, none is mounted at boot)"
 echo "s:	Print the size of the image of the module to download (size <bytes>)"
+echo "u:	Unmount the image of the module (stopped when idle), its overlay kept"
 exit 0
 }
 
@@ -42,24 +43,33 @@ mountOne() {
 	mountpoint -q "/usr/local/modules/$1" || mount -t overlay -o "lowerdir=$O/lower/usr/local/modules/$1,upperdir=$O/upper,workdir=$O/work" none "/usr/local/modules/$1"
 }
 
+# unmountOne module: still used (a shell in its folder), it stays mounted
+unmountOne() {
+	exec 9> /run/img.lock
+	flock 9
+	mountpoint -q "/usr/local/modules/$1" || return 0
+	umount "/usr/local/modules/$1" 2> /dev/null && umount "$OVERLAY/$(name "$1")/lower"
+}
+
 # remoteSize name: Content-Length of the image on maxi.cloud, empty when not reachable
 remoteSize() {
 	curl -fsSIL -m 30 "$URL/$1.img" | tr -d "\r" | awk 'tolower($1) == "content-length:" { s = $2 } END { print s }'
 }
 
-# fail message: the last line of the output, shown by starting.php
+# fail message: the last line of the output, shown by error.php
 fail() {
 	echo "$1"
 	exit 1
 }
 
 ACTION="nothing"
-while getopts hdms opt; do
+while getopts hdmsu opt; do
 	case "$opt" in
 		h) helper;;
 		d) ACTION="download";;
 		m) ACTION="mount";;
 		s) ACTION="size";;
+		u) ACTION="unmount";;
 	esac
 done
 shift $((OPTIND -1))
@@ -68,6 +78,10 @@ case "$MODULE" in *[!a-z0-9_]*) echo "Bad module"; exit 1;; esac
 [ -n "$MODULE" ] || helper
 if [ $ACTION = "mount" ]; then
 	mountOne "$MODULE"
+	exit
+fi
+if [ $ACTION = "unmount" ]; then
+	unmountOne "$MODULE"
 	exit
 fi
 
@@ -85,7 +99,7 @@ fi
 
 if [ $ACTION = "download" ]; then
 	N=$(name "$MODULE")
-	# Started and stopped by better-auth (one per module) while a starting.php page follows it
+	# Started and stopped by better-auth (one per module) while an error.php page follows it
 	if [ ! -f "$IMG/$N.img" ]; then
 		SUM=$(curl -fsSL -m 30 "$URL/$N.img.sha256" | cut -d " " -f 1)
 		SIZE=$(remoteSize "$N")

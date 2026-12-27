@@ -1,5 +1,262 @@
+<?php
+// The only error page of the modules. Apache2 is about to answer an error (ErrorDocument): first checks that it isn't because the
+// module sleeps: its image missing or not mounted (403, 404), its services or container stopped (503). Then wakes it and shows the
+// starting page, which opens the module once it is ready. Else the error is the module's own: shown.
+// Also included by the pages of some modules (reset/<name>.sh) which found their server stopped, and /_app_/starting.php (setup)
+$module = $_GET["m"] ?? "";
+if (!preg_match("/^[0-9a-z_]+$/", $module))
+	$module = "";
+$error = (int) ($_SERVER["REDIRECT_STATUS"] ?? $_GET["e"] ?? 0);
+
+// Module not set up (its reset never run): Apache2 rewrites all its requests here after checking its permissions, APP_SETUP set
+// by that rewrite only. better-auth runs its reset, the page waits until Apache2 sends the requests to the module
+$setup = $module != "" && ($_SERVER["APP_SETUP"] ?? $_SERVER["REDIRECT_APP_SETUP"] ?? "") === $module;
+
+// APP_GRANTED is set by Apache2 (SetEnv) once a request passed the permissions of the module: nobody else can wake it. REDIRECT_:
+// that of the refused request, not of this page. Not for /_app_/, open to everybody
+$included = get_included_files()[0] !== __FILE__;
+$granted = $module != "" && ($setup || $included || (($_SERVER["REDIRECT_APP_GRANTED"] ?? "") === $module && !str_starts_with($_SERVER["REDIRECT_URL"] ?? "", "/_app_/")));
+if ($error == 403 && !$granted) {
+	include __DIR__ . "/unauthorized.php";
+	exit;
+}
+
+$modulesDefault = json_decode(@file_get_contents("/usr/local/modules/_core_/web/assets/modulesdefault.json"), true) ?? [];
+$modulesMeta = json_decode(@file_get_contents("/usr/local/modules/_core_/web/assets/modulesmeta.json"), true) ?? [];
+
+function folderEmpty($m) {
+	return count(@scandir("/usr/local/modules/" . $m) ?: []) <= 2;
+}
+
+// separateSquashfs module whose image is not on this disk (as with maxi-arm64-<version>.img): this page downloads it through
+// better-auth (/_app_/auth/img), then reloads. On the disk but not mounted: mounted by the wake or the reset. No image file but
+// a folder with its files: gVisor _os_ of a server
+function imgMissing($modulesDefault, $modulesMeta, $m) {
+	if (($modulesDefault[$m]["separateSquashfs"] ?? false) !== true || is_file("/disk/fs/img/" . $m . "-" . ($modulesMeta[$m]["version"] ?? "") . ".img"))
+		return false;
+	return folderEmpty($m);
+}
+
+// Its dependencies and theirs, each once (as suspendClosure of better-auth)
+function closure($modulesDefault, $m, &$out) {
+	foreach ($modulesDefault[$m]["dependencies"] ?? [] as $dep)
+		if (is_string($dep) && isset($modulesDefault[$dep]) && !in_array($dep, $out)) {
+			$out[] = $dep;
+			closure($modulesDefault, $dep, $out);
+		}
+}
+
+// Stopped when idle (as suspendable of better-auth)
+function suspendable($el) {
+	return !($el["suspendNever"] ?? false) && (isset($el["container"]) || !empty($el["services"]));
+}
+
+// All its units (services, or container) active for this many seconds, 0 if one is not. systemd makes this link at each start
+function upSeconds($units) {
+	$up = PHP_INT_MAX;
+	foreach ($units as $unit) {
+		$stat = @lstat("/run/systemd/units/invocation:" . $unit . ".service");
+		if ($stat === false)
+			return 0;
+		$up = min($up, time() - $stat["mtime"]);
+	}
+	return $up;
+}
+
+// Does it sleep? Its image not mounted, or no answer from its server. Services active for 5 minutes without an answer: they don't
+// start, no use waiting
+function asleep($modulesDefault, $list, $module, $error) {
+	if ($error != 503)
+		return ($modulesDefault[$module]["separateSquashfs"] ?? false) === true && folderEmpty($module);
+	foreach ($list as $m) {
+		$el = $modulesDefault[$m] ?? [];
+		if (suspendable($el) && max(upSeconds(($el["services"] ?? []) ?: ["-"]), isset($el["container"]) ? upSeconds(["fc-" . $m]) : 0) < 300)
+			return true;
+	}
+	return false;
+}
+
+$list = [$module];
+closure($modulesDefault, $module, $list);
+if (!$setup && !($granted && in_array($error, [403, 404, 503]) && asleep($modulesDefault, $list, $module, $error))) {
+?>
 <html>
 <body>
-An error has occured in this page (error <?=htmlspecialchars($_GET["e"] ?? "");?>).
+An error has occured in this page (error <?=$error;?>).
+</body>
+</html>
+<?php
+	exit;
+}
+
+// The image to download: of the module or of one of its dependencies (not woken, reset.sh refuses, without them)
+$download = "";
+foreach ($list as $m)
+	if (imgMissing($modulesDefault, $modulesMeta, $m)) {
+		$download = $m;
+		break;
+	}
+
+// Setup failed twice (setupAttempts): not tried again. During the first-time setup of all the modules: set up by it
+$failed = false;
+$busy = false;
+if ($setup) {
+	$modules = json_decode(@file_get_contents("/disk/admin/modules/_config_/_modules_.json"), true);
+	$failed = ($modules[$module]["setupAttempts"] ?? 0) >= 2;
+	$core = json_decode(@file_get_contents("/disk/admin/modules/_config_/_core_.json"), true);
+	$busy = str_starts_with($core["info"]["setup"] ?? "", "progress");
+}
+
+// The token of the wake (or of the setup) lets the EventSource of this page start and follow the download
+$token = "";
+if (!$setup || (!$failed && !$busy)) {
+	$message = ["a" => $setup ? "setup-module" : "wake", "module" => $module];
+	if ($download != "") {
+		$token = bin2hex(random_bytes(16));
+		$message["t"] = $token;
+		$message["img"] = $download;
+	}
+	exec("echo " . escapeshellarg(json_encode($message)) . " | timeout 3 websocat -1 ws://localhost:8094 > /dev/null 2>&1");
+}
+$state = $failed ? "failed" : ($download != "" ? "download" : ($busy ? "busy" : ($setup ? "setup" : "wake")));
+
+// What the page asks to know if the module is ready: its home and one path of each of its servers
+$probes = ["/"];
+$ports = [];
+foreach ($modulesDefault[$module]["reverseProxy"] ?? [] as $proxy)
+	if (($proxy["type"] ?? "") === "http" && !in_array($proxy["port"], $ports)) {
+		$ports[] = $proxy["port"];
+		if ($proxy["path"] !== "/")
+			$probes[] = $proxy["path"];
+	}
+http_response_code(503);
+header("Retry-After: " . ($setup ? "5" : "3"));
+header("Cache-Control: no-store");
+header("X-App-State: " . $state);
+?>
+<html>
+<head>
+<title>mAxI.Cloud</title>
+<?php if ($state != "download" && $state != "failed") { ?>
+<noscript><meta http-equiv="refresh" content="<?=$setup ? "5" : "3";?>"></noscript>
+<?php } ?>
+</head>
+<body style="background-color:#090e1e; color:white">
+<div style="font-weight:bold; padding:10px;">m<span style="color:#e60013">A</span>x<span style="color:#e60013">I</span>.<span style="color:#e60013">Cloud</span></div>
+<?php if ($failed) { ?>
+<p>The setup of the app <?=htmlspecialchars($module);?> failed. Contact the administrator.</p>
+<?php } else if ($download != "") { ?>
+<p>The disk of the app <?=htmlspecialchars($download);?> is not present. Downloading now. Please wait...</p>
+<progress id="progress" value="0" max="100" style="width:300px"></progress> <span id="percent">0%</span>
+<p id="error"></p>
+<button id="retry" style="display:none" onclick="location.reload();">Retry</button>
+<?php if ($token != "") { ?>
+<script>
+// Closing this page stops the download 10 s later, reopening it resumes the download
+const source = new EventSource("/_app_/auth/img?t=<?=$token;?>");
+source.addEventListener("progress", (e) => {
+	const d = JSON.parse(e.data);
+	const p = d.size > 0 ? Math.min(100, Math.floor(d.done * 100 / d.size)) : 0;
+	document.getElementById("progress").value = p;
+	document.getElementById("percent").textContent = p + "%" + (d.size > 0 ? " (" + Math.floor(d.done / 1048576) + " / " + Math.floor(d.size / 1048576) + " MB)" : "");
+});
+// Image mounted: the reload wakes (or sets up) the module
+source.addEventListener("done", () => {
+	source.close();
+	location.reload();
+});
+source.addEventListener("fail", (e) => {
+	source.close();
+	document.getElementById("error").textContent = JSON.parse(e.data).message;
+	document.getElementById("retry").style.display = "";
+});
+// Refused (token expired, better-auth restarted): a reload gets a new token. A network loss reconnects by itself
+source.onerror = () => {
+	if (source.readyState === EventSource.CLOSED)
+		setTimeout(() => location.reload(), 3000);
+};
+</script>
+<?php } ?>
+<?php } else if ($busy) { ?>
+<p id="msg">The first-time setup of all the apps is in progress. The app <?=htmlspecialchars($module);?> opens once it is set up. This page reloads automatically. Please wait...</p>
+<?php } else if ($setup) { ?>
+<p id="msg">The app <?=htmlspecialchars($module);?> is being set up for its first use. This page reloads automatically and opens the app once it is ready. Please wait...</p>
+<?php } else { ?>
+<p id="msg">The app <?=htmlspecialchars($module);?> is starting. It opens automatically. Please wait...</p>
+<?php } ?>
+<?php if ($state != "download" && $state != "failed") { ?>
+<script>
+const state = "<?=$state;?>";
+const probes = <?=json_encode($probes, JSON_HEX_TAG);?>;
+const started = Date.now();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const say = (text) => document.getElementById("msg").textContent = text;
+
+// Same address: a reload asks to send a form again after a POST, but only a reload leaves this page with a #hash
+function openApp() {
+	if (location.hash)
+		location.reload();
+	else
+		location.replace(location.href);
+}
+
+// State of this page when still answered instead of the module, "error" for an error of its server, "" when it answers
+async function probe(path) {
+	try {
+		const res = await fetch(path, { cache: "no-store", redirect: "manual" });
+		return res.headers.get("X-App-State") ?? (res.status >= 500 ? "error" : "");
+	} catch (e) {
+		return "error";
+	}
+}
+
+async function waitReady() {
+	let errors = 0;
+	for (let i = 0; i < probes.length;) {
+		const st = await probe(probes[i]);
+		// Other page to show: download of an image, setup done
+		if (st != "" && st != "error" && st != state)
+			return openApp();
+		// Its own error, not for the time of its start only: shown
+		if (st == "" || (st == "error" && ++errors > 15)) {
+			i++;
+			continue;
+		}
+		if (Date.now() - started > 180000)
+			say("The app <?=htmlspecialchars($module);?> takes longer than usual to start. Still trying. If it doesn't open, contact the administrator.");
+		await sleep(state == "wake" ? 2000 : 5000);
+	}
+	await waitDrawn();
+	openApp();
+}
+
+// The server answers but the page of many apps is blank until its scripts are loaded: its home is loaded in a hidden iframe until
+// something is visible (15 s at most), its files are then in the cache of the browser. Refused by the app (X-Frame-Options): no wait
+// sandbox without allow-top-navigation: the app can't replace this page
+async function waitDrawn() {
+	say("The app <?=htmlspecialchars($module);?> is almost ready, just a little longer...");
+	const frame = document.createElement("iframe");
+	let loaded = false;
+	frame.onload = () => loaded = true;
+	frame.sandbox = "allow-scripts allow-same-origin allow-forms";
+	frame.style = "position:absolute; left:-5000px; width:1200px; height:800px; border:0";
+	frame.src = "/";
+	document.body.appendChild(frame);
+	for (let i = 0; i < 75; i++) {
+		await sleep(200);
+		let doc = null;
+		try {
+			doc = frame.contentDocument;
+		} catch (e) {}
+		if (doc == null && loaded)
+			return;
+		if (doc?.body && doc.URL != "about:blank" && (doc.body.innerText.trim() != "" || doc.body.querySelector("input, button, img, svg, canvas")))
+			return;
+	}
+}
+
+waitReady();
+</script>
+<?php } ?>
 </body>
 </html>

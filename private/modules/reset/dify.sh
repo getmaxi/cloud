@@ -167,7 +167,7 @@ curl_exec($ch);
 if (curl_getinfo($ch, CURLINFO_RESPONSE_CODE) != 200) {
 	$_GET["m"] = "dify";
 	$_SERVER["REDIRECT_STATUS"] = "503";
-	include "/usr/local/modules/apache2/pages/starting.php";
+	include "/usr/local/modules/apache2/pages/error.php";
 	exit;
 }
 $ch = curl_init("http://127.0.0.1:8215/console/api/login");

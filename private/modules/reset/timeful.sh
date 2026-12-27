@@ -59,7 +59,7 @@ curl_exec($ch);
 if (in_array(curl_getinfo($ch, CURLINFO_RESPONSE_CODE), [0, 502, 503])) {
 	$_GET["m"] = "timeful";
 	$_SERVER["REDIRECT_STATUS"] = "503";
-	include "/usr/local/modules/apache2/pages/starting.php";
+	include "/usr/local/modules/apache2/pages/error.php";
 	exit;
 }
 $email = strtolower(trim($config["email"]));

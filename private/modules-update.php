@@ -103,7 +103,7 @@ foreach ($files as $file) {
 		if (isset($module["default"][$k]) && !$hasReset)
 			$errorMsg[] = sprintf("ERROR: %s without reset/%s.sh\n", $k, $name);
 	if ($hasReset && !isset($module["default"]["dependencies"]))
-		$errorMsg[] = sprintf("ERROR: setup: %s\n", $name);
+		$errorMsg[] = sprintf("ERROR: reset without dependencies: %s\n", $name);
 	// The version names the image /disk/fs/img/<name>-<version>.img (firmware.sh, img.sh, container.sh, better-auth): file-name safe
 	if (!preg_match("/^[A-Za-z0-9._+-]*$/", $module["version"] ?? ""))
 		$errorMsg[] = sprintf("ERROR: version: %s %s\n", $name, $module["version"]);
@@ -122,11 +122,6 @@ foreach ($files as $file) {
 		array_push($modulesSuspend[isset($module["default"]["suspendNever"]) ? "never" : "idle"], $name);
 	if (isset($module["default"]["container"]))
 		array_push($modulesContainer, $name);
-	if (isset($module["default"]["separateSquashfs"])) {
-		//Container or image downloaded by starting.php (503), mounted by img.sh: services woken once it is there, no reset needed
-		if (!isset($module["default"]["container"]) && !isset($module["default"]["services"]))
-			$errorMsg[] = sprintf("ERROR: separateSquashfs: %s\n", $name);
-	}
 	if (!isset($modulesInstallMethod[$module["installMethod"]]))
 		$modulesInstallMethod[$module["installMethod"]] = array();
 	array_push($modulesInstallMethod[$module["installMethod"]], $name);

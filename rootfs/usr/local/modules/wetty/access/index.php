@@ -18,7 +18,7 @@ async function onStart() {
 			command = "&command=" + encodeURIComponent("MAXI_CMD=" + hex + " exec bash -i");
 	} catch (error) {}
 	// Hibernated or just started: this page is served by Apache2, wetty may not listen yet. A 503 goes through
-	// starting.php which wakes it, so wait until /ssh answers before taking the one-time token and redirecting
+	// error.php which wakes it, so wait until /ssh answers before taking the one-time token and redirecting
 	let ready = false;
 	for (let i = 0; i < 120 && !ready; i++) {
 		try {

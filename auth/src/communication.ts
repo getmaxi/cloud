@@ -84,12 +84,12 @@ export async function communicationReceive(data: string, orig: string) {
 		console.log("communication.ts: alert type:" + el.type + " name:" + el.name);
 	else if (action === "wake") {
 		console.log("communicationReceive: wake " + el.module);
-		// Only from starting.php (localhost): a browser on /ws/ didn't pass the permissions of the module
+		// Only from error.php (localhost): a browser on /ws/ didn't pass the permissions of the module
 		if (orig === "script")
-			imgToken(el.t, el.module);
+			imgToken(el.t, el.img);
 		moduleWake(el.module);
 	} else if (action === "setup-module") {
-		// Only from starting.php (localhost), Apache2 checked the permissions of the module not set up
+		// Only from error.php (localhost), Apache2 checked the permissions of the module not set up
 		if (orig === "script")
 			moduleSetup(el.module, el.img, el.t);
 	} else if (action === "try-suspend")

@@ -38,7 +38,7 @@ function main() {
 	app.use(express.urlencoded({ limit:"1mb", extended:true }));
 	app.use(cookieParser());
 	app.set("trust proxy", "loopback");
-	// Server-Sent Events of the download of a module image, followed by starting.php
+	// Server-Sent Events of the download of a module image, followed by error.php
 	app.get("/auth/img", imgDownload);
 	app.use("/auth", toNodeHandler(auth.handler));
 	app.listen(port, "127.0.0.1", () => {

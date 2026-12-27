@@ -103,7 +103,7 @@ Each module is described by an exhaustive json config file. All the top-level pr
 			"The systemd service names of the module."
 		],
 		"setupPriority": "A boolean to set up the module before all the other modules.",
-		"suspendNever": "Optional, true for a module always running (postfix, mysql...). Otherwise its services are stopped (or its container suspended) after 5 minutes without request or connection and no running module depending on it, checked every minute by better-auth, started again by the 503 of Apache2 (starting.php, wake) or with a module depending on it, not started at boot. The user can keep it running (noSuspend, Controls or app page), the DNS filter of Settings is kept running."
+		"suspendNever": "Optional, true for a module always running (postfix, mysql...). Otherwise its services are stopped (or its container suspended) after 5 minutes without request or connection and no running module depending on it, checked every minute by better-auth, started again by the 503 of Apache2 (error.php, wake) or with a module depending on it, not started at boot. The user can keep it running (noSuspend, Controls or app page), the DNS filter of Settings is kept running."
 	}
 }
 ```

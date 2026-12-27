@@ -94,7 +94,7 @@ function header(_core_): string {
 		"\tProxyPass /_app_/auth/ http://localhost:8091/auth/",
 		"\tAliasMatch /_app_/disabled.php /usr/local/modules/apache2/pages/disabled.php",
 		"\tAliasMatch /_app_/error.php /usr/local/modules/apache2/pages/error.php",
-		"\tAliasMatch /_app_/starting.php /usr/local/modules/apache2/pages/starting.php",
+		"\tAliasMatch /_app_/starting.php /usr/local/modules/apache2/pages/error.php",
 		"\tAliasMatch /_app_/unauthorized.php /usr/local/modules/apache2/pages/unauthorized.php",
 		"\t<Directory /usr/local/modules/apache2/pages>",
 		"\t\tRequire all granted",
@@ -110,13 +110,13 @@ function header(_core_): string {
 		"\t</Directory>",
 		"\tErrorDocument 400 /_app_/error.php?e=400",
 		"\tErrorDocument 401 /_app_/unauthorized.php?m=$1",
-		"\tErrorDocument 403 /_app_/unauthorized.php?m=$1",
-		"\tErrorDocument 404 /_app_/error.php?e=404",
+		"\tErrorDocument 403 /_app_/error.php?m=$1&e=403",
+		"\tErrorDocument 404 /_app_/error.php?m=$1&e=404",
 		"\tErrorDocument 429 /_app_/error.php?e=429",
 		"\tErrorDocument 500 /_app_/error.php?e=500",
 		"\tErrorDocument 501 /_app_/error.php?e=501",
 		"\tErrorDocument 502 /_app_/error.php?e=502",
-		"\tErrorDocument 503 /_app_/error.php?e=503",
+		"\tErrorDocument 503 /_app_/error.php?m=$1&e=503",
 		"\tErrorDocument 504 /_app_/error.php?e=504",
 		"\tProxyPass /_app_/ !",
 		"</Macro>",
@@ -144,11 +144,11 @@ function macroModule(name: string, _core_, elModule, elModule2, grantLocal: bool
 			m += "\t" + elModule2.addConfigBegin + "\n";
 
 		// A stopped module (or a stopped dependency behind its proxy, minio for minios3) answers 503 quickly (no 60 s connect,
-		// no 60 s retry delay), starting.php wakes it up with its dependencies
+		// no 60 s retry delay), error.php wakes it up with its dependencies
 		// Its own IP only for a container of scenario server (osContainerized)
 		const containerized = has(elModule, "container") && osContainerized();
-		if (wakeable)
-			m += "\tErrorDocument 503 /_app_/starting.php?m=" + name + "\n";
+		// Set by Apache2 only once a request passed the permissions of the module: error.php wakes nothing without it
+		m += "\tSetEnv APP_GRANTED " + name + "\n";
 		let doDirectory = true;
 		if (has(elModule, "reverseProxy")) {
 			for (const elReverseProxy of children(elModule.reverseProxy)) {
@@ -171,13 +171,13 @@ function macroModule(name: string, _core_, elModule, elModule2, grantLocal: bool
 			m += "\t<Proxy *>\n" + writePermissions(elPermissions, grantLocal, elLocalRanges, _core_.ipExtern) + "\t</Proxy>\n";
 		}
 		if (doDirectory) {
-			// Its files are served from its image, mounted by its wake: no proxy to answer 503 before. starting.php, behind the
-			// permissions of the module, wakes it. APP_WAKE, set only by this rewrite, as APP_SETUP below
-			if (elModule.separateSquashfs === true) {
-				m += "\tRewriteCond " + path + " !-d\n\tRewriteCond %{REQUEST_URI} !^/_app_/\n";
-				m += "\tRewriteRule ^/.*$ /_app_/starting.php?m=" + name + " [PT,L,E=APP_WAKE:" + name + "]\n";
-				m += "\t<Location /_app_/starting.php>\n" + writePermissions(elPermissions, grantLocal, elLocalRanges, _core_.ipExtern) + "\t</Location>\n";
-			}
+			// Its files are served from its image, mounted by its wake: 403 or 404 before, error.php wakes it. The permissions on its
+			// folder too: its path (public/...) doesn't exist yet
+			const root = "/usr/local/modules/" + name;
+			if (elModule.separateSquashfs === true && path !== root)
+				m += "\t<Directory " + root + ">\n" + writePermissions(elPermissions, grantLocal, elLocalRanges, _core_.ipExtern) + "\t</Directory>\n";
+			// A page kept by the browser would be shown while the module sleeps, without asking Apache2
+			m += "\tHeader setifempty Cache-Control no-store \"expr=%{CONTENT_TYPE} =~ m#^text/html#\"\n";
 			m += "\tDocumentRoot " + path + "\n\t<Directory " + path + ">\n";
 			if (has(elModule, "addLineInDirectory"))
 				m += "\t\t" + elModule.addLineInDirectory + "\n";
@@ -220,7 +220,7 @@ function macroModule(name: string, _core_, elModule, elModule2, grantLocal: bool
 			m += "\tRequestHeader unset Accept-Encoding env=no_gzip\n";
 		}
 	} else if (elEnabled === true && !torrentBlocked) {
-		// Not set up (reset/<name>.sh never run): starting.php, behind the permissions of the module, runs its reset and reloads
+		// Not set up (reset/<name>.sh never run): error.php (/_app_/starting.php), behind the permissions of the module, runs its reset and reloads
 		// APP_SETUP, set only by this rewrite: a request of starting.php itself (not rewritten) can't ask for a reset
 		// Nothing of /_app_/: the login, the download of a missing image followed by the page (its token checked by better-auth), and
 		// unauthorized.php, the internal redirect of a refused request: Apache2 doesn't check its permissions again

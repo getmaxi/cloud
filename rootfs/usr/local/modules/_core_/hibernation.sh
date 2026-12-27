@@ -54,6 +54,8 @@ if [ $ACTION = "stop" ]; then
 	for SV in $(services "$MODULE"); do
 		systemctl stop "$SV.service"
 	done
+	# Its next visitor gets the starting page (error.php) and not a page of Apache2 without its server
+	"$(dirname "$0")/img.sh" -u "$MODULE"
 	exit
 fi
 

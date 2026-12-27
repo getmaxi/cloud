@@ -2,7 +2,7 @@
 
 # QA: time how long each web module takes from cold to a real page at https://<cloud>.maxi.cloud/m/<module>
 # The curl runs from the board (127.0.0.1, no fail2ban risk) with a jwt cookie, so Apache2 lets it reach the
-# module and starting.php wakes it up (503 wake chain). helper.sh -S then suspends everything before the next one
+# module and error.php wakes it up (503 wake chain). helper.sh -S then suspends everything before the next one
 
 helper() {
 echo "*******************************************************"
@@ -98,7 +98,7 @@ for M in $MODULES; do
 	[ -n "$WARM" ] && suspend "$M" "$TYPE"
 	START=$(date +%s.%N)
 	STATE=timeout
-	# 000 (no answer), 502/504 (proxy) and 503 (starting.php) mean not started yet. Each 503 resends the wake, as the browser does
+	# 000 (no answer), 502/504 (proxy) and 503 (error.php) mean not started yet. Each 503 resends the wake, as the browser does
 	while :; do
 		CODE=$($CURL -L --max-redirs 5 -m 10 -o "$BODY" -w "%{http_code}" "https://$HOST/m/$M")
 		case "$CODE" in

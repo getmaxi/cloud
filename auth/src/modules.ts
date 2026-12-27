@@ -29,7 +29,7 @@ let setupCurrent = "";
 let ipExtern = "";
 let modulesLock: Promise<void> = Promise.resolve();
 const modulesWaking = new Set<string>();
-// Download of a missing image (img.sh -d), followed by starting.php pages through /auth/img: token → module, module → download
+// Download of a missing image (img.sh -d), followed by error.php pages through /auth/img: token → module, module → download
 const imgTokens = new Map<string, { module:string, exp:number }>();
 type ImgDownload = { child, part:string, size:number, error:string, clients:Set<any>, timer, interval };
 const imgDownloads = new Map<string, ImgDownload>();
@@ -430,7 +430,7 @@ export function modulesIdleWatch() {
 }
 
 // Start (services) or resume (container) an enabled module and the stopped modules it needs, its dependencies first, asked
-// by /_app_/starting.php on every reload, or by the idle check (kept running). Starting an active unit does nothing
+// by error.php until the module answers, or by the idle check (kept running). Starting an active unit does nothing
 export async function moduleWake(name) {
 	if (typeof name !== "string" || !/^[0-9a-z_]+$/.test(name) || modulesWaking.has(name))
 		return;
@@ -438,22 +438,25 @@ export async function moduleWake(name) {
 	const elModule = modulesDefault[name];
 	const elModule2 = jsonRead(modulesPath)?.[name];
 	const elEnabled = has(elModule2, "enabled") ? elModule2.enabled : elModule?.enabled;
-	const wake = [...suspendClosure(modulesDefault, name), name].filter((n) => suspendable(modulesDefault[n]));
+	const closure = [...suspendClosure(modulesDefault, name), name];
+	// Without service nor container (PHP, static files): only its image to mount
+	const imgOnly = (el) => el?.separateSquashfs === true && !has(el, "container") && children(el.services).length == 0;
+	const wake = closure.filter((n) => suspendable(modulesDefault[n]) || imgOnly(modulesDefault[n]));
 	if (wake.length == 0 || elEnabled !== true)
 		return;
 	// Two wakes at once would recreate the tap under the VM just started
 	modulesWaking.add(name);
-	if (!imgMissing(name, elModule))
+	// An image missing: downloaded first by error.php
+	if (!closure.some((n) => imgMissing(n, modulesDefault[n])))
 		for (const n of wake)
-			if (!imgMissing(n, modulesDefault[n]))
-				await run("sudo", [has(modulesDefault[n], "container") ? CONTAINER_PATH : HIBERNATION_PATH, "-w", n]);
+			await run("sudo", [has(modulesDefault[n], "container") ? CONTAINER_PATH : HIBERNATION_PATH, "-w", n]);
 	modulesWaking.delete(name);
 }
 
-// First request on a module never set up (starting.php, once Apache2 checked its permissions): its reset with the ones of its
+// First request on a module never set up (error.php, once Apache2 checked its permissions): its reset with the ones of its
 // dependencies not set up (reset.sh -d), as the first click on its card. One at a time (mysql shared), not during the first-time
-// setup, its image there. Failed twice (setupAttempts): not tried again, starting.php says so. Done: _modules_.json written, Apache2 rebuilt
-// img, t: the missing image (of the module or of a dependency) starting.php downloads first, with the token of its EventSource
+// setup, its image there. Failed twice (setupAttempts): not tried again, error.php says so. Done: _modules_.json written, Apache2 rebuilt
+// img, t: the missing image (of the module or of a dependency) error.php downloads first, with the token of its EventSource
 const modulesSettingUp = new Set<string>();
 export async function moduleSetup(name, img, t) {
 	if (typeof name !== "string" || !/^[0-9a-z_]+$/.test(name))
@@ -506,7 +509,7 @@ export async function imgMount(services) {
 			await run("sudo", [IMG_PATH, "-m", name]);
 }
 
-// Token sent by starting.php with its wake: the page passed the permissions of the module in Apache2, its EventSource can follow the download
+// Token sent by error.php with its wake: the page passed the permissions of the module in Apache2, its EventSource can follow the download
 export function imgToken(token, name) {
 	if (typeof token !== "string" || !/^[0-9a-f]{32}$/.test(token) || typeof name !== "string" || !/^[0-9a-z_]+$/.test(name))
 		return;
