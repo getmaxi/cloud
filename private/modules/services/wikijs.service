@@ -1,0 +1,22 @@
+[Unit]
+Description=Wiki.js
+After=network.target postgresql.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+SuccessExitStatus=15
+User=admin
+EnvironmentFile=/disk/admin/modules/wikijs/env
+WorkingDirectory=/usr/local/modules/wikijs
+ExecStart=/usr/local/modules/wikijs/node/bin/node backend/index.ts
+
+[Install]
+WantedBy=multi-user.target

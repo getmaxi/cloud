@@ -1,0 +1,58 @@
+{
+	"module": "wikijs",
+	"name": "Wiki.js",
+	"title": "Powerful Wiki",
+	"category": "Knowledge",
+	"version": "3.12.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "requarks/wiki",
+	"description": "Powerful wiki.",
+	"hero": "a library whose shelves rearrange themselves around a curious reader. modern, vast, elegant",
+	"keywords": [
+		"documentation",
+		"editing",
+		"knowledge",
+		"markdown",
+		"search",
+		"team",
+		"wiki"
+	],
+	"proprietary": [
+		"Confluence",
+		"Notion"
+	],
+	"default": {
+		"addConfigBegin": "AppRemoteUser header\n\t# Automatic login of the admin (reset/wikijs.sh), before the proxy of /\n\tProxyPass /_wjlogin.php !\n\tAlias /_wjlogin.php /disk/admin/modules/wikijs/wjlogin.php\n\t<Directory /disk/admin/modules/wikijs>\n\t\t<Files wjlogin.php>\n\t\t\tRequire all granted\n\t\t</Files>\n\t</Directory>",
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/_wjlogin.php",
+		"localPort": 9773,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8341,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8341,
+				"path": "/_socket"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"wikijs"
+		]
+	}
+}
