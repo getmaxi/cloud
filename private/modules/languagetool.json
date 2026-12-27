@@ -1,0 +1,48 @@
+{
+	"module": "languagetool",
+	"name": "LanguageTool",
+	"title": "Grammar Checker",
+	"category": "Utils",
+	"version": "v6.8",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "languagetool-org/languagetool",
+	"description": "Grammar and spell checking (Grammarly alternative).",
+	"hero": "a gentle red pencil owl correcting a glowing manuscript. attentive, literate, kind",
+	"keywords": [
+		"correction",
+		"grammar",
+		"language",
+		"proofreading",
+		"spelling",
+		"style",
+		"writing"
+	],
+	"proprietary": [
+		"Grammarly",
+		"ProWritingAid"
+	],
+	"default": {
+		"dependencies": [],
+		"enabled": true,
+		"homepage": "/v2/languages",
+		"localPort": 9789,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8356,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"languagetool"
+		]
+	}
+}

@@ -1,0 +1,22 @@
+[Unit]
+Description=LanguageTool
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/languagetool
+Environment=HOME=/disk/admin/modules/languagetool
+ExecStart=/usr/bin/java -Xmx1g -cp languagetool-server.jar org.languagetool.server.HTTPServer --port 8356 --allow-origin
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target
