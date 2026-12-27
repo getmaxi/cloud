@@ -1,0 +1,54 @@
+{
+	"module": "etherpad",
+	"name": "Etherpad",
+	"title": "Shared Text Pad",
+	"category": "Collaboration",
+	"version": "v3.3.31",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "ether/etherpad",
+	"description": "Real-time shared text editing.",
+	"hero": "a single sheet of paper written by pens of many colors at once. simple, live, democratic",
+	"keywords": [
+		"collaboration",
+		"document",
+		"editor",
+		"pad",
+		"realtime",
+		"text",
+		"writing"
+	],
+	"proprietary": [
+		"Google Docs",
+		"Microsoft Word Online"
+	],
+	"default": {
+		"addConfigBegin": "# Admin page: basic authentication sent for the admin of the box (reset/etherpad.sh)\n\tAppRemoteUser header\n\tIncludeOptional /disk/admin/modules/etherpad/apache2.conf",
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9762,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8329,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8329,
+				"path": "/socket.io"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"etherpad"
+		]
+	}
+}
