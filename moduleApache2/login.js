@@ -88,6 +88,14 @@ function _app_Credentials() {
 		setTimeout(_app_Close, 1000);
 }
 
+let _app_Kept = 0;
+function _app_Keep() {
+	if (document.getElementById('_app_ButtonID') === null && _app_Find())
+		_app_Insert();
+	else if (_app_Kept++ < 10)
+		setTimeout(_app_Keep, 1000);
+}
+
 let _app_Tries = 0;
 let _app_Timer = null;
 let _app_OriginalPushState = null;
@@ -142,6 +150,7 @@ function _app_Insert() {
 </div>`);
 		document.getElementById('_app_XButton').addEventListener('click', (_app_Ev) => { _app_Ev.preventDefault(); _app_Close(); });
 		document.getElementById('_app_LButton').addEventListener('click', _app_Credentials);
+		setTimeout(_app_Keep, 1000);
 		if (_app_OriginalPushState != null) {
 			window.history.pushState = _app_OriginalPushState;
 			_app_OriginalPushState = 0;
