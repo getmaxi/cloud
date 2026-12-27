@@ -1,0 +1,67 @@
+{
+	"module": "glpi",
+	"name": "GLPI",
+	"title": "IT Assets & Helpdesk",
+	"category": "Productivity",
+	"version": "12.0.3",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "MySQL",
+	"github": "glpi-project/glpi",
+	"description": "IT assets and helpdesk.",
+	"hero": "a tidy server room where every machine carries a passport. rigorous, complete, professional",
+	"keywords": [
+		"asset",
+		"helpdesk",
+		"inventory",
+		"itsm",
+		"support",
+		"ticket"
+	],
+	"proprietary": [
+		"Freshservice",
+		"ServiceNow"
+	],
+	"default": {
+		"addConfigBegin": "# r->uri of the login kept for the autologin of mod_app\n\tAliasMatch ^/front/login.php$ /usr/local/modules/glpi/public/index.php",
+		"addLineInDirectory": "FallbackResource /index.php",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/index.php",
+					"form": "form",
+					"arg1": "input[id=login_name]",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/front/login.php",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"postfix",
+			"php"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"localPort": 9734,
+		"path": "/usr/local/modules/glpi/public",
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"separateSquashfs": true
+	}
+}

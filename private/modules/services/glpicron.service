@@ -1,0 +1,10 @@
+[Unit]
+Description=GLPI automatic actions
+After=network.target
+# Its image is mounted by the first visit: nothing to do before
+ConditionDirectoryNotEmpty=/usr/local/modules/glpi
+
+[Service]
+Type=oneshot
+User=www-data
+ExecStart=/usr/bin/php /usr/local/modules/glpi/front/cron.php
