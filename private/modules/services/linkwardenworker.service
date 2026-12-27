@@ -1,0 +1,22 @@
+[Unit]
+Description=Linkwarden archiver
+After=network.target postgresql.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/linkwarden/apps/worker
+EnvironmentFile=/disk/admin/modules/linkwarden/env
+ExecStart=/usr/local/bin/node /usr/local/modules/linkwarden/node_modules/.bin/tsx index.ts
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target
