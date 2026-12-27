@@ -287,12 +287,7 @@ export function buildApache2Conf(_core_, modulesDefault, modules, fqdn: string[]
 export function buildApache2ConfBeforeSetup() {
 	mkdirSync(apache2Path, { recursive:true });
 	confWrite("ports.conf", "Listen 80\n<IfModule ssl_module>\n\tListen 443\n</IfModule>\n");
-	confWrite("main.conf", [
-		"<VirtualHost *:80>",
-		"\tRewriteEngine on",
-		"\tRewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]",
-		"</VirtualHost>",
-		"<VirtualHost *:443>",
+	const site = [
 		"\tAlias /_app_ /usr/local/modules/apache2/web",
 		"\tRewriteEngine On",
 		"\tRewriteCond %{HTTP:Upgrade} websocket [NC]",
@@ -309,7 +304,18 @@ export function buildApache2ConfBeforeSetup() {
 		"\t\tRewriteCond %{REQUEST_FILENAME} !-d",
 		"\t\tRewriteRule . /_app_/index.html [L]",
 		"\t\tRequire all granted",
-		"\t</Directory>",
+		"\t</Directory>"
+	];
+	confWrite("main.conf", [
+		"<VirtualHost *:80>",
+		"\tRewriteEngine on",
+		// By IP address, http and https both work: the user chooses between http (clear text) and https (certificate warning). Names go to https
+		"\tRewriteCond %{HTTP_HOST} !^([0-9]{1,3}(\\.[0-9]{1,3}){3}|\\[[0-9a-f:.]+\\])(:[0-9]+)?$ [NC]",
+		"\tRewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]",
+		...site,
+		"</VirtualHost>",
+		"<VirtualHost *:443>",
+		...site,
 		"\tInclude /usr/local/modules/apache2/options-ssl-apache.conf",
 		"\tSSLCertificateFile /disk/admin/modules/letsencrypt/fullchain.pem",
 		"\tSSLCertificateKeyFile /disk/admin/modules/letsencrypt/privkey.pem",
