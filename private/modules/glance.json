@@ -1,0 +1,46 @@
+{
+	"module": "glance",
+	"name": "Glance",
+	"title": "Feed Dashboard",
+	"category": "Server",
+	"version": "v0.8.8",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "glanceapp/glance",
+	"description": "Dashboard for feeds and widgets.",
+	"hero": "one glance through a round window showing news, weather and markets in neat tiles. calm, quick, tidy",
+	"keywords": [
+		"dashboard",
+		"feed",
+		"news",
+		"overview",
+		"startpage",
+		"weather",
+		"widget"
+	],
+	"proprietary": [
+		"Netvibes",
+		"Start.me"
+	],
+	"default": {
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9703,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8302,
+				"path": "/"
+			}
+		],
+		"services": [
+			"glance"
+		]
+	}
+}
