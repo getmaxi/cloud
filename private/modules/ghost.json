@@ -1,0 +1,79 @@
+{
+	"module": "ghost",
+	"name": "Ghost",
+	"title": "Blog & Newsletter",
+	"category": "Knowledge",
+	"version": "v6.85.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "MySQL",
+	"github": "TryGhost/Ghost",
+	"description": "Blog, newsletter and paid memberships.",
+	"hero": "a friendly translucent ghost typing on a vintage typewriter, pages flying to readers. literary, light, inspired",
+	"keywords": [
+		"blog",
+		"journalism",
+		"membership",
+		"newsletter",
+		"publishing",
+		"subscription",
+		"writing"
+	],
+	"proprietary": [
+		"Beehiiv",
+		"Medium",
+		"Substack"
+	],
+	"default": {
+		"addConfigBegin": "# Ghost answers a page of its own while it starts: reloaded as the starting page of the box\n\tHeader always set Refresh 3 \"expr=%{REQUEST_STATUS} -eq 503 && %{REQUEST_FILENAME} !~ m#starting.php#\"",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/ghost/",
+					"form": "form",
+					"arg1": "input[name=identification]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/ghost/api/admin/session/",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/ghost/$"
+		],
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/ghost/",
+		"localPort": 9763,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8330,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"ghost"
+		]
+	}
+}

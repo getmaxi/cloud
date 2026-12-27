@@ -1,0 +1,52 @@
+{
+	"module": "ghostfolio",
+	"name": "Ghostfolio",
+	"title": "Wealth Tracker",
+	"category": "Personal",
+	"version": "3.108.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "ghostfolio/ghostfolio",
+	"description": "Investment portfolio tracking.",
+	"hero": "a translucent ledger showing assets floating as calm lanterns. lucid, discreet, long-term",
+	"keywords": [
+		"etf",
+		"investment",
+		"performance",
+		"portfolio",
+		"stocks",
+		"wealth"
+	],
+	"proprietary": [
+		"Personal Capital",
+		"Yahoo Finance Portfolio"
+	],
+	"default": {
+		"addConfigBegin": "AppRemoteUser header\n\t# Automatic login of the admin (reset/ghostfolio.sh), before the proxy of /\n\tProxyPass /_gflogin.php !\n\tAlias /_gflogin.php /disk/admin/modules/ghostfolio/gflogin.php\n\t<Directory /disk/admin/modules/ghostfolio>\n\t\t<Files gflogin.php>\n\t\t\tRequire all granted\n\t\t</Files>\n\t</Directory>",
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis"
+		],
+		"enabled": true,
+		"homepage": "/_gflogin.php",
+		"localPort": 9764,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8332,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"ghostfolio"
+		]
+	}
+}
