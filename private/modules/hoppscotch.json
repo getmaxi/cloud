@@ -1,0 +1,55 @@
+{
+	"module": "hoppscotch",
+	"name": "Hoppscotch",
+	"title": "API Client",
+	"category": "Developer",
+	"version": "2026.11.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "hoppscotch/hoppscotch",
+	"description": "API testing (Postman alternative).",
+	"hero": "a glowing hopscotch court drawn in space, a small rocket jumping from square to square. playful, fast, precise",
+	"keywords": [
+		"api",
+		"collection",
+		"graphql",
+		"request",
+		"rest",
+		"testing",
+		"websocket"
+	],
+	"proprietary": [
+		"Insomnia",
+		"Postman"
+	],
+	"default": {
+		"addConfigBegin": "# The dashboard, another single page app\n\t<Directory /usr/local/modules/hoppscotch/web/admin>\n\t\tDirectoryIndex index.html\n\t\tFallbackResource /admin/index.html\n\t</Directory>\n\tRewriteCond %{HTTP:Upgrade} websocket [NC]\n\tRewriteRule ^/backend/graphql$ ws://localhost:8412/graphql [P,L]",
+		"addLineInDirectory": "DirectoryIndex index.html\n\t\tAllowOverride None\n\t\tOptions FollowSymLinks\n\t\tFallbackResource /index.html",
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"postfix"
+		],
+		"enabled": true,
+		"localPort": 9626,
+		"path": "/usr/local/modules/hoppscotch/web",
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8412,
+				"path": "/backend/",
+				"path2": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"hoppscotch"
+		]
+	}
+}
