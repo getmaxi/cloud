@@ -1,0 +1,21 @@
+[Unit]
+Description=SiYuan
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+EnvironmentFile=/disk/admin/modules/siyuan/env
+WorkingDirectory=/usr/local/modules/siyuan
+ExecStart=/usr/local/modules/siyuan/kernel/SiYuan-Kernel serve --workspace=/disk/admin/modules/siyuan/workspace --home-dir=/disk/admin/modules/siyuan --wd=/usr/local/modules/siyuan --port=8349 --fixed-port=false
+
+[Install]
+WantedBy=multi-user.target

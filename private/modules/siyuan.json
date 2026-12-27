@@ -1,0 +1,81 @@
+{
+	"module": "siyuan",
+	"name": "SiYuan",
+	"title": "Block Notes",
+	"category": "Knowledge",
+	"version": "v3.9.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "siyuan-note/siyuan",
+	"description": "Local-first notes with AI.",
+	"hero": "a mind built of paper blocks linked by red threads, a calm scholar in the center. thoughtful, structured, private",
+	"keywords": [
+		"block",
+		"flashcard",
+		"knowledge",
+		"markdown",
+		"notes",
+		"outline",
+		"privacy"
+	],
+	"proprietary": [
+		"Notion",
+		"Obsidian Sync",
+		"Roam Research"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline: allowed on the login page only\n\tHeader edit* Content-Security-Policy \"'(nonce|sha256)-[^']*'|'strict-dynamic'\" \"\" \"expr=%{REQUEST_URI} =~ m#^/check-auth$#\"\n\tHeader edit* Content-Security-Policy \"(script-src(-elem)?) \" \"$1 'unsafe-inline' \" \"expr=%{REQUEST_URI} =~ m#^/check-auth$#\"",
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/check-auth",
+					"form": "form",
+					"arg1": "input[type=password]",
+					"arg2": "",
+					"arg3": "button[type=submit]",
+					"val1": 2,
+					"val2": 4
+				}
+			],
+			"post": [
+				{
+					"url": "/api/system/loginAuth",
+					"arg1": "password",
+					"arg2": "",
+					"val1": 2,
+					"val2": 4
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/check-auth$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9781,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8349,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8349,
+				"path": "/ws"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"siyuan"
+		]
+	}
+}
