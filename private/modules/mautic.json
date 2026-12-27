@@ -1,0 +1,68 @@
+{
+	"module": "mautic",
+	"name": "Mautic",
+	"title": "Marketing Automation",
+	"category": "Productivity",
+	"version": "7.3.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "MySQL",
+	"github": "mautic/mautic",
+	"description": "Marketing automation (HubSpot alternative).",
+	"hero": "a purple control panel sending personal letters along branching paths. strategic, personal, automated",
+	"keywords": [
+		"automation",
+		"campaign",
+		"email",
+		"leads",
+		"marketing",
+		"segmentation"
+	],
+	"proprietary": [
+		"HubSpot",
+		"Mailchimp",
+		"Marketo"
+	],
+	"default": {
+		"addConfigBegin": "# r->uri of the login kept for the autologin of mod_app\n\tAliasMatch ^/s/login(_check)?$ /usr/local/modules/mautic/index.php",
+		"addLineInDirectory": "AllowOverride None\n\t\t# The .htaccess of mautic would open index.php to everybody: the same rules without it\n\t\tRewriteEngine On\n\t\tRewriteRule ^(bin|config|var|vendor|translations)/ - [F]\n\t\tRewriteCond %{REQUEST_FILENAME} !=/usr/local/modules/mautic/index.php\n\t\tRewriteRule \\.php$ - [F]\n\t\tFallbackResource /index.php",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/s/login",
+					"form": "form",
+					"arg1": "input[name=_username]",
+					"arg2": "input[name=_password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/s/login_check",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"postfix",
+			"php"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"homepage": "/s/login",
+		"localPort": 9743,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"separateSquashfs": true
+	}
+}

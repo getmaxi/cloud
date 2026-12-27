@@ -1,0 +1,8 @@
+[Unit]
+Description=Mautic segments, campaigns, mails
+
+[Timer]
+OnCalendar=*:0/15:00
+
+[Install]
+WantedBy=timers.target

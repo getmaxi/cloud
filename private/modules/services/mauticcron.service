@@ -1,0 +1,13 @@
+[Unit]
+Description=Mautic segments, campaigns, mails
+After=network.target
+# Its image is mounted by the first visit: nothing to do before
+ConditionDirectoryNotEmpty=/usr/local/modules/mautic
+
+[Service]
+Type=oneshot
+User=www-data
+WorkingDirectory=/usr/local/modules/mautic
+ExecStart=/usr/bin/php -d memory_limit=512M bin/console mautic:segments:update
+ExecStart=/usr/bin/php -d memory_limit=512M bin/console mautic:campaigns:update
+ExecStart=/usr/bin/php -d memory_limit=512M bin/console mautic:campaigns:trigger
