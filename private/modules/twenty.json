@@ -1,0 +1,57 @@
+{
+	"module": "twenty",
+	"name": "Twenty",
+	"title": "Modern CRM",
+	"category": "Productivity",
+	"version": "v2.9.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "twentyhq/twenty",
+	"description": "Modern CRM (Salesforce alternative).",
+	"hero": "an elegant black and white table of customer cards arranging themselves around a handshake. sharp, modern, confident",
+	"keywords": [
+		"company",
+		"contacts",
+		"crm",
+		"customer",
+		"pipeline",
+		"sales",
+		"workflow"
+	],
+	"proprietary": [
+		"HubSpot",
+		"Pipedrive",
+		"Salesforce"
+	],
+	"default": {
+		"addConfigBegin": "AppRemoteUser header\n\t# Automatic login of the admin (reset/twenty.sh), before the proxy of /\n\tProxyPass /_twlogin.php !\n\tAlias /_twlogin.php /disk/admin/modules/twenty/twlogin.php\n\t<Directory /disk/admin/modules/twenty>\n\t\t<Files twlogin.php>\n\t\t\tRequire all granted\n\t\t</Files>\n\t</Directory>",
+		"aiProxy": true,
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/_twlogin.php",
+		"localPort": 9805,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8374,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"twenty",
+			"twentyworker"
+		]
+	}
+}
