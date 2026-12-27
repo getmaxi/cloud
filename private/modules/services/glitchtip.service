@@ -1,0 +1,21 @@
+[Unit]
+Description=GlitchTip
+After=network.target postgresql.service redis-server.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/glitchtip
+EnvironmentFile=/disk/admin/modules/glitchtip/env
+ExecStart=/usr/local/modules/glitchtip/.venv/bin/granian --interface asgi glitchtip.asgi:application --host 127.0.0.1 --port 8413 --workers 1 --log-level info --no-ws
+
+[Install]
+WantedBy=multi-user.target

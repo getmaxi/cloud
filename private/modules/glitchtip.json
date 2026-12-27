@@ -1,0 +1,78 @@
+{
+	"module": "glitchtip",
+	"name": "GlitchTip",
+	"title": "Error Tracking",
+	"category": "Developer",
+	"version": "v7.0.3",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "",
+	"description": "Error tracking (Sentry alternative).",
+	"hero": "a small blinking glitch caught in a glass jar by a developer. alert, light, precise",
+	"keywords": [
+		"alert",
+		"error",
+		"exception",
+		"monitoring",
+		"performance",
+		"tracking"
+	],
+	"proprietary": [
+		"Bugsnag",
+		"Sentry"
+	],
+	"default": {
+		"addConfigBegin": "# Its policy wants a nonce on each script: not on the login page, for the autologin of mod_app\n\t<LocationMatch \"^/login$\">\n\t\tHeader unset Content-Security-Policy\n\t</LocationMatch>",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "form.auth-fields",
+					"arg1": "#login-email",
+					"arg2": "#login-password",
+					"arg3": "#submit button",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/_allauth/browser/v1/auth/login",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/login",
+		"localPort": 9623,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8413,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"glitchtip"
+		]
+	}
+}
