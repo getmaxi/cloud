@@ -1,0 +1,66 @@
+{
+	"module": "koel",
+	"name": "Koel",
+	"title": "Music Streaming",
+	"category": "Media",
+	"version": "v10.0.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "MySQL",
+	"github": "koel/koel",
+	"description": "Personal music streaming.",
+	"hero": "a tropical bird singing on a glowing turntable. melodic, vivid, joyful",
+	"keywords": [
+		"audio",
+		"library",
+		"music",
+		"player",
+		"playlist",
+		"streaming"
+	],
+	"proprietary": [
+		"Apple Music",
+		"Spotify"
+	],
+	"default": {
+		"addConfigBegin": "# r->uri of the login kept for the autologin of mod_app\n\tAliasMatch ^/api/me$ /usr/local/modules/koel/public/index.php",
+		"addLineInDirectory": "AllowOverride All",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/index.php",
+					"form": "form",
+					"arg1": "input[type=email]",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/me",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"postfix",
+			"php"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"localPort": 9739,
+		"path": "/usr/local/modules/koel/public",
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true
+	}
+}
