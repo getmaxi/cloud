@@ -1,0 +1,192 @@
+{
+	"module": "termix",
+	"name": "Termix",
+	"title": "Server Terminal Hub",
+	"category": "Server",
+	"version": "v26.12.2",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "Termix-SSH/Termix",
+	"description": "SSH, files and remote desktop in the browser.",
+	"hero": "a control room of green terminals orbiting a single keyboard. commanding, sleek, retro",
+	"keywords": [
+		"administration",
+		"desktop",
+		"files",
+		"remote",
+		"server",
+		"ssh",
+		"terminal"
+	],
+	"proprietary": [
+		"MobaXterm",
+		"Termius"
+	],
+	"default": {
+		"addConfigBegin": "# The code of its plugins, the same on every server: their sandboxed frames send no cookie\n\t<LocationMatch \"^/plugin-assets/\">\n\t\tRequire all granted\n\t</LocationMatch>",
+		"addLineInDirectory": "DirectoryIndex index.html\n\t\tAllowOverride None\n\t\tFallbackResource /index.html",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/index.html",
+					"form": "form",
+					"arg1": "form input:not([type=password])",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/users/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9784,
+		"path": "/usr/local/modules/termix/dist",
+		"permissions": [],
+		"permissionsPublicForbidden": true,
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/users"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/version"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/releases"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/rbac"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/credentials"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/ssh-auth"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/sync"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/audit-logs"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/diagnostics"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/operations"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/plugins"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/plugin-assets"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/plugin-api"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/open-tabs"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/user-preferences"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/host-sidebar"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/credential-sidebar"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/ui-preferences"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/database"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/encryption"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/host/"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/health"
+			},
+			{
+				"type": "http",
+				"port": 30001,
+				"path": "/dashboard/"
+			},
+			{
+				"type": "ws",
+				"port": 30001,
+				"path": "/host/"
+			},
+			{
+				"type": "ws",
+				"port": 30001,
+				"path": "/plugin-ws/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"termix"
+		]
+	}
+}
