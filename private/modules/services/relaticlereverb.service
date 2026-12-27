@@ -1,0 +1,21 @@
+[Unit]
+Description=Relaticle websockets
+After=network.target postgresql.service redis-server.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+SuccessExitStatus=143
+User=www-data
+WorkingDirectory=/usr/local/modules/relaticle
+ExecStart=/usr/bin/php artisan reverb:start --host=127.0.0.1 --port=8402
+
+[Install]
+WantedBy=multi-user.target

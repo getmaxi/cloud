@@ -1,0 +1,59 @@
+{
+	"module": "relaticle",
+	"name": "Relaticle",
+	"title": "AI-Ready CRM",
+	"category": "Productivity",
+	"version": "v3.22.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "relaticle/relaticle",
+	"description": "CRM with AI and MCP features.",
+	"hero": "threads of light linking portraits on a modern wall. connected, smart, minimal",
+	"keywords": [
+		"ai",
+		"company",
+		"contact",
+		"crm",
+		"pipeline",
+		"sales"
+	],
+	"proprietary": [
+		"Attio",
+		"HubSpot"
+	],
+	"default": {
+		"addConfigBegin": "AppRemoteUser header",
+		"addLineInDirectory": "AllowOverride All",
+		"aiProxy": true,
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis",
+			"postfix"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"homepage": "/_rllogin",
+		"localPort": 9638,
+		"path": "/usr/local/modules/relaticle/public",
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "ws",
+				"port": 8402,
+				"path": "/app/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"relaticlehorizon",
+			"relaticlereverb",
+			"relaticlescheduler"
+		]
+	}
+}
