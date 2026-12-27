@@ -3,6 +3,9 @@
 import SwiftUI
 import Combine
 
+// Choice of the access from the local network, always on for now
+let showLan = false
+
 // slate-950 of the web site
 let slate950 = NSColor(srgbRed: 2 / 255, green: 6 / 255, blue: 24 / 255, alpha: 1)
 let white75 = Color.white.opacity(0.75)
@@ -163,8 +166,10 @@ struct ContentView: View {
 		} else {
 			note("Off: the name of your cloud goes through the internet, even from this Mac. Turn it on when the setup is done.")
 		}
-		Toggle("Reachable from the local network", isOn: Binding(get: { maxi.lan }, set: { maxi.setLan($0) }))
-		if maxi.lan {
+		if showLan {
+			Toggle("Reachable from the local network", isOn: Binding(get: { maxi.lan }, set: { maxi.setLan($0) }))
+		}
+		if showLan && maxi.lan {
 			note("Phones and computers of your network can use https://\(lanIP() ?? "the IP of this Mac"). This Mac listens on the ports 80, 443 and 9400 to 9608 while maxi.cloud is running.")
 		}
 	}

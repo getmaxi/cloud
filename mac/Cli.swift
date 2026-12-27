@@ -16,7 +16,7 @@ enum Cli {
 		--status           State, addresses, and all the files on this Mac
 		--direct on|off    This Mac goes straight to the VM for the names of your cloud (sudo, once)
 
-		--lan              With --start or --headless: reachable from the local network
+		--no-lan           With --start or --headless: not reachable from the local network
 		--dir folder       Other folder than ~/Library/Application Support/maxi.cloud
 		--test             No hardware check
 		"""
@@ -155,7 +155,7 @@ enum Cli {
 		FileManager.default.createFile(atPath: log.path, contents: nil)
 		let process = Process()
 		process.executableURL = Bundle.main.executableURL
-		process.arguments = ["--headless", "--dir", maxi.dir.path] + ["--lan", "--test"].filter(has)
+		process.arguments = ["--headless", "--dir", maxi.dir.path] + ["--no-lan", "--test"].filter(has)
 		process.standardInput = FileHandle.nullDevice
 		do {
 			let handle = try FileHandle(forWritingTo: log)

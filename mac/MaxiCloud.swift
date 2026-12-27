@@ -298,17 +298,17 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 		lockFile = -1
 	}
 
-	// LAN access: --lan, or the choice in the app (file lan.on)
+	// LAN access: on, unless --no-lan or the choice in the app (file lan.off)
 	var lan: Bool {
-		return Cli.has("--lan") || exists("lan.on")
+		return !Cli.has("--no-lan") && !exists("lan.off")
 	}
 
 	func setLan(_ on: Bool) {
-		let file = dir.appendingPathComponent("lan.on")
+		let file = dir.appendingPathComponent("lan.off")
 		if on {
-			FileManager.default.createFile(atPath: file.path, contents: nil)
-		} else {
 			try? FileManager.default.removeItem(at: file)
+		} else {
+			FileManager.default.createFile(atPath: file.path, contents: nil)
 		}
 		warning = ""
 		if on && vm != nil {

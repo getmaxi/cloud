@@ -27,6 +27,6 @@ Closing the window only hides it: maxi.cloud keeps running, with a cloud in the 
 | `~/Library/Application Support/maxi.cloud` | Everything: the image (44 GB), your data (up to 4 GB), kernel, logs | Always, without root |
 | `/etc/resolver/<name of your cloud>` | Small text files: this Mac goes straight to the virtual machine | Only if you turn on the direct access, administrator password asked once |
 
-While it is running, the program listens on UDP port 53535 of 127.0.0.1 (direct access) and, only with the local network access, on TCP ports 80, 443 and 9400 to 9608.
+While it is running, the program listens on UDP port 53535 of 127.0.0.1 (direct access) and on TCP ports 80, 443 and 9400 to 9608 for the phones and computers of the local network, without root. `--no-lan` turns these TCP ports off (command line).
 
 To remove maxi.cloud: turn off the direct access, stop, then delete the folder and the app.
