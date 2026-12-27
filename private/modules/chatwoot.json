@@ -1,0 +1,86 @@
+{
+	"module": "chatwoot",
+	"name": "Chatwoot",
+	"title": "Customer Support Inbox",
+	"category": "Productivity",
+	"version": "v4.21.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "chatwoot/chatwoot",
+	"description": "Shared inbox and live chat (Intercom alternative).",
+	"hero": "a warm lighthouse where messages from all channels land as paper boats. caring, attentive, united",
+	"keywords": [
+		"chat",
+		"customer",
+		"helpdesk",
+		"inbox",
+		"livechat",
+		"messaging",
+		"support"
+	],
+	"proprietary": [
+		"Freshdesk",
+		"Intercom",
+		"Zendesk"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline: allowed on the login page only\n\tHeader edit* Content-Security-Policy \"'(nonce|sha256)-[^']*'|'strict-dynamic'\" \"\" \"expr=%{REQUEST_URI} =~ m#^/app/login$#\"\n\tHeader edit* Content-Security-Policy \"(script-src(-elem)?) \" \"$1 'unsafe-inline' \" \"expr=%{REQUEST_URI} =~ m#^/app/login$#\"",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/app/login",
+					"form": "form",
+					"arg1": "input[type=email],input[name=email_address]",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/auth/sign_in",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/app/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/app/login",
+		"localPort": 9797,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8364,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8364,
+				"path": "/cable"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"chatwoot",
+			"chatwootworker"
+		]
+	}
+}
