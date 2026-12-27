@@ -1,0 +1,32 @@
+{
+	"module": "btcpayserver",
+	"name": "BTCPay Server",
+	"title": "Bitcoin Payments",
+	"category": "Productivity",
+	"version": "v2.5.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "btcpayserver/btcpayserver",
+	"description": "Accept bitcoin without intermediaries.",
+	"hero": "a golden coin passing directly from hand to hand above an empty bank. sovereign, direct, bold",
+	"keywords": [
+		"bitcoin",
+		"crypto",
+		"invoice",
+		"lightning",
+		"merchant",
+		"payment",
+		"shop"
+	],
+	"proprietary": [
+		"BitPay",
+		"Coinbase Commerce"
+	],
+	"default": {
+		"localPort": 9813,
+		"permissions": [],
+		"separateSquashfs": true
+	}
+}
