@@ -1,0 +1,72 @@
+{
+	"module": "netalertx",
+	"name": "NetAlertX",
+	"title": "Network Device Alerts",
+	"category": "Server",
+	"version": "v26.12.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "netalertx/NetAlertX",
+	"description": "Alerts on new devices on your network.",
+	"hero": "a night guard with a radar spotting an unknown device on the lawn. alert, sharp, protective",
+	"keywords": [
+		"alert",
+		"device",
+		"intruder",
+		"monitoring",
+		"network",
+		"presence",
+		"scanner"
+	],
+	"proprietary": [
+		"Fing"
+	],
+	"default": {
+		"addConfigBegin": "SetEnv NETALERTX_APP /usr/local/modules/netalertx\n\tSetEnv NETALERTX_CONFIG /disk/admin/modules/netalertx/config\n\tSetEnv NETALERTX_DB /disk/admin/modules/netalertx/db\n\tSetEnv NETALERTX_LOG /disk/admin/modules/netalertx/log\n\tSetEnv NETALERTX_API /disk/admin/modules/netalertx/api",
+		"addLineInDirectory": "AllowOverride None",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/index.php",
+					"form": "form",
+					"arg1": "input[name=loginpassword]",
+					"arg2": "",
+					"arg3": "button[type=submit]",
+					"val1": 2,
+					"val2": 4
+				}
+			],
+			"post": [
+				{
+					"url": "/index.php",
+					"arg1": "password",
+					"arg2": "",
+					"val1": 2,
+					"val2": 4
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9628,
+		"path": "/usr/local/modules/netalertx/front",
+		"permissions": [],
+		"permissionsPublicForbidden": true,
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 20212,
+				"path": "/server/",
+				"path2": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"netalertx"
+		]
+	}
+}
