@@ -1,0 +1,79 @@
+{
+	"module": "jupyterlab",
+	"name": "JupyterLab",
+	"title": "Python Notebooks",
+	"category": "Developer",
+	"version": "v4.7.0",
+	"installMethod": "pip",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "jupyterlab/jupyterlab",
+	"description": "Python notebooks.",
+	"hero": "the planet Jupiter orbited by charts, equations and code cells. scientific, curious, cosmic",
+	"keywords": [
+		"code",
+		"data",
+		"notebook",
+		"python",
+		"research",
+		"science",
+		"visualization"
+	],
+	"proprietary": [
+		"Deepnote",
+		"Google Colab"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline: allowed on the login page only\n\tHeader edit* Content-Security-Policy \"'(nonce|sha256)-[^']*'|'strict-dynamic'\" \"\" \"expr=%{REQUEST_URI} =~ m#^/login$#\"\n\tHeader edit* Content-Security-Policy \"(script-src(-elem)?) \" \"$1 'unsafe-inline' \" \"expr=%{REQUEST_URI} =~ m#^/login$#\"",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "input[name=password]",
+					"arg2": "",
+					"arg3": "button[type=submit]",
+					"val1": 2,
+					"val2": 4
+				}
+			],
+			"post": [
+				{
+					"url": "/login",
+					"arg1": "password",
+					"arg2": "",
+					"val1": 2,
+					"val2": 4
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/login$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"homepage": "/login",
+		"localPort": 9792,
+		"permissions": [],
+		"permissionsPublicForbidden": true,
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8359,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8359,
+				"path": "/api"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"jupyterlab"
+		]
+	}
+}

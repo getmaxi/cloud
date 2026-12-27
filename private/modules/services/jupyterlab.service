@@ -1,0 +1,25 @@
+[Unit]
+Description=JupyterLab
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/disk/admin/modules/jupyterlab
+Environment=HOME=/disk/admin/modules/jupyterlab
+Environment=JUPYTER_CONFIG_DIR=/disk/admin/modules/jupyterlab/config
+Environment=JUPYTER_DATA_DIR=/disk/admin/modules/jupyterlab/data
+Environment=JUPYTER_RUNTIME_DIR=/disk/admin/modules/jupyterlab/runtime
+Environment=PATH=/usr/local/modules/jupyterlab/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/local/modules/jupyterlab/bin/jupyter lab
+
+[Install]
+WantedBy=multi-user.target
