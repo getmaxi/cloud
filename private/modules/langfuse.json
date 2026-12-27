@@ -65,6 +65,7 @@
 			"minio"
 		],
 		"enabled": true,
+		"homepage": "/auth/sign-in",
 		"localPort": 9479,
 		"permissions": [
 			"user"

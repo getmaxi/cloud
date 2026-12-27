@@ -74,6 +74,7 @@
 		"config": true,
 		"dependencies": [],
 		"enabled": true,
+		"homepage": "/sign-in",
 		"localPort": 9508,
 		"permissions": [],
 		"reverseProxy": [

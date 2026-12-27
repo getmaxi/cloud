@@ -58,6 +58,7 @@
 		"config": true,
 		"dependencies": [],
 		"enabled": true,
+		"homepage": "/login",
 		"localPort": 9534,
 		"permissions": [
 			"user"

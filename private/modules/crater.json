@@ -56,6 +56,7 @@
 			"postfix"
 		],
 		"enabled": true,
+		"homepage": "/login",
 		"followSymLinks": true,
 		"localPort": 9615,
 		"path": "/usr/local/modules/crater/public",

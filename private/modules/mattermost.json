@@ -56,6 +56,7 @@
 			"postgresql"
 		],
 		"enabled": true,
+		"homepage": "/login",
 		"localPort": 9495,
 		"permissions": [
 			"user"
