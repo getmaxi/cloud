@@ -25,10 +25,10 @@ struct ConsoleView: View {
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 14) {
-			Text("Console of the virtual machine").font(.headline)
+			Text("Console of the system").font(.headline)
 			ScrollViewReader { scroll in
 				ScrollView {
-					Text(text.isEmpty ? "Nothing yet: the virtual machine is not started." : text)
+					Text(text.isEmpty ? "Nothing yet: the system is not started." : text)
 						.font(.system(size: 11, design: .monospaced))
 						.foregroundColor(white75)
 						.textSelection(.enabled)
@@ -91,8 +91,8 @@ struct ContentView: View {
 				Text("""
 					mAxI.cloud can run on a Silicon Mac. When you click on Start:
 
-					•  Around 45 GB of data is downloaded from downloads.maxi.cloud. The download can be interrupted and resumed.
-					•  Everything goes in one folder, which needs about 50 GB of space: \(maxi.dir.path)
+					•  Around 40 GB of data is downloaded from downloads.maxi.cloud. The download can be interrupted and resumed.
+					•  Everything goes in one folder, which needs about 45 GB of space: \(maxi.dir.path)
 					•  No administrator password is asked, and nothing else changes on this Mac.
 					""").fixedSize(horizontal: false, vertical: true)
 			}
@@ -154,7 +154,7 @@ struct ContentView: View {
 
 	@ViewBuilder private var access: some View {
 		HStack {
-			Text("Direct access on this Mac")
+			Text("Direct access from this Mac")
 			Spacer()
 			Button(maxi.direct.isEmpty ? "Turn on…" : "Turn off…") {
 				showDirect = true
@@ -162,9 +162,9 @@ struct ContentView: View {
 			.disabled(maxi.direct.isEmpty && maxi.domains.isEmpty)
 		}
 		if !maxi.direct.isEmpty {
-			note("On: \(maxi.direct.joined(separator: ", ")) go straight to the virtual machine.")
+			note("On: \(maxi.direct.joined(separator: ", ")) You can access your cloud directly.")
 		} else {
-			note("Off: the name of your cloud goes through the internet, even from this Mac. Turn it on when the setup is done.")
+			note("Off: When you access your cloud from this Mac, connection goes to the Internet and comes back here. To avoid this unnecessary round-trip, turn on 'Direct access from this Mac'. This doesn't change how your cloud can be accessed from another computer.")
 		}
 		if showLan {
 			Toggle("Reachable from the local network", isOn: Binding(get: { maxi.lan }, set: { maxi.setLan($0) }))

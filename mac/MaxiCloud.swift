@@ -189,7 +189,7 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 				throw Failure("everything is downloaded, but virtualization is not available on this Mac")
 			}
 			phase = .starting
-			status = "Starting the virtual machine"
+			status = "Starting the system"
 			try await boot()
 			if !dns.start(ip) {
 				warning = "UDP port \(dnsPort) of 127.0.0.1 is in use: no direct access"
@@ -586,7 +586,7 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 		guard let bytes = getsectiondata(header, "__DATA", "__payload", &size) else {
 			throw Failure("no payload in this program")
 		}
-		status = "Preparing the virtual machine"
+		status = "Preparing the system"
 		let names = ["Image", "initramfs.cpio.gz"] + (exists("storage.ext4") ? [] : ["storage.ext4"])
 		let tmp = dir.appendingPathComponent("tmp")
 		let archive = tmp.appendingPathComponent("payload.tar.xz")
@@ -603,7 +603,7 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 			return tar.terminationStatus
 		}.value
 		guard code == 0 else {
-			throw Failure("cannot write the files of the virtual machine in \(dir.path)")
+			throw Failure("cannot write the files of the system in \(dir.path)")
 		}
 		for name in names {
 			let to = dir.appendingPathComponent(name)
@@ -677,7 +677,7 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 	func stop() async {
 		guard let vm = vm, phase != .stopping else { return }
 		phase = .stopping
-		status = "Powering off the virtual machine"
+		status = "Powering off the system"
 		if let socket = vm.socketDevices.first as? VZVirtioSocketDevice {
 			socket.connect(toPort: 1) { result in
 				if case .success(let connection) = result {
@@ -713,11 +713,11 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 	}
 
 	nonisolated func guestDidStop(_ virtualMachine: VZVirtualMachine) {
-		Task { @MainActor in self.stopped("The virtual machine stopped, see the console if this is not expected") }
+		Task { @MainActor in self.stopped("The system stopped, see the console if this is not expected") }
 	}
 
 	nonisolated func virtualMachine(_ virtualMachine: VZVirtualMachine, didStopWithError error: Error) {
 		let text = error.localizedDescription
-		Task { @MainActor in self.stopped("The virtual machine stopped: \(text)") }
+		Task { @MainActor in self.stopped("The system stopped: \(text)") }
 	}
 }

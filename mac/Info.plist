@@ -17,7 +17,7 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>maxi.cloud connects to its own virtual machine, on this Mac, so that the phones and computers of your network can use your cloud.</string>
+	<string>maxi.cloud connects to its own system, on this Mac, so that the phones and computers of your network can use your cloud.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 </dict>
