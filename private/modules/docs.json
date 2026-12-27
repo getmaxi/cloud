@@ -1,0 +1,32 @@
+{
+	"module": "docs",
+	"name": "Docs",
+	"title": "Collaborative Documents",
+	"category": "Collaboration",
+	"version": "v6.2.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "suitenumerique/docs",
+	"description": "Collaborative documents by the French state.",
+	"hero": "a blue, white and red ribbon turning into a page written by several hands. civic, clean, sovereign",
+	"keywords": [
+		"ai",
+		"collaboration",
+		"document",
+		"editor",
+		"realtime",
+		"team",
+		"writing"
+	],
+	"proprietary": [
+		"Google Docs",
+		"Notion"
+	],
+	"default": {
+		"localPort": 9816,
+		"permissions": [],
+		"separateSquashfs": true
+	}
+}
