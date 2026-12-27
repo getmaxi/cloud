@@ -1,0 +1,83 @@
+{
+	"module": "scriberr",
+	"name": "Scriberr",
+	"title": "Offline Transcription",
+	"category": "AI Generative",
+	"version": "v1.2.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "rishikanthc/Scriberr",
+	"description": "Offline audio transcription.",
+	"hero": "a quill writing by itself what a sound wave says. quiet, faithful, private",
+	"keywords": [
+		"audio",
+		"diarization",
+		"offline",
+		"recording",
+		"speech",
+		"transcription",
+		"whisper"
+	],
+	"proprietary": [
+		"Descript",
+		"Otter.ai"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline: allowed on the login page only\n\tHeader edit* Content-Security-Policy \"'(nonce|sha256)-[^']*'|'strict-dynamic'\" \"\" \"expr=%{REQUEST_URI} =~ m#^/(login)?$#\"\n\tHeader edit* Content-Security-Policy \"(script-src(-elem)?) \" \"$1 'unsafe-inline' \" \"expr=%{REQUEST_URI} =~ m#^/(login)?$#\"",
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/",
+					"form": "form",
+					"arg1": "#username",
+					"arg2": "#password",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				},
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "#username",
+					"arg2": "#password",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/v1/auth/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/(login)?$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9780,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8348,
+				"path": "/"
+			}
+		],
+		"services": [
+			"scriberr"
+		]
+	}
+}
