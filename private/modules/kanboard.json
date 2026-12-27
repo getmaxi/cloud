@@ -1,0 +1,70 @@
+{
+	"module": "kanboard",
+	"name": "Kanboard",
+	"title": "Minimal Kanban",
+	"category": "Collaboration",
+	"version": "v1.2.60",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "kanboard/kanboard",
+	"description": "Minimal kanban.",
+	"hero": "three wooden columns and a handful of paper cards in daylight. simple, sober, effective",
+	"keywords": [
+		"board",
+		"kanban",
+		"minimal",
+		"project",
+		"task",
+		"workflow"
+	],
+	"proprietary": [
+		"Trello"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline\n\tHeader edit Content-Security-Policy \"^default-src 'self';\" \"default-src 'self' 'unsafe-inline';\" \"expr=%{QUERY_STRING} =~ /action=login/\"",
+		"addLineInDirectory": "AllowOverride All",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/index.php",
+					"form": "form",
+					"arg1": "input[name=username]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/index.php",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				},
+				{
+					"url": "/",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"postfix",
+			"php"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"localPort": 9737,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true
+	}
+}

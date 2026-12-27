@@ -1,0 +1,9 @@
+[Unit]
+Description=Kanboard daily jobs
+After=network.target
+
+[Service]
+Type=oneshot
+User=www-data
+WorkingDirectory=/usr/local/modules/kanboard
+ExecStart=/usr/bin/php cli cronjob
