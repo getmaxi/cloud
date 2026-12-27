@@ -1,0 +1,21 @@
+[Unit]
+Description=ERPNext (Frappe bench)
+After=network.target postgresql.service redis-server.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/disk/admin/modules/erpnext/sites
+EnvironmentFile=/disk/admin/modules/erpnext/env
+ExecStart=/usr/local/modules/erpnext/env/bin/gunicorn -b 127.0.0.1:8397 --workers 2 --threads 4 --worker-class gthread --timeout 120 --max-requests 5000 frappe.app:application
+
+[Install]
+WantedBy=multi-user.target

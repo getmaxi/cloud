@@ -1,0 +1,21 @@
+[Unit]
+Description=ERPNext scheduler
+After=network.target erpnext.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/disk/admin/modules/erpnext/sites
+EnvironmentFile=/disk/admin/modules/erpnext/env
+ExecStart=/usr/local/modules/erpnext/env/bin/python -m frappe.utils.bench_helper frappe schedule
+
+[Install]
+WantedBy=multi-user.target

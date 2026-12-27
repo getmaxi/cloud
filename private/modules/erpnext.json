@@ -1,0 +1,93 @@
+{
+	"module": "erpnext",
+	"name": "ERPNext",
+	"title": "Business ERP",
+	"category": "Productivity",
+	"version": "v16.64.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "MySQL",
+	"github": "frappe/erpnext",
+	"description": "Full ERP: accounting, stock, sales, manufacturing.",
+	"hero": "a transparent factory where orders, stock and money flow on glowing conveyor belts. organized, solid, ambitious",
+	"keywords": [
+		"accounting",
+		"erp",
+		"inventory",
+		"manufacturing",
+		"payroll",
+		"purchasing",
+		"sales"
+	],
+	"proprietary": [
+		"NetSuite",
+		"QuickBooks",
+		"SAP Business One"
+	],
+	"default": {
+		"addConfigBegin": "# The static files, before the proxy of /\n\tProxyPass /assets !\n\tAlias /assets /disk/admin/modules/erpnext/sites/assets\n\t<Directory /disk/admin/modules/erpnext/sites/assets>\n\t\tAllowOverride None\n\t\tOptions FollowSymLinks\n\t\tphp_admin_flag engine off\n\t\tRequire all granted\n\t</Directory>\n\t<Directory /usr/local/modules/erpnext/apps>\n\t\tAllowOverride None\n\t\tphp_admin_flag engine off\n\t\tRequire all granted\n\t</Directory>",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "form[class*=form-login]",
+					"arg1": "input[id=login_email]",
+					"arg2": "input[id=login_password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/method/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/login",
+		"localPort": 9818,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "ws",
+				"port": 8398,
+				"path": "/socket.io/"
+			},
+			{
+				"type": "http",
+				"port": 8398,
+				"path": "/socket.io/"
+			},
+			{
+				"type": "http",
+				"port": 8397,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"erpnext",
+			"erpnextsocketio",
+			"erpnextworker",
+			"erpnextscheduler"
+		]
+	}
+}
