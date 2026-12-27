@@ -1,0 +1,45 @@
+{
+	"module": "mcpjungle",
+	"name": "MCPJungle",
+	"title": "MCP Gateway",
+	"category": "AI Agentic",
+	"version": "0.4.7",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "mcpjungle/MCPJungle",
+	"description": "Single gateway for all your MCP servers.",
+	"hero": "a jungle river gate where every tool boat gets its pass. wild, orderly, clever",
+	"keywords": [
+		"agent",
+		"ai",
+		"gateway",
+		"mcp",
+		"proxy",
+		"registry",
+		"tools"
+	],
+	"proprietary": [
+		"Smithery"
+	],
+	"default": {
+		"dependencies": [],
+		"enabled": true,
+		"addConfigBegin": "# Listening on 127.0.0.1 it refuses the MCP requests made to another name\n\tRequestHeader set Host \"127.0.0.1:8313\" \"expr=%{REQUEST_URI} =~ m#/(mcp|sse|message)$#\"",
+		"localPort": 9714,
+		"permissions": [],
+		"permissionsPublicForbidden": true,
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8313,
+				"path": "/"
+			}
+		],
+		"services": [
+			"mcpjungle"
+		]
+	}
+}
