@@ -1,0 +1,88 @@
+{
+	"module": "inventree",
+	"name": "InvenTree",
+	"title": "Parts Inventory",
+	"category": "Productivity",
+	"version": "1.7.8",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "inventree/InvenTree",
+	"description": "Parts and stock management.",
+	"hero": "a tree whose leaves are screws, chips and labels. methodical, growing, workshop",
+	"keywords": [
+		"bom",
+		"electronics",
+		"inventory",
+		"manufacturing",
+		"parts",
+		"stock",
+		"supplier"
+	],
+	"proprietary": [
+		"Fishbowl",
+		"Sortly"
+	],
+	"default": {
+		"addConfigBegin": "ProxyPass /static/ !\n\tAlias /static/ /disk/admin/modules/inventree/static/\n\t<Directory /disk/admin/modules/inventree/static/>\n\t\tRequire all granted\n\t</Directory>\n\tProxyPass /media/ !\n\tAlias /media/ /disk/admin/modules/inventree/media/\n\t<Directory /disk/admin/modules/inventree/media/>\n\t\tRequire AppModulePermission user\n\t</Directory>",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/web",
+					"form": "form",
+					"arg1": "input[id]:not([type]):not([name])",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				},
+				{
+					"url": "/web/login",
+					"form": "form",
+					"arg1": "input[id]:not([type]):not([name])",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/auth/v1/auth/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/web"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/web/login",
+		"localPort": 9758,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8325,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"inventree",
+			"inventreeworker"
+		]
+	}
+}

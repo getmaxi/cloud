@@ -1,0 +1,22 @@
+[Unit]
+Description=InvenTree background tasks
+After=network.target postgresql.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+KillMode=mixed
+User=admin
+WorkingDirectory=/usr/local/modules/inventree/src/backend/InvenTree
+EnvironmentFile=/disk/admin/modules/inventree/env
+ExecStart=/usr/local/modules/inventree/env/bin/python manage.py qcluster
+
+[Install]
+WantedBy=multi-user.target
