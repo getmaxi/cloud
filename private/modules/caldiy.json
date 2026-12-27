@@ -1,0 +1,76 @@
+{
+	"module": "caldiy",
+	"name": "Cal.diy",
+	"title": "Appointment Booking",
+	"category": "Productivity",
+	"version": "v6.2.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "calcom/cal.diy",
+	"description": "Appointment booking (Cal.com, Calendly alternative).",
+	"hero": "a calendar whose open slots glow like windows in a night building, a hand picking one. punctual, calm, open",
+	"keywords": [
+		"appointment",
+		"availability",
+		"booking",
+		"calendar",
+		"meeting",
+		"scheduling"
+	],
+	"proprietary": [
+		"Acuity Scheduling",
+		"Calendly"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/auth/login",
+					"form": "form[data-testid=login-form]",
+					"arg1": "input[id=email]",
+					"arg2": "input[id=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/auth/callback/credentials",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 3,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/auth/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/auth/login",
+		"localPort": 9814,
+		"permissions": [
+			"public"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8392,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"caldiy"
+		]
+	}
+}
