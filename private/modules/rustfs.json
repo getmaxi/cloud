@@ -1,0 +1,53 @@
+{
+	"module": "rustfs",
+	"name": "RustFS",
+	"title": "S3 Object Storage",
+	"category": "Server",
+	"version": "1.1.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "rustfs/rustfs",
+	"description": "S3 object storage.",
+	"hero": "an infinite rust-colored warehouse of glowing cubes served by silent cranes. robust, vast, fast",
+	"keywords": [
+		"backup",
+		"bucket",
+		"distributed",
+		"object",
+		"rust",
+		"s3",
+		"storage"
+	],
+	"proprietary": [
+		"Amazon S3",
+		"Backblaze B2"
+	],
+	"default": {
+		"addConfigBegin": "AppRemoteUser header\n\t# Automatic login of the admin (reset/rustfs.sh), before the proxy of /\n\tProxyPass /_rflogin.php !\n\tAlias /_rflogin.php /disk/admin/modules/rustfs/rflogin.php\n\t<Directory /disk/admin/modules/rustfs>\n\t\t<Files rflogin.php>\n\t\t\tRequire all granted\n\t\t</Files>\n\t</Directory>",
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"homepage": "/_rflogin.php",
+		"localPort": 9704,
+		"permissions": [],
+		"permissionsPublicForbidden": true,
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8304,
+				"path": "/rustfs/console/"
+			},
+			{
+				"type": "http",
+				"port": 8303,
+				"path": "/"
+			}
+		],
+		"services": [
+			"rustfs"
+		]
+	}
+}
