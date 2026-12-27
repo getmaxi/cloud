@@ -1,0 +1,8 @@
+[Unit]
+Description=Matomo reports
+After=network.target
+
+[Service]
+Type=oneshot
+User=www-data
+ExecStart=/usr/bin/php /usr/local/modules/matomo/console core:archive

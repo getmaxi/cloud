@@ -1,0 +1,65 @@
+{
+	"module": "matomo",
+	"name": "Matomo",
+	"title": "Web Analytics",
+	"category": "Server",
+	"version": "6.0.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "MySQL",
+	"github": "matomo-org/matomo",
+	"description": "Complete web analytics.",
+	"hero": "a magnifying glass over a city of visitors whose faces stay respectfully blurred. insightful, ethical, precise",
+	"keywords": [
+		"analytics",
+		"conversion",
+		"heatmap",
+		"privacy",
+		"statistics",
+		"visitors",
+		"website"
+	],
+	"proprietary": [
+		"Adobe Analytics",
+		"Google Analytics"
+	],
+	"default": {
+		"addLineInDirectory": "AllowOverride All",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/index.php",
+					"form": "form[id=login_form]",
+					"arg1": "input[name=form_login]",
+					"arg2": "input[name=form_password]",
+					"arg3": "input[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/index.php",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"postfix",
+			"php"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"localPort": 9742,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true
+	}
+}
