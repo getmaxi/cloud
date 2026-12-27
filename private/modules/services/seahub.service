@@ -1,0 +1,23 @@
+[Unit]
+Description=Seafile web app
+After=network.target seafile.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/seafile/seahub
+EnvironmentFile=/disk/admin/modules/seafile/env
+# The pictures of the users
+BindPaths=/disk/admin/modules/seafile/avatars:/usr/local/modules/seafile/seahub/media/avatars
+ExecStart=/usr/local/modules/seafile/venv/bin/gunicorn --workers 2 --threads 4 --timeout 1200 --bind 127.0.0.1:8400 seahub.wsgi:application
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,86 @@
+{
+	"module": "seafile",
+	"name": "Seafile",
+	"title": "Fast File Sync",
+	"category": "Collaboration",
+	"version": "v14.0.12",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "MySQL",
+	"github": "haiwen/seafile",
+	"description": "Fast file sync.",
+	"hero": "a school of silver files swimming in perfect formation. fast, fluid, dependable",
+	"keywords": [
+		"encryption",
+		"file",
+		"library",
+		"sharing",
+		"storage",
+		"sync",
+		"team"
+	],
+	"proprietary": [
+		"Dropbox",
+		"OneDrive"
+	],
+	"default": {
+		"addConfigBegin": "# The static files, before the proxy of /\n\tProxyPass /media !\n\tAlias /media/avatars /disk/admin/modules/seafile/avatars\n\tAlias /media /usr/local/modules/seafile/seahub/media\n\t<Directory /usr/local/modules/seafile/seahub/media>\n\t\tAllowOverride None\n\t\tOptions FollowSymLinks\n\t\tphp_admin_flag engine off\n\t\tRequire all granted\n\t</Directory>\n\t<Directory /disk/admin/modules/seafile/avatars>\n\t\tAllowOverride None\n\t\tphp_admin_flag engine off\n\t\tRequire all granted\n\t</Directory>",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/accounts/login/",
+					"form": "form[id=login-form]",
+					"arg1": "input[name=login]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/accounts/login/",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 3,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/accounts/login/$"
+		],
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"redis",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/accounts/login/",
+		"localPort": 9641,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8401,
+				"path": "/seafhttp/",
+				"path2": "/"
+			},
+			{
+				"type": "http",
+				"port": 8400,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"seafile",
+			"seahub"
+		]
+	}
+}

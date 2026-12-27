@@ -1,0 +1,22 @@
+[Unit]
+Description=Seafile file server
+After=network.target mysql.service redis-server.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/disk/admin/modules/seafile
+EnvironmentFile=/disk/admin/modules/seafile/env
+RuntimeDirectory=seafile
+ExecStart=/usr/local/modules/seafile/bin/seaf-server -F /disk/admin/modules/seafile/conf -d /disk/admin/modules/seafile/seafile-data -l - -P /run/seafile/seafile.pid -p /disk/admin/modules/seafile/run -f
+
+[Install]
+WantedBy=multi-user.target
