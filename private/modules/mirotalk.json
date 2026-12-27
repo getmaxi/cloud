@@ -1,0 +1,79 @@
+{
+	"module": "mirotalk",
+	"name": "MiroTalk P2P",
+	"title": "Browser Video Calls",
+	"category": "Collaboration",
+	"version": "7e0de5e7",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "miroslavpejic85/mirotalk",
+	"description": "Video calls in the browser.",
+	"hero": "two faces smiling through linked browser windows across the ocean. direct, simple, friendly",
+	"keywords": [
+		"call",
+		"conference",
+		"meeting",
+		"screen",
+		"video",
+		"webrtc"
+	],
+	"proprietary": [
+		"Google Meet",
+		"Zoom"
+	],
+	"default": {
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "[role=form]",
+					"arg1": "#username",
+					"arg2": "#password",
+					"arg3": "#loginButton",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/login$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"homepage": "/login",
+		"localPort": 9777,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8345,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8345,
+				"path": "/socket.io"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"mirotalk"
+		]
+	}
+}
