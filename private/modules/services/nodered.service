@@ -1,0 +1,21 @@
+[Unit]
+Description=Node-RED
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+Environment=HOME=/disk/admin/modules/nodered
+WorkingDirectory=/disk/admin/modules/nodered
+ExecStart=/usr/local/bin/node /usr/local/modules/nodered/node_modules/node-red/red.js --userDir /disk/admin/modules/nodered --settings /disk/admin/modules/nodered/settings.js
+
+[Install]
+WantedBy=multi-user.target

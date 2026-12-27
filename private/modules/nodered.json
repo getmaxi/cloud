@@ -1,0 +1,73 @@
+{
+	"module": "nodered",
+	"name": "Node-RED",
+	"title": "Visual Flows",
+	"category": "Developer",
+	"version": "5.0.12",
+	"installMethod": "npm",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "node-red/node-red",
+	"description": "Visual flows for IoT and APIs.",
+	"hero": "red nodes wired by glowing cables across a workbench lighting real lamps. tinkering, visual, alive",
+	"keywords": [
+		"automation",
+		"events",
+		"flow",
+		"integration",
+		"iot",
+		"lowcode",
+		"mqtt"
+	],
+	"proprietary": [
+		"IFTTT",
+		"Zapier"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/",
+					"form": "#node-dialog-login form,form#dialog-form,form",
+					"arg1": "#node-dialog-login-username",
+					"arg2": "#node-dialog-login-password",
+					"arg3": "#node-dialog-login-submit",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/auth/token",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9770,
+		"permissions": [],
+		"permissionsPublicForbidden": true,
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8338,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8338,
+				"path": "/comms"
+			}
+		],
+		"services": [
+			"nodered"
+		]
+	}
+}
