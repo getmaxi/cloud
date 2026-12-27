@@ -1,0 +1,142 @@
+{
+	"module": "maxun",
+	"name": "Maxun",
+	"title": "No-Code Web Scraping",
+	"category": "AI Agentic",
+	"version": "v0.1.2",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "getmaxun/maxun",
+	"description": "No-code web scraping robots.",
+	"hero": "a polite robot picking data fruits from the branches of web pages. efficient, tidy, robotic",
+	"keywords": [
+		"automation",
+		"data",
+		"extraction",
+		"nocode",
+		"robot",
+		"scraping",
+		"web"
+	],
+	"proprietary": [
+		"Browse AI",
+		"Octoparse"
+	],
+	"default": {
+		"addConfigBegin": "# One account, made by the reset\n\tRewriteRule ^/auth/register - [F,L]\n\t# r->uri of the login kept for the autologin of mod_app\n\tAliasMatch ^/login$ /disk/admin/modules/maxun/web/index.html\n\t<Location /files/>\n\t\tProxyPreserveHost off\n\t</Location>",
+		"addLineInDirectory": "DirectoryIndex index.html\n\t\tAllowOverride None\n\t\tFallbackResource /index.html",
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "input[name=email]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				},
+				{
+					"url": "/index.html",
+					"form": "form",
+					"arg1": "input[name=email]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/auth/login",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"minio"
+		],
+		"enabled": true,
+		"homepage": "/login",
+		"localPort": 9627,
+		"path": "/disk/admin/modules/maxun/web",
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 9000,
+				"path": "/files/",
+				"path2": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8407,
+				"path": "/socket.io/"
+			},
+			{
+				"type": "http",
+				"port": 8407,
+				"path": "/socket.io/"
+			},
+			{
+				"type": "http",
+				"port": 8407,
+				"path": "/auth/"
+			},
+			{
+				"type": "http",
+				"port": 8407,
+				"path": "/storage/"
+			},
+			{
+				"type": "http",
+				"port": 8407,
+				"path": "/record/"
+			},
+			{
+				"type": "http",
+				"port": 8407,
+				"path": "/workflow/"
+			},
+			{
+				"type": "http",
+				"port": 8407,
+				"path": "/proxy/"
+			},
+			{
+				"type": "http",
+				"port": 8407,
+				"path": "/api/"
+			},
+			{
+				"type": "http",
+				"port": 8407,
+				"path": "/api-docs"
+			},
+			{
+				"type": "http",
+				"port": 8407,
+				"path": "/webhook/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"maxunbrowser",
+			"maxun"
+		]
+	}
+}

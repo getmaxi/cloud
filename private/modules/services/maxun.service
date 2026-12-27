@@ -1,0 +1,25 @@
+[Unit]
+Description=Maxun
+After=network.target postgresql.service minio.service maxunbrowser.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+# It ends with 1 when stopped, as after a crash: not a failure, but always restarted
+Restart=always
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+SuccessExitStatus=1
+# Its SIGTERM waits for ever
+KillSignal=SIGINT
+User=admin
+WorkingDirectory=/usr/local/modules/maxun
+EnvironmentFile=/disk/admin/modules/maxun/env
+ExecStart=/usr/local/bin/node --max-old-space-size=1024 server/dist/server/src/server.js
+
+[Install]
+WantedBy=multi-user.target
