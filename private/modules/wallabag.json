@@ -1,0 +1,69 @@
+{
+	"module": "wallabag",
+	"name": "Wallabag",
+	"title": "Read It Later",
+	"category": "Personal",
+	"version": "2.6.19",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "wallabag/wallabag",
+	"description": "Read-it-later (Pocket alternative).",
+	"hero": "a wallaby keeping articles warm in its pouch under a reading lamp. cozy, calm, clever",
+	"keywords": [
+		"article",
+		"bookmark",
+		"later",
+		"offline",
+		"reading",
+		"save",
+		"web"
+	],
+	"proprietary": [
+		"Instapaper",
+		"Pocket"
+	],
+	"default": {
+		"addConfigBegin": "# r->uri of the login kept for the autologin of mod_app\n\tAliasMatch ^/login(_check)?$ /usr/local/modules/wallabag/web/app.php",
+		"addLineInDirectory": "FallbackResource /app.php",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "input[name=_username]",
+					"arg2": "input[name=_password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/login_check",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"postfix",
+			"php"
+		],
+		"directoryIndex": "app.php",
+		"enabled": true,
+		"followSymLinks": true,
+		"localPort": 9749,
+		"path": "/usr/local/modules/wallabag/web",
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"separateSquashfs": true
+	}
+}
