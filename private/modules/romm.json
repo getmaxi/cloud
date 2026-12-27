@@ -1,0 +1,82 @@
+{
+	"module": "romm",
+	"name": "RomM",
+	"title": "Retro Game Library",
+	"category": "Media",
+	"version": "5.5.2",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "MySQL",
+	"github": "rommapp/romm",
+	"description": "Retro game library playable in the browser.",
+	"hero": "a glowing arcade shelf of cartridges with one jumping into play. nostalgic, colorful, playful",
+	"keywords": [
+		"collection",
+		"console",
+		"emulator",
+		"games",
+		"library",
+		"retro",
+		"rom"
+	],
+	"proprietary": [
+		"Antstream Arcade",
+		"Nintendo Switch Online"
+	],
+	"default": {
+		"addConfigBegin": "AppRemoteUser header\n\t# Automatic login of the admin (reset/romm.sh)\n\tAlias /_rmlogin.php /disk/admin/modules/romm/rmlogin.php\n\t<Directory /disk/admin/modules/romm>\n\t\t<Files rmlogin.php>\n\t\t\tRequire all granted\n\t\t</Files>\n\t</Directory>\n\tRedirectMatch 404 ^/assets/romm/resources/metadata/\n\t# The emulators use threads\n\t<LocationMatch \"^/rom/.*/(ejs|jsdos)$\">\n\t\tHeader set Cross-Origin-Embedder-Policy require-corp\n\t\tHeader set Cross-Origin-Opener-Policy same-origin\n\t</LocationMatch>",
+		"addLineInDirectory": "AllowOverride None\n\t\tOptions FollowSymLinks\n\t\tFallbackResource /index.html",
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/_rmlogin.php",
+		"localPort": 9639,
+		"path": "/usr/local/modules/romm/frontend/dist",
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "ws",
+				"port": 8411,
+				"path": "/ws/"
+			},
+			{
+				"type": "http",
+				"port": 8411,
+				"path": "/ws/"
+			},
+			{
+				"type": "ws",
+				"port": 8411,
+				"path": "/netplay/"
+			},
+			{
+				"type": "http",
+				"port": 8411,
+				"path": "/netplay/"
+			},
+			{
+				"type": "http",
+				"port": 8411,
+				"path": "/api/"
+			},
+			{
+				"type": "http",
+				"port": 8411,
+				"path": "/openapi.json"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"romm",
+			"rommworker"
+		]
+	}
+}

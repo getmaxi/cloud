@@ -1,0 +1,21 @@
+[Unit]
+Description=RomM
+After=network.target postgresql.service redis-server.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/romm/backend
+EnvironmentFile=/disk/admin/modules/romm/env
+ExecStart=/usr/local/modules/romm/.venv/bin/gunicorn --bind 127.0.0.1:8411 --no-control-socket --forwarded-allow-ips 127.0.0.1 --worker-class uvicorn_worker.UvicornWorker --workers 1 --config /usr/local/modules/romm/docker/gunicorn/gunicorn.conf.py --timeout 300 main:app
+
+[Install]
+WantedBy=multi-user.target
