@@ -1,0 +1,50 @@
+{
+	"module": "rsshub",
+	"name": "RSSHub",
+	"title": "Feed Generator",
+	"category": "Personal",
+	"version": "v2026.12.25-8998.gfa831f0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "DIYgod/RSSHub",
+	"description": "Creates RSS feeds for sites without one.",
+	"hero": "a huge orange radio hub turning every website into a stream of small glowing waves. curious, endless, connected",
+	"keywords": [
+		"aggregation",
+		"feed",
+		"generator",
+		"news",
+		"rss",
+		"social",
+		"subscription"
+	],
+	"proprietary": [
+		"Feedly",
+		"RSS.app"
+	],
+	"default": {
+		"aiProxy": true,
+		"dependencies": [
+			"redis"
+		],
+		"enabled": true,
+		"localPort": 9786,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8353,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"rsshub"
+		]
+	}
+}
