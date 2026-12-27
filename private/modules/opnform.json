@@ -1,0 +1,94 @@
+{
+	"module": "opnform",
+	"name": "OpnForm",
+	"title": "Form Builder",
+	"category": "Collaboration",
+	"version": "v2.9.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "OpnForm/OpnForm",
+	"description": "Form builder.",
+	"hero": "blocks of questions snapping into a beautiful form. simple, elegant, open",
+	"keywords": [
+		"builder",
+		"form",
+		"nocode",
+		"questionnaire",
+		"submission",
+		"survey"
+	],
+	"proprietary": [
+		"Google Forms",
+		"Typeform"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "input[name=email]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/login",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"postfix",
+			"php"
+		],
+		"enabled": true,
+		"homepage": "/login",
+		"localPort": 9745,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8331,
+				"path": "/api/",
+				"path2": "/"
+			},
+			{
+				"type": "http",
+				"port": 8331,
+				"path": "/open/"
+			},
+			{
+				"type": "http",
+				"port": 8331,
+				"path": "/forms/assets/"
+			},
+			{
+				"type": "http",
+				"port": 8321,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"opnformapi",
+			"opnform"
+		]
+	}
+}

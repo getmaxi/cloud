@@ -1,0 +1,21 @@
+[Unit]
+Description=OpnForm API
+After=network.target postgresql.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=www-data
+Environment=PHP_CLI_SERVER_WORKERS=4
+WorkingDirectory=/usr/local/modules/opnform/public
+ExecStart=/usr/bin/php -d upload_max_filesize=64M -d post_max_size=64M -S 127.0.0.1:8331 /usr/local/modules/opnform/server.php
+
+[Install]
+WantedBy=multi-user.target

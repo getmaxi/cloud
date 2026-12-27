@@ -1,0 +1,21 @@
+[Unit]
+Description=OpnForm
+After=network.target opnformapi.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=www-data
+EnvironmentFile=/disk/admin/modules/opnform/clientenv
+WorkingDirectory=/usr/local/modules/opnform/client
+ExecStart=/usr/bin/node server/index.mjs
+
+[Install]
+WantedBy=multi-user.target
