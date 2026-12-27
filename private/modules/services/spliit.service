@@ -1,0 +1,22 @@
+[Unit]
+Description=Spliit
+After=network.target postgresql.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/spliit
+EnvironmentFile=/disk/admin/modules/spliit/env
+ExecStart=/usr/local/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 8335
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,49 @@
+{
+	"module": "spliit",
+	"name": "Spliit",
+	"title": "Shared Expenses",
+	"category": "Personal",
+	"version": "1.30.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "spliit-app/spliit",
+	"description": "Shared expenses (Splitwise alternative).",
+	"hero": "friends around a table splitting a glowing bill like a pizza. friendly, fair, light",
+	"keywords": [
+		"expense",
+		"friends",
+		"group",
+		"settlement",
+		"sharing",
+		"travel"
+	],
+	"proprietary": [
+		"Splitwise",
+		"Tricount"
+	],
+	"default": {
+		"aiProxy": true,
+		"dependencies": [
+			"postgresql"
+		],
+		"enabled": true,
+		"localPort": 9767,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8335,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"spliit"
+		]
+	}
+}
