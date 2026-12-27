@@ -51,7 +51,6 @@
 			"^/ngclient/index.html$"
 		],
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9720,
 		"permissions": [],

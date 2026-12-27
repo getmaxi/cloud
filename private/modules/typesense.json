@@ -27,7 +27,6 @@
 	],
 	"default": {
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"homepage": "/health",
 		"localPort": 9589,

@@ -25,7 +25,6 @@
 		"NVIDIA NIM"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9489,
 		"permissions": [

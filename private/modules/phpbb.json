@@ -48,7 +48,6 @@
 			]
 		},
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"followSymLinks": true,
 		"localPort": 9535,

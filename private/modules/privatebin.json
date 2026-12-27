@@ -24,7 +24,6 @@
 		"Pastebin.com"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"followSymLinks": true,
 		"localPort": 9547,

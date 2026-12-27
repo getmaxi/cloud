@@ -29,7 +29,6 @@
 		"alias": [
 			"ssh"
 		],
-		"dependencies": [],
 		"enabled": true,
 		"frameable": true,
 		"localPort": 9599,

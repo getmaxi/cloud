@@ -25,7 +25,6 @@
 		"Smallpdf"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9723,
 		"permissions": [

@@ -51,7 +51,6 @@
 			"^/signin"
 		],
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"homepage": "/files/",
 		"localPort": 9721,

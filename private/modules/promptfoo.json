@@ -25,7 +25,6 @@
 		"LangSmith"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9550,
 		"permissions": [],

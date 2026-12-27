@@ -59,7 +59,6 @@
 		"autoLoginNoGzip": [
 			"^/(login)?$"
 		],
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9481,
 		"permissions": [

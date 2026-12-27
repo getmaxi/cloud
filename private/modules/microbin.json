@@ -24,7 +24,6 @@
 		"Pastebin.com"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9501,
 		"permissions": [

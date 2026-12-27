@@ -22,7 +22,6 @@
 	],
 	"proprietary": [],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9569,
 		"permissions": [

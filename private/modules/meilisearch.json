@@ -30,7 +30,6 @@
 			"/usr/local/bin/meilisearch"
 		],
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"noReset": true,
 		"services": [

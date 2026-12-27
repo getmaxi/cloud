@@ -24,7 +24,6 @@
 		"Redis Insight"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9559,
 		"permissions": [],

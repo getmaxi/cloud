@@ -28,7 +28,6 @@
 	"default": {
 		"aiProxy": true,
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9409,
 		"permissions": [

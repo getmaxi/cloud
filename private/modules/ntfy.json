@@ -44,7 +44,6 @@
 			"^/login$"
 		],
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"homepage": "/login",
 		"localPort": 9513,

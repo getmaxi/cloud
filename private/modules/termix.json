@@ -50,7 +50,6 @@
 			]
 		},
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9784,
 		"path": "/usr/local/modules/termix/dist",

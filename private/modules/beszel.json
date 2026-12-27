@@ -52,7 +52,6 @@
 			"^/$"
 		],
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9418,
 		"permissions": [],

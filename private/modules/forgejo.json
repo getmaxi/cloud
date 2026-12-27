@@ -51,7 +51,6 @@
 			"^/user/login"
 		],
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9706,
 		"permissions": [

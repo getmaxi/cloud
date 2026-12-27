@@ -49,7 +49,6 @@
 			]
 		},
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9628,
 		"path": "/usr/local/modules/netalertx/front",

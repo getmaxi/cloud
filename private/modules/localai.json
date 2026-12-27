@@ -26,7 +26,6 @@
 		"OpenAI API"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9491,
 		"permissions": [],

@@ -60,7 +60,6 @@
 			"^/login$"
 		],
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9719,
 		"permissions": [

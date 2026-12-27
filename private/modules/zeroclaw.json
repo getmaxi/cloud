@@ -25,7 +25,6 @@
 		"Manus"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9605,
 		"permissions": [],

@@ -52,7 +52,6 @@
 			"^/accounts/login/"
 		],
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9529,
 		"permissions": [

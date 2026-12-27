@@ -62,7 +62,6 @@
 			"^/web/login"
 		],
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9520,
 		"permissions": [],

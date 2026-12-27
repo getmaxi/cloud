@@ -51,7 +51,6 @@
 			"^/Login/Index$"
 		],
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9717,
 		"permissions": [

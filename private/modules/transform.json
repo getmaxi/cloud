@@ -24,7 +24,6 @@
 		"Altova MapForce"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9585,
 		"permissions": [

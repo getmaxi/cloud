@@ -25,7 +25,6 @@
 		"Start.me"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9703,
 		"permissions": [

@@ -26,7 +26,6 @@
 		"Hazel"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9447,
 		"permissions": [

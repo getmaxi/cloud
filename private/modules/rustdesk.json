@@ -27,7 +27,6 @@
 	],
 	"default": {
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"permissions": [],
 		"permissionsPublicForbidden": true,

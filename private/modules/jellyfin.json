@@ -51,7 +51,6 @@
 			"^/web/$"
 		],
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9470,
 		"permissions": [

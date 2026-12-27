@@ -26,7 +26,6 @@
 		"Proton Drive"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9463,
 		"permissions": [

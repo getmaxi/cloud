@@ -25,7 +25,6 @@
 		"iA Writer"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9430,
 		"permissions": [

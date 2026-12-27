@@ -26,7 +26,6 @@
 		"Ring Protect"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9622,
 		"permissions": [],

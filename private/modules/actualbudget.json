@@ -26,7 +26,6 @@
 		"YNAB"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9401,
 		"permissions": [

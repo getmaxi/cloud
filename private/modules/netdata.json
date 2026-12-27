@@ -26,7 +26,6 @@
 		"PRTG"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9507,
 		"permissions": [],

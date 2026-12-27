@@ -28,7 +28,6 @@
 		"alias": [
 			"www"
 		],
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9400,
 		"localRanges": [

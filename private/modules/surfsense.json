@@ -29,7 +29,6 @@
 		"addLineInDirectory": "DirectoryIndex index.html\n\t\tAllowOverride None\n\t\tFallbackResource /index.html",
 		"aiProxy": true,
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9643,
 		"path": "/usr/local/modules/surfsense/surfsense_local/frontend/dist",

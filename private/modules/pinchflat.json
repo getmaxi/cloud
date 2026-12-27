@@ -24,7 +24,6 @@
 		"4K Video Downloader Plus"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9539,
 		"permissions": [

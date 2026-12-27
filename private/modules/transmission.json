@@ -25,7 +25,6 @@
 		"µTorrent"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9586,
 		"permissions": [],

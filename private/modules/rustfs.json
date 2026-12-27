@@ -27,7 +27,6 @@
 	"default": {
 		"addConfigBegin": "AppRemoteUser header\n\t# Automatic login of the admin (reset/rustfs.sh), before the proxy of /\n\tProxyPass /_rflogin.php !\n\tAlias /_rflogin.php /disk/admin/modules/rustfs/rflogin.php\n\t<Directory /disk/admin/modules/rustfs>\n\t\t<Files rflogin.php>\n\t\t\tRequire all granted\n\t\t</Files>\n\t</Directory>",
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"homepage": "/_rflogin.php",
 		"localPort": 9704,

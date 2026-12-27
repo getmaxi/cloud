@@ -54,7 +54,6 @@
 			"^/check-auth$"
 		],
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9781,
 		"permissions": [

@@ -26,7 +26,6 @@
 		"TablePlus"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9525,
 		"permissions": [],

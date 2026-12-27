@@ -26,7 +26,6 @@
 	],
 	"default": {
 		"addLineInDirectory": "FallbackResource /index.html",
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9726,
 		"permissions": [

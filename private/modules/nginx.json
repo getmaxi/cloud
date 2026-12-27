@@ -26,7 +26,6 @@
 		"Microsoft IIS"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9509,
 		"permissions": [

@@ -27,7 +27,6 @@
 	],
 	"default": {
 		"addLineInDirectory": "AllowOverride FileInfo Indexes Options=MultiViews,Indexes,FollowSymLinks",
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9460,
 		"permissions": [

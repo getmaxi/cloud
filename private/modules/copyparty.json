@@ -52,7 +52,6 @@
 			"^/$"
 		],
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"homepage": "/?h",
 		"localPort": 9702,

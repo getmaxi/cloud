@@ -51,7 +51,6 @@
 			"^/_/$"
 		],
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"homepage": "/_/",
 		"localPort": 9701,

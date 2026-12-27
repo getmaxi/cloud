@@ -51,7 +51,6 @@
 			"^/admin/login/$"
 		],
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"homepage": "/admin/login/",
 		"localPort": 9759,

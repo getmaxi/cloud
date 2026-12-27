@@ -27,7 +27,6 @@
 	],
 	"default": {
 		"config": true,
-		"dependencies": [],
 		"resetRoot": true,
 		"suspendNever": true
 	}

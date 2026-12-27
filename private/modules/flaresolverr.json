@@ -26,7 +26,6 @@
 	],
 	"default": {
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9450,
 		"permissions": [],

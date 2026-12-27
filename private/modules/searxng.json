@@ -29,7 +29,6 @@
 		"alias": [
 			"search"
 		],
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9565,
 		"permissions": [

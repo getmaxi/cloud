@@ -51,7 +51,6 @@
 		"autoLoginNoGzip": [
 			"^/\\.auth/central/login$"
 		],
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9571,
 		"permissions": [],

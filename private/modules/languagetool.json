@@ -25,7 +25,6 @@
 		"ProWritingAid"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"homepage": "/v2/languages",
 		"localPort": 9789,

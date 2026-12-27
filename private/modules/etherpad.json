@@ -27,7 +27,6 @@
 	"default": {
 		"addConfigBegin": "# Admin page: basic authentication sent for the admin of the box (reset/etherpad.sh)\n\tAppRemoteUser header\n\tIncludeOptional /disk/admin/modules/etherpad/apache2.conf",
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9762,
 		"permissions": [

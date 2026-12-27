@@ -26,7 +26,6 @@
 		"NextDNS"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9538,
 		"permissions": [],

@@ -61,7 +61,6 @@
 			"storage": 1024,
 			"run": "mkdir -p /disk/admin/modules/openviking && chown admin: /disk/admin/modules/openviking; su admin -s /bin/sh -c 'cd /disk/admin/modules/openviking; export HOME=/disk/admin/modules/openviking OPENVIKING_CONFIG_FILE=/disk/admin/modules/openviking/ov.conf; exec /usr/local/modules/openviking/bin/openviking-server'"
 		},
-		"dependencies": [],
 		"enabled": true,
 		"homepage": "/studio/",
 		"localPort": 9522,

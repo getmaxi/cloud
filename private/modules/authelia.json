@@ -53,7 +53,6 @@
 			"^/$"
 		],
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9413,
 		"permissions": [],

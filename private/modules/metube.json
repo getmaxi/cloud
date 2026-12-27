@@ -25,7 +25,6 @@
 		"Internet Download Manager"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9500,
 		"permissions": [

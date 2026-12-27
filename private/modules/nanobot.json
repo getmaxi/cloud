@@ -28,7 +28,6 @@
 		"addConfigBegin": "AppRemoteUser header",
 		"aiProxy": true,
 		"config": true,
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9808,
 		"permissions": [],

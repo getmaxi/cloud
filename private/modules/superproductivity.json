@@ -26,7 +26,6 @@
 		"Toggl Track"
 	],
 	"default": {
-		"dependencies": [],
 		"enabled": true,
 		"localPort": 9725,
 		"permissions": [

@@ -29,7 +29,6 @@
 		"alias": [
 			"apidocs"
 		],
-		"dependencies": [],
 		"enabled": true,
 		"followSymLinks": true,
 		"localPort": 9578,
