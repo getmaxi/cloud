@@ -1,0 +1,90 @@
+{
+	"module": "zammad",
+	"name": "Zammad",
+	"title": "Helpdesk Tickets",
+	"category": "Productivity",
+	"version": "7.3.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "zammad/zammad",
+	"description": "Full helpdesk.",
+	"hero": "a colorful bird sorting tickets into perfect piles. efficient, friendly, professional",
+	"keywords": [
+		"customer",
+		"email",
+		"helpdesk",
+		"service",
+		"support",
+		"ticket"
+	],
+	"proprietary": [
+		"Freshdesk",
+		"Zendesk"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline: allowed on the login page only\n\tHeader edit* Content-Security-Policy \"'(nonce|sha256)-[^']*'|'strict-dynamic'\" \"\" \"expr=%{REQUEST_URI} =~ m#^/$#\"\n\tHeader edit* Content-Security-Policy \"(script-src(-elem)?) \" \"$1 'unsafe-inline' \" \"expr=%{REQUEST_URI} =~ m#^/$#\"",
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/",
+					"form": "form",
+					"arg1": "input[name=username]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit],.js-submit",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/v1/signin",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis",
+			"postfix"
+		],
+		"enabled": true,
+		"localPort": 9798,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8365,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8366,
+				"path": "/ws"
+			},
+			{
+				"type": "ws",
+				"port": 8365,
+				"path": "/cable"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"zammad",
+			"zammadws",
+			"zammadworker"
+		]
+	}
+}
