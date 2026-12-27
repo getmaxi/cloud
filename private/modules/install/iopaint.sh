@@ -8,6 +8,7 @@ cd /home/ai
 # "No space left on device"); downloads in the build folder, not the tmpfs /tmp
 mkdir -p /home/ai/build/tmp
 export TMPDIR=/home/ai/build/tmp
-$DIR/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu || exit 1
+# torchvision with it: the one of PyPI doesn't match (operator torchvision::nms does not exist)
+$DIR/bin/pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu || exit 1
 $DIR/bin/pip install iopaint==$VERSION || exit 1
 unset TMPDIR
