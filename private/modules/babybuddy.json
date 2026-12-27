@@ -1,0 +1,77 @@
+{
+	"module": "babybuddy",
+	"name": "Baby Buddy",
+	"title": "Baby Tracker",
+	"category": "Personal",
+	"version": "v2.11.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "babybuddy/babybuddy",
+	"description": "Tracks sleep, feeding and growth.",
+	"hero": "a sleepy baby moon with bottles and charts as stars. tender, soft, reassuring",
+	"keywords": [
+		"baby",
+		"diaper",
+		"feeding",
+		"growth",
+		"parents",
+		"sleep",
+		"tracking"
+	],
+	"proprietary": [
+		"Baby Tracker",
+		"Huckleberry"
+	],
+	"default": {
+		"addConfigBegin": "ProxyPass /media/ !\n\tAlias /media/ /disk/admin/modules/babybuddy/media/\n\t<Directory /disk/admin/modules/babybuddy/media/>\n\t\tRequire AppModulePermission user\n\t</Directory>",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login/",
+					"form": "form",
+					"arg1": "input[name=username]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/login/",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/login/$"
+		],
+		"config": true,
+		"dependencies": [
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/login/",
+		"localPort": 9754,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8321,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"babybuddy"
+		]
+	}
+}
