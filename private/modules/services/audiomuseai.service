@@ -1,0 +1,22 @@
+[Unit]
+Description=AudioMuse-AI
+After=network.target postgresql.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/disk/admin/modules/audiomuseai
+EnvironmentFile=/disk/admin/modules/audiomuseai/env
+Environment=SERVICE_TYPE=flask
+ExecStart=/usr/local/modules/audiomuseai/opt/AudioMuse-AI/AudioMuse-AI --role=flask
+
+[Install]
+WantedBy=multi-user.target

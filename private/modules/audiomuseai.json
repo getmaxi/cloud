@@ -1,0 +1,80 @@
+{
+	"module": "audiomuseai",
+	"name": "AudioMuse-AI",
+	"title": "AI Playlists",
+	"category": "Media",
+	"version": "v3.8.4",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "NeptuneHub/AudioMuse-AI",
+	"description": "Playlists from sonic analysis of your music.",
+	"hero": "a muse reading the sound waves of a record to draw a constellation. dreamy, sonic, intelligent",
+	"keywords": [
+		"ai",
+		"analysis",
+		"discovery",
+		"music",
+		"playlist",
+		"similarity"
+	],
+	"proprietary": [
+		"Pandora",
+		"Spotify"
+	],
+	"default": {
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "form[id=login-form]",
+					"arg1": "input[name=user]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/auth",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"navidrome",
+			"postgresql"
+		],
+		"enabled": true,
+		"homepage": "/login",
+		"localPort": 9809,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8000,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"audiomuseai",
+			"audiomuseaiworker",
+			"audiomuseaihigh",
+			"audiomuseaimaint"
+		]
+	}
+}
