@@ -1,0 +1,61 @@
+{
+	"module": "surfsense",
+	"name": "SurfSense",
+	"title": "Private Document AI",
+	"category": "AI Generative",
+	"version": "v2.4.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "MODSetter/SurfSense",
+	"description": "Private NotebookLM alternative for your documents.",
+	"hero": "a surfer riding a wave of documents toward a glowing answer. fluid, smart, confident",
+	"keywords": [
+		"ai",
+		"citation",
+		"document",
+		"knowledge",
+		"notebook",
+		"research",
+		"search"
+	],
+	"proprietary": [
+		"Glean",
+		"NotebookLM"
+	],
+	"default": {
+		"addConfigBegin": "# Only for its workers\n\tRewriteRule ^/api/internal/ - [F,L]",
+		"addLineInDirectory": "DirectoryIndex index.html\n\t\tAllowOverride None\n\t\tFallbackResource /index.html",
+		"aiProxy": true,
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9643,
+		"path": "/usr/local/modules/surfsense/surfsense_local/frontend/dist",
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8418,
+				"path": "/plugins/oauth/"
+			},
+			{
+				"type": "http",
+				"port": 8418,
+				"path": "/api/",
+				"path2": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"surfsense",
+			"surfsenseingest",
+			"surfsensestudio",
+			"surfsenseplugins"
+		]
+	}
+}

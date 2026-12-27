@@ -1,0 +1,22 @@
+[Unit]
+Description=SurfSense worker (plugins)
+After=network.target surfsense.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+# Code 75: idle, a new process gives back the memory of its models
+Restart=always
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/surfsense/surfsense_local/backend
+EnvironmentFile=/disk/admin/modules/surfsense/env
+ExecStart=/usr/local/modules/surfsense/surfsense_local/backend/.venv/bin/python worker.py plugins
+
+[Install]
+WantedBy=multi-user.target
