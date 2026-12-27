@@ -1,0 +1,87 @@
+{
+	"module": "kavita",
+	"name": "Kavita",
+	"title": "Digital Reading Room",
+	"category": "Media",
+	"version": "v0.9.2",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "Kareadita/Kavita",
+	"description": "Reader for books, comics and manga.",
+	"hero": "a green armchair in an endless library of comics and novels. immersive, quiet, generous",
+	"keywords": [
+		"comics",
+		"ebook",
+		"library",
+		"manga",
+		"reading",
+		"server"
+	],
+	"proprietary": [
+		"ComiXology",
+		"Kindle"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/",
+					"form": "form",
+					"arg1": "input[id=username]",
+					"arg2": "input[id=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				},
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "input[id=username]",
+					"arg2": "input[id=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/account/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/$",
+			"^/login$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9719,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8318,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8318,
+				"path": "/hubs/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"kavita"
+		]
+	}
+}
