@@ -1,0 +1,54 @@
+{
+	"module": "nanobot",
+	"name": "Nanobot",
+	"title": "Light AI Agent",
+	"category": "AI Agentic",
+	"version": "v0.5.1",
+	"installMethod": "pip",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "HKUDS/nanobot",
+	"description": "Lightweight personal AI agent.",
+	"hero": "a tiny robot the size of a grain of rice lifting an enormous task list. minimal, brave, clever",
+	"keywords": [
+		"agent",
+		"assistant",
+		"automation",
+		"chat",
+		"lightweight",
+		"memory",
+		"tools"
+	],
+	"proprietary": [
+		"ChatGPT Agent",
+		"Manus"
+	],
+	"default": {
+		"addConfigBegin": "AppRemoteUser header",
+		"aiProxy": true,
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9808,
+		"permissions": [],
+		"permissionsPublicForbidden": true,
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8377,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8377,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"nanobot"
+		]
+	}
+}

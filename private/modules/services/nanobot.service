@@ -1,0 +1,21 @@
+[Unit]
+Description=nanobot
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/disk/admin/modules/nanobot
+Environment=HOME=/disk/admin/modules/nanobot
+ExecStart=/usr/local/modules/nanobot/bin/nanobot --home /disk/admin/modules/nanobot gateway --foreground --port 8378
+
+[Install]
+WantedBy=multi-user.target
