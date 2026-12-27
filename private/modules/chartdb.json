@@ -1,0 +1,37 @@
+{
+	"module": "chartdb",
+	"name": "ChartDB",
+	"title": "Database Diagrams",
+	"category": "Database",
+	"version": "v1.21.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "chartdb/chartdb",
+	"description": "Database diagrams with AI export.",
+	"hero": "database tables drawn as constellations linked by thin neon lines. clear, technical, beautiful",
+	"keywords": [
+		"database",
+		"design",
+		"diagram",
+		"erd",
+		"schema",
+		"sql",
+		"visualization"
+	],
+	"proprietary": [
+		"Lucidchart",
+		"dbdiagram.io"
+	],
+	"default": {
+		"addLineInDirectory": "FallbackResource /index.html",
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9726,
+		"permissions": [
+			"user"
+		],
+		"separateSquashfs": true
+	}
+}
