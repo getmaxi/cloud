@@ -12,6 +12,8 @@ Type=simple
 StandardOutput=inherit
 StandardError=inherit
 RestartSec=5s
+# Its answer to the SIGTERM of a suspend
+SuccessExitStatus=143
 User=admin
 WorkingDirectory=/usr/local/modules/rallly
 # HOSTNAME localhost (::1 here), not 127.0.0.1: its proxy rewrites / to http://localhost:8247/en, which Next only serves itself
