@@ -1,0 +1,94 @@
+{
+	"module": "meshcentral",
+	"name": "MeshCentral",
+	"title": "Remote Management",
+	"category": "Server",
+	"version": "1.3.3",
+	"installMethod": "npm",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "Ylianst/MeshCentral",
+	"description": "Remote management of all your PCs.",
+	"hero": "a mesh of light connecting computers of a whole building. commanding, connected, vigilant",
+	"keywords": [
+		"administration",
+		"agent",
+		"desktop",
+		"device",
+		"management",
+		"remote",
+		"support"
+	],
+	"proprietary": [
+		"NinjaOne",
+		"TeamViewer"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/",
+					"form": "#loginpanelform",
+					"arg1": "#username",
+					"arg2": "#password",
+					"arg3": "#loginButton",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/$"
+		],
+		"config": true,
+		"dependencies": [
+			"postfix"
+		],
+		"enabled": true,
+		"localPort": 9776,
+		"permissions": [],
+		"permissionsPublicForbidden": true,
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8344,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8344,
+				"path": "/control.ashx"
+			},
+			{
+				"type": "ws",
+				"port": 8344,
+				"path": "/meshrelay.ashx"
+			},
+			{
+				"type": "ws",
+				"port": 8344,
+				"path": "/agent.ashx"
+			},
+			{
+				"type": "ws",
+				"port": 8344,
+				"path": "/webrelay.ashx"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"meshcentral"
+		]
+	}
+}

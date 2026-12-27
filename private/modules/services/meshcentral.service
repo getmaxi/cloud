@@ -1,0 +1,21 @@
+[Unit]
+Description=MeshCentral
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+Environment=NODE_ENV=production
+WorkingDirectory=/disk/admin/modules/meshcentral
+ExecStart=/usr/local/bin/node /usr/local/modules/meshcentral/node_modules/meshcentral/meshcentral.js --datapath /disk/admin/modules/meshcentral/data --filespath /disk/admin/modules/meshcentral/files
+
+[Install]
+WantedBy=multi-user.target
