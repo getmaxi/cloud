@@ -1,0 +1,21 @@
+[Unit]
+Description=Open Archiver indexing worker
+After=network.target openarchiver.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/openarchiver
+EnvironmentFile=/disk/admin/modules/openarchiver/env
+ExecStart=/usr/local/bin/node --max-old-space-size=1024 packages/backend/dist/workers/indexing.worker.js
+
+[Install]
+WantedBy=multi-user.target

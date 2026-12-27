@@ -1,0 +1,25 @@
+[Unit]
+Description=Open Archiver web app
+After=network.target openarchiver.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/openarchiver/packages/frontend
+EnvironmentFile=/disk/admin/modules/openarchiver/env
+Environment=HOST=127.0.0.1 PORT=8386
+# Its port opens when the api answers: the starting page of the box waits for both
+TimeoutStartSec=300
+ExecStartPre=/bin/sh -c 'for I in $$(seq 240); do curl -s -o /dev/null http://127.0.0.1:8385/ && exit 0; sleep 1; done; exit 1'
+ExecStart=/usr/local/bin/node build/index.js
+
+[Install]
+WantedBy=multi-user.target
