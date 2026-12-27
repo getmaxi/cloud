@@ -1,0 +1,79 @@
+{
+	"module": "hermesagent",
+	"name": "Hermes Agent",
+	"title": "Learning Agent",
+	"category": "AI Agentic",
+	"version": "v1.1.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "NousResearch/hermes-agent",
+	"description": "Personal agent that learns skills and remembers you.",
+	"hero": "a winged messenger in sandals carrying a glowing scroll of learned skills, terminal light in the eyes. swift, wise, mythic",
+	"keywords": [
+		"agent",
+		"assistant",
+		"automation",
+		"learning",
+		"memory",
+		"messaging",
+		"skills",
+		"terminal"
+	],
+	"proprietary": [
+		"ChatGPT Agent",
+		"Manus"
+	],
+	"default": {
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "form[class=provider-form]",
+					"arg1": "input[name=username]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/auth/password-login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/login$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9624,
+		"permissions": [],
+		"permissionsPublicForbidden": true,
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "ws",
+				"port": 8383,
+				"path": "/api"
+			},
+			{
+				"type": "http",
+				"port": 8383,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"hermesagent"
+		]
+	}
+}
