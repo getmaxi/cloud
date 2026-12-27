@@ -1,0 +1,80 @@
+{
+	"module": "libredesk",
+	"name": "Libredesk",
+	"title": "Light Support Desk",
+	"category": "Productivity",
+	"version": "v2.10.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "abhinavxd/libredesk",
+	"description": "Modern support desk.",
+	"hero": "a clean desk with a single inbox glowing with solved requests. light, fast, humane",
+	"keywords": [
+		"customer",
+		"email",
+		"helpdesk",
+		"inbox",
+		"support",
+		"ticket"
+	],
+	"proprietary": [
+		"Intercom",
+		"Zendesk"
+	],
+	"default": {
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/",
+					"form": "form",
+					"arg1": "input[id=email]",
+					"arg2": "input[id=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/v1/auth/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis"
+		],
+		"enabled": true,
+		"localPort": 9716,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8315,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8315,
+				"path": "/ws"
+			}
+		],
+		"services": [
+			"libredesk"
+		]
+	}
+}
