@@ -1,0 +1,22 @@
+[Unit]
+Description=WeKan
+After=network.target mongodb.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/wekan
+EnvironmentFile=/disk/admin/modules/wekan/env
+ExecStart=/usr/local/bin/node main.js
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target

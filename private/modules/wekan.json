@@ -1,0 +1,63 @@
+{
+	"module": "wekan",
+	"name": "WeKan",
+	"title": "Kanban Boards",
+	"category": "Collaboration",
+	"version": "v13.90",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "MongoDB",
+	"github": "wekan/wekan",
+	"description": "Trello-like kanban.",
+	"hero": "colorful cards sliding along wooden rails on a great wall. orderly, practical, satisfying",
+	"keywords": [
+		"board",
+		"card",
+		"kanban",
+		"planning",
+		"project",
+		"task",
+		"team"
+	],
+	"proprietary": [
+		"Asana",
+		"Trello"
+	],
+	"default": {
+		"addConfigBegin": "AppRemoteUser header\n\t# Automatic login of the admin (reset/wekan.sh), before the proxy of /\n\tProxyPass /_wklogin.php !\n\tAlias /_wklogin.php /disk/admin/modules/wekan/wklogin.php\n\t<Directory /disk/admin/modules/wekan>\n\t\t<Files wklogin.php>\n\t\t\tRequire all granted\n\t\t</Files>\n\t</Directory>",
+		"config": true,
+		"dependencies": [
+			"mongodb",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/_wklogin.php",
+		"localPort": 9804,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8373,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8373,
+				"path": "/websocket"
+			},
+			{
+				"type": "ws",
+				"port": 8373,
+				"path": "/sockjs"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"wekan"
+		]
+	}
+}
