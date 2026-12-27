@@ -1,0 +1,72 @@
+{
+	"module": "pocketbase",
+	"name": "PocketBase",
+	"title": "Mini Backend",
+	"category": "Developer",
+	"version": "v0.40.6",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "pocketbase/pocketbase",
+	"description": "Backend in one file.",
+	"hero": "a tiny pocket opening to reveal a complete miniature data center. small, surprising, complete",
+	"keywords": [
+		"api",
+		"authentication",
+		"backend",
+		"database",
+		"golang",
+		"realtime",
+		"storage"
+	],
+	"proprietary": [
+		"Firebase"
+	],
+	"default": {
+		"addConfigBegin": "Header edit Content-Security-Policy \"script-src 'self'\" \"script-src 'self' 'unsafe-inline'\"",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/_/",
+					"form": "form",
+					"arg1": "input[type=email]",
+					"arg2": "input[type=password]",
+					"arg3": "button.next",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/collections/_superusers/auth-with-password",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/_/$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"homepage": "/_/",
+		"localPort": 9701,
+		"permissions": [],
+		"permissionsPublicForbidden": true,
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8300,
+				"path": "/"
+			}
+		],
+		"services": [
+			"pocketbase"
+		]
+	}
+}
