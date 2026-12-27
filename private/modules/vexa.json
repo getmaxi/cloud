@@ -1,0 +1,31 @@
+{
+	"module": "vexa",
+	"name": "Vexa",
+	"title": "Meeting Transcription Bot",
+	"category": "AI Generative",
+	"version": "v0.12.28",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "Vexa-ai/vexa",
+	"description": "Bot that transcribes Meet, Teams and Zoom calls.",
+	"hero": "a discreet robot sitting at the meeting table writing every word. attentive, professional, precise",
+	"keywords": [
+		"bot",
+		"conference",
+		"meeting",
+		"notes",
+		"realtime",
+		"transcription"
+	],
+	"proprietary": [
+		"Fireflies.ai",
+		"Otter.ai"
+	],
+	"default": {
+		"localPort": 9645,
+		"permissions": [],
+		"separateSquashfs": true
+	}
+}
