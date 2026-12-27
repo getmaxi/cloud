@@ -1,0 +1,88 @@
+{
+	"module": "peertube",
+	"name": "PeerTube",
+	"title": "Federated Video",
+	"category": "Media",
+	"version": "v9.0.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "Chocobozzz/PeerTube",
+	"description": "Federated video platform.",
+	"hero": "a cinema whose screens are carried by a circle of neighbours. independent, shared, lively",
+	"keywords": [
+		"activitypub",
+		"channel",
+		"federation",
+		"hosting",
+		"live",
+		"streaming",
+		"video"
+	],
+	"proprietary": [
+		"Vimeo",
+		"YouTube"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "input[id=username],input[name=username]",
+					"arg2": "input[type=password]",
+					"arg3": "input[type=submit],button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/v1/users/token",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/login",
+		"localPort": 9778,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8346,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8346,
+				"path": "/socket.io"
+			},
+			{
+				"type": "ws",
+				"port": 8346,
+				"path": "/tracker/socket"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"peertube"
+		]
+	}
+}
