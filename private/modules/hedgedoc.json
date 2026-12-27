@@ -1,0 +1,77 @@
+{
+	"module": "hedgedoc",
+	"name": "HedgeDoc",
+	"title": "Collaborative Markdown",
+	"category": "Collaboration",
+	"version": "1.12.3",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "hedgedoc/hedgedoc",
+	"description": "Collaborative Markdown.",
+	"hero": "a hedgehog whose quills are pens writing together. lively, cute, collaborative",
+	"keywords": [
+		"collaboration",
+		"editor",
+		"markdown",
+		"notes",
+		"presentation",
+		"realtime"
+	],
+	"proprietary": [
+		"HackMD"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline, refused because of the nonce: front page only\n\tHeader edit* Content-Security-Policy \"'nonce-[^']*'\" \"\" \"expr=%{REQUEST_URI} == '/'\"\n\tHeader edit* Content-Security-Policy \"'sha256-[^']*'\" \"\" \"expr=%{REQUEST_URI} == '/'\"",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/",
+					"form": "body:has(div.ui-signin[style*=float]:not([style*=none])) .signin-modal form:has(input[name=email])",
+					"arg1": ".signin-modal input[name=email]",
+					"arg2": ".signin-modal form:has(input[name=email]) input[name=password]",
+					"arg3": ".signin-modal button[formaction$=\"/login\"]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/login",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9765,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8333,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8333,
+				"path": "/socket.io"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"hedgedoc"
+		]
+	}
+}

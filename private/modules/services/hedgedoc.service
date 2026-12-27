@@ -1,0 +1,21 @@
+[Unit]
+Description=HedgeDoc
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+Environment=NODE_ENV=production
+WorkingDirectory=/usr/local/modules/hedgedoc
+ExecStart=/usr/local/bin/node app.js
+
+[Install]
+WantedBy=multi-user.target
