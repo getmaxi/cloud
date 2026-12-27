@@ -1,0 +1,92 @@
+{
+	"module": "trek",
+	"name": "TREK",
+	"title": "Travel Planner",
+	"category": "Personal",
+	"version": "v5.3.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "liketrek/TREK",
+	"description": "Group travel planner with AI.",
+	"hero": "a paper map unfolding into real mountains with friends walking on the folds. adventurous, shared, sunny",
+	"keywords": [
+		"budget",
+		"itinerary",
+		"journal",
+		"map",
+		"planning",
+		"travel",
+		"trip"
+	],
+	"proprietary": [
+		"TripIt",
+		"Wanderlog"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline: allowed on the login page only\n\tHeader edit* Content-Security-Policy \"'(nonce|sha256)-[^']*'|'strict-dynamic'\" \"\" \"expr=%{REQUEST_URI} =~ m#^/(login)?$#\"\n\tHeader edit* Content-Security-Policy \"(script-src(-elem)?) \" \"$1 'unsafe-inline' \" \"expr=%{REQUEST_URI} =~ m#^/(login)?$#\"",
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/",
+					"form": "form",
+					"arg1": "input[type=email]",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				},
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "input[type=email]",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/auth/login",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/(login)?$"
+		],
+		"config": true,
+		"dependencies": [
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/login",
+		"localPort": 9783,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8351,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8351,
+				"path": "/ws"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"trek"
+		]
+	}
+}
