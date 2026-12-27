@@ -1,0 +1,23 @@
+[Unit]
+Description=Databasus
+After=network.target postgresql.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+Environment=HOME=/disk/admin/modules/databasus
+Environment=LD_LIBRARY_PATH=/usr/local/modules/databasus/lib
+EnvironmentFile=/disk/admin/modules/databasus/env
+ExecStart=/usr/local/modules/databasus/databasus
+WorkingDirectory=/disk/admin/modules/databasus/app
+
+[Install]
+WantedBy=multi-user.target
