@@ -29,6 +29,15 @@
 		"autoLogin": {
 			"inject": [
 				{
+					"url": "/web/",
+					"form": "form",
+					"arg1": "input[type=email]",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				},
+				{
 					"url": "/web/login",
 					"form": "form",
 					"arg1": "input[type=email]",
@@ -49,6 +58,7 @@
 			]
 		},
 		"autoLoginNoGzip": [
+			"^/web/$",
 			"^/web/login"
 		],
 		"config": true,
