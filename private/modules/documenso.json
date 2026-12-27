@@ -1,0 +1,77 @@
+{
+	"module": "documenso",
+	"name": "Documenso",
+	"title": "Document Signing",
+	"category": "Productivity",
+	"version": "v2.23.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "documenso/documenso",
+	"description": "Document signing (DocuSign alternative).",
+	"hero": "a fountain pen drawing a glowing signature that becomes a seal. trustworthy, elegant, final",
+	"keywords": [
+		"agreement",
+		"contract",
+		"document",
+		"pdf",
+		"signature",
+		"signing"
+	],
+	"proprietary": [
+		"Adobe Acrobat Sign",
+		"DocuSign"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline, blocked by the nonce: login page only\n\tHeader edit* Content-Security-Policy \"'nonce-[^']*'\" \"'unsafe-inline'\" \"expr=%{REQUEST_URI} == '/signin'\"\n\tHeader edit* Content-Security-Policy \"'strict-dynamic'\" \"\" \"expr=%{REQUEST_URI} == '/signin'\"",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/signin",
+					"form": "form",
+					"arg1": "input[name=email]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/auth/email-password/authorize",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/signin$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/signin",
+		"localPort": 9761,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8328,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"documenso"
+		]
+	}
+}
