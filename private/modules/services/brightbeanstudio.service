@@ -1,0 +1,21 @@
+[Unit]
+Description=BrightBean Studio
+After=network.target postgresql.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/brightbeanstudio
+EnvironmentFile=/disk/admin/modules/brightbeanstudio/env
+ExecStart=/usr/local/modules/brightbeanstudio/venv/bin/gunicorn config.wsgi:application -b 127.0.0.1:8347 --workers 1 --threads 4
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,79 @@
+{
+	"module": "brightbeanstudio",
+	"name": "BrightBean Studio",
+	"title": "Social Media Studio",
+	"category": "Productivity",
+	"version": "24eebade",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "brightbeanxyz/brightbean-studio",
+	"description": "Social media management for SMBs.",
+	"hero": "a bean plant growing bright posts toward many social suns. fresh, creative, professional",
+	"keywords": [
+		"agency",
+		"approval",
+		"calendar",
+		"content",
+		"media",
+		"scheduling",
+		"social"
+	],
+	"proprietary": [
+		"SocialPilot",
+		"Sprout Social"
+	],
+	"default": {
+		"addConfigBegin": "ProxyPass /media/ !\n\tAlias /media/ /disk/admin/modules/brightbeanstudio/media/\n\t<Directory /disk/admin/modules/brightbeanstudio/media/>\n\t\tRequire AppModulePermission user\n\t</Directory>\n\t# The autologin script of mod_app is inline: allowed on the login page only\n\tHeader edit* Content-Security-Policy \"'(nonce|sha256)-[^']*'|'strict-dynamic'\" \"\" \"expr=%{REQUEST_URI} =~ m#^/accounts/login/$#\"\n\tHeader edit* Content-Security-Policy \"(script-src(-elem)?) \" \"$1 'unsafe-inline' \" \"expr=%{REQUEST_URI} =~ m#^/accounts/login/$#\"",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/accounts/login/",
+					"form": "form:has(input[type=password])",
+					"arg1": "input[name=login],input[name=email]",
+					"arg2": "input[type=password]",
+					"arg3": "form:has(input[type=password]) button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/accounts/login/",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/accounts/login/$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/accounts/login/",
+		"localPort": 9779,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8347,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"brightbeanstudio",
+			"brightbeanstudioworker"
+		]
+	}
+}
