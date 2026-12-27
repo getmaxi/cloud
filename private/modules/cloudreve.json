@@ -1,0 +1,84 @@
+{
+	"module": "cloudreve",
+	"name": "Cloudreve",
+	"title": "Cloud Drive",
+	"category": "Collaboration",
+	"version": "4.20.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "cloudreve/cloudreve",
+	"description": "Cloud drive over many storage backends.",
+	"hero": "a paper plane carrying folders between several islands in the sky. airy, quick, flexible",
+	"keywords": [
+		"cloud",
+		"drive",
+		"file",
+		"sharing",
+		"storage",
+		"upload",
+		"webdav"
+	],
+	"proprietary": [
+		"Dropbox",
+		"Google Drive",
+		"OneDrive"
+	],
+	"default": {
+		"addConfigBegin": "IncludeOptional /disk/admin/modules/cloudreve/apache2.conf",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/",
+					"form": "form",
+					"arg1": "input[name=email]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				},
+				{
+					"url": "/session",
+					"form": "form",
+					"arg1": "input[name=email]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/v4/session/token",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/$",
+			"^/session"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9705,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8305,
+				"path": "/"
+			}
+		],
+		"services": [
+			"cloudreve"
+		]
+	}
+}
