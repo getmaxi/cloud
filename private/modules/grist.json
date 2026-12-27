@@ -1,0 +1,53 @@
+{
+	"module": "grist",
+	"name": "Grist",
+	"title": "Smart Spreadsheet",
+	"category": "Productivity",
+	"version": "v1.7.23",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "gristlabs/grist-core",
+	"description": "Spreadsheet-database with Python formulas and AI.",
+	"hero": "golden grains poured into a grid that turns into charts. fertile, precise, flexible",
+	"keywords": [
+		"data",
+		"database",
+		"formula",
+		"python",
+		"spreadsheet",
+		"table"
+	],
+	"proprietary": [
+		"Airtable",
+		"Microsoft Excel"
+	],
+	"default": {
+		"addConfigBegin": "AppRemoteUser header\n\t# Grist wants an e-mail address: the admin of reset/grist.sh\n\tRequestHeader edit Remote-User \"^.+$\" \"$0@maxi.cloud\"\n\t# It answers 503 by itself while it starts: reloaded as the starting page of the box\n\tHeader always set Refresh 3 \"expr=%{REQUEST_STATUS} -eq 503 && %{REQUEST_FILENAME} !~ m#starting.php#\"",
+		"aiProxy": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9806,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8375,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8375,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"grist"
+		]
+	}
+}
