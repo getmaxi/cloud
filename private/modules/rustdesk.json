@@ -1,0 +1,41 @@
+{
+	"module": "rustdesk",
+	"name": "RustDesk",
+	"title": "Remote Desktop",
+	"category": "Server",
+	"version": "1.1.16",
+	"installMethod": "download",
+	"ready": false,
+	"web": false,
+	"database": "SQLite",
+	"github": "rustdesk/rustdesk-server",
+	"description": "Remote desktop (TeamViewer alternative).",
+	"hero": "two distant monitors joined by a glowing rust-orange bridge, a cursor walking across. reliable, connected, industrial",
+	"keywords": [
+		"access",
+		"control",
+		"desktop",
+		"relay",
+		"remote",
+		"screen",
+		"support"
+	],
+	"proprietary": [
+		"AnyDesk",
+		"Splashtop",
+		"TeamViewer"
+	],
+	"default": {
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"permissions": [],
+		"permissionsPublicForbidden": true,
+		"resetRoot": true,
+		"services": [
+			"rustdesk",
+			"rustdeskrelay"
+		],
+		"suspendNever": true
+	}
+}
