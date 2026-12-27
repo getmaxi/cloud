@@ -1,0 +1,85 @@
+{
+	"module": "odoo",
+	"name": "Odoo",
+	"title": "Business Suite",
+	"category": "Productivity",
+	"version": "20.0.20261224",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "odoo/odoo",
+	"description": "Business app suite: CRM, shop, stock, invoicing.",
+	"hero": "a purple workshop where every business tool is a colorful interlocking gear. busy, complete, orchestrated",
+	"keywords": [
+		"accounting",
+		"crm",
+		"erp",
+		"inventory",
+		"invoicing",
+		"sales",
+		"shop",
+		"website"
+	],
+	"proprietary": [
+		"Microsoft Dynamics 365",
+		"NetSuite",
+		"SAP Business One"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline: allowed on the login page only\n\tHeader edit* Content-Security-Policy \"'(nonce|sha256)-[^']*'|'strict-dynamic'\" \"\" \"expr=%{REQUEST_URI} =~ m#^/web/login$#\"\n\tHeader edit* Content-Security-Policy \"(script-src(-elem)?) \" \"$1 'unsafe-inline' \" \"expr=%{REQUEST_URI} =~ m#^/web/login$#\"",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/web/login",
+					"form": "form.oe_login_form",
+					"arg1": "input[name=login]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/web/login",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/web/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/web/login",
+		"localPort": 9799,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8367,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8367,
+				"path": "/websocket"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"odoo"
+		]
+	}
+}
