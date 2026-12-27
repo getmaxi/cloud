@@ -1,0 +1,76 @@
+{
+	"module": "blinko",
+	"name": "Blinko",
+	"title": "AI Quick Notes",
+	"category": "Personal",
+	"version": "1.8.9",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "blinkospace/blinko",
+	"description": "Quick notes with AI search.",
+	"hero": "a blinking firefly caught in a jar as a new idea. quick, bright, intimate",
+	"keywords": [
+		"ai",
+		"ideas",
+		"markdown",
+		"memo",
+		"notes",
+		"search"
+	],
+	"proprietary": [
+		"Google Keep",
+		"Mem"
+	],
+	"default": {
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/signin",
+					"form": "form",
+					"arg1": "input[type=text]:not([name=endpoint])",
+					"arg2": "input[type=password]",
+					"arg3": "form button:not([type=button]),form > button:last-of-type",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/auth/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/signin$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql"
+		],
+		"enabled": true,
+		"homepage": "/signin",
+		"localPort": 9774,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8342,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"blinko"
+		]
+	}
+}

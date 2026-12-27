@@ -1,0 +1,21 @@
+[Unit]
+Description=Blinko
+After=network.target postgresql.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/disk/admin/modules/blinko
+EnvironmentFile=/disk/admin/modules/blinko/env
+ExecStart=/usr/local/bin/node /usr/local/modules/blinko/dist/index.js
+
+[Install]
+WantedBy=multi-user.target
