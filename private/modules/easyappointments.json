@@ -1,0 +1,81 @@
+{
+	"module": "easyappointments",
+	"name": "Easy!Appointments",
+	"title": "Customer Appointments",
+	"category": "Productivity",
+	"version": "1.6.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "MySQL",
+	"github": "alextselegidis/easyappointments",
+	"description": "Customer appointment booking.",
+	"hero": "a receptionist turning a wall calendar where slots fill with smiles. welcoming, practical, punctual",
+	"keywords": [
+		"appointment",
+		"booking",
+		"calendar",
+		"customer",
+		"scheduling",
+		"service"
+	],
+	"proprietary": [
+		"Acuity Scheduling",
+		"Calendly"
+	],
+	"default": {
+		"addLineInDirectory": "AllowOverride All",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "form[id=login-form]",
+					"arg1": "input[id=username]",
+					"arg2": "input[id=password]",
+					"arg3": "button[id=login]",
+					"val1": 0,
+					"val2": 2
+				},
+				{
+					"url": "/index.php/login",
+					"form": "form[id=login-form]",
+					"arg1": "input[id=username]",
+					"arg2": "input[id=password]",
+					"arg3": "button[id=login]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/index.php/login/validate",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				},
+				{
+					"url": "/login/validate",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"postfix",
+			"php"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"homepage": "/index.php/login",
+		"localPort": 9731,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true
+	}
+}
