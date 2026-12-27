@@ -1,0 +1,29 @@
+[Unit]
+Description=Frigate
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+KillMode=mixed
+User=admin
+WorkingDirectory=/disk/admin/modules/frigate
+EnvironmentFile=/disk/admin/modules/frigate/env
+# The layout of its docker image
+BindReadOnlyPaths=/usr/local/modules/frigate:/opt/frigate /usr/local/modules/frigate/ffmpeg:/usr/lib/ffmpeg /usr/local/modules/frigate/rootfs.docker/usr/local/go2rtc:/usr/local/go2rtc /usr/local/modules/frigate/rootfs.docker/usr/local/ffmpeg:/usr/local/ffmpeg
+BindReadOnlyPaths=/usr/local/modules/frigate/models/cpu_model.tflite:/cpu_model.tflite /usr/local/modules/frigate/models/edgetpu_model.tflite:/edgetpu_model.tflite
+BindReadOnlyPaths=/usr/local/modules/frigate/labelmap.txt:/labelmap.txt /usr/local/modules/frigate/audio-labelmap.txt:/audio-labelmap.txt /usr/local/modules/frigate/rootfs.docker/labelmap:/labelmap
+BindPaths=/disk/admin/modules/frigate/config:/config /disk/admin/modules/frigate/media:/media/frigate /disk/admin/modules/frigate/nginx:/usr/local/nginx /run/frigate:/tmp/cache
+RuntimeDirectory=frigate
+RuntimeDirectoryPreserve=yes
+ExecStart=/usr/local/modules/frigate/venv/bin/python -u -m frigate
+
+[Install]
+WantedBy=multi-user.target

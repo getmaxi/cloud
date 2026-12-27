@@ -1,0 +1,59 @@
+{
+	"module": "frigate",
+	"name": "Frigate",
+	"title": "AI Camera Recorder",
+	"category": "Media",
+	"version": "v0.18.4",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "blakeblackshear/frigate",
+	"description": "Camera recorder with AI object detection.",
+	"hero": "a sailing frigate with camera lanterns scanning a quiet garden at night, a cat outlined in light. vigilant, private, nautical",
+	"keywords": [
+		"camera",
+		"detection",
+		"nvr",
+		"recording",
+		"security",
+		"surveillance",
+		"video"
+	],
+	"proprietary": [
+		"Arlo Secure",
+		"Nest Aware",
+		"Ring Protect"
+	],
+	"default": {
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9622,
+		"permissions": [],
+		"permissionsPublicForbidden": true,
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "ws",
+				"port": 8395,
+				"path": "/ws"
+			},
+			{
+				"type": "ws",
+				"port": 8395,
+				"path": "/live/"
+			},
+			{
+				"type": "http",
+				"port": 8395,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"frigatego2rtc",
+			"frigate",
+			"frigatenginx"
+		]
+	}
+}
