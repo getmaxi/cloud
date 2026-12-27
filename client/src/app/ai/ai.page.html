@@ -53,8 +53,34 @@
 										}
 									</td>
 									<td class="py-3">
-										@if (p.subscription) {
-										<label class="block text-xs text-white/60 mb-1" [for]="'key-' + p.subscription.id">{{p.subscription.label}}</label>
+										@if (p.subscription?.login) {
+										<!-- Sign-in with a device code begin -->
+										<span class="block text-xs text-white/50 mb-1">{{p.subscription.label}}</span>
+										@if (codex.status == 'pending') {
+										<p class="text-sm text-white/75 mb-2">{{L("Open the link, sign in to ChatGPT and enter this code:")}}</p>
+										<div class="flex flex-wrap items-center gap-2 mb-2">
+											<span class="rounded-xl border-1 border-white/25 bg-slate-950 px-4 py-2 font-mono text-lg tracking-widest text-white select-all">{{codex.code}}</span>
+											<button type="button" (click)="codexCopy()" [title]="L('Copy the code')" [attr.aria-label]="L('Copy the code')" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white"><ion-icon name="copy-outline" class="text-white"></ion-icon></button>
+										</div>
+										<div class="flex flex-wrap items-center gap-2">
+											<a [href]="codex.url" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white disabled:opacity-50 disabled:pointer-events-none"><ion-icon name="open-outline" class="w-5 h-5"></ion-icon>{{L("Open the link")}}</a>
+											<button type="button" (click)="codexCall('cancel')" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white disabled:opacity-50 disabled:pointer-events-none">{{L("Cancel")}}</button>
+										</div>
+										<p class="text-xs text-white/50 mt-2">{{L("Waiting for the sign-in... The code expires after 15 minutes.")}}</p>
+										} @else if (keys[p.subscription.id]) {
+										<div class="flex flex-wrap items-center gap-3">
+											<span class="inline-flex items-center gap-2 text-sm font-medium text-white"><ion-icon name="checkmark-circle-outline" class="w-5 h-5 text-green-500"></ion-icon>{{L("Connected")}}</span>
+											<button type="button" (click)="codexCall('disconnect')" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white disabled:opacity-50 disabled:pointer-events-none">{{L("Disconnect")}}</button>
+										</div>
+										} @else {
+										<button type="button" (click)="codexCall('start')" [disabled]="codex.status == 'starting'" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white disabled:opacity-50 disabled:pointer-events-none"><ion-icon name="log-in-outline" class="w-5 h-5"></ion-icon>{{L("Sign in with ChatGPT")}}</button>
+										@if (codex.status == 'error') {
+										<p class="text-xs text-red-400 mt-2">{{codex.error}}</p>
+										}
+										}
+										<!-- Sign-in with a device code end -->
+										} @else if (p.subscription) {
+										<label class="block text-xs text-white/50 mb-1" [for]="'key-' + p.subscription.id">{{p.subscription.label}}</label>
 										<div class="flex items-center">
 											<input [type]="show[p.subscription.id] ? 'text' : 'password'" autocomplete="off" [id]="'key-' + p.subscription.id" [placeholder]="p.subscription.placeholder" [(ngModel)]="keys[p.subscription.id]" (ngModelChange)="dSave = false" class="focus:outline-none focus:border-2 focus:border-white/60 min-w-0 w-full bg-slate-950/50 text-white rounded-xl border-1 border-white/15 px-3 py-2 placeholder-white/40">
 											<button type="button" (click)="show[p.subscription.id] = !show[p.subscription.id]" class="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white/60 hover:text-white hover:bg-white/10 cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon [name]="show[p.subscription.id] ? 'eye-off-outline' : 'eye-outline'" class="text-white"></ion-icon></button>

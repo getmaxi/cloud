@@ -15,6 +15,7 @@ import { Mmdb } from "./mmdb";
 import { communicationReceive } from "./communication";
 import { imgList, imgMount, modulesInitA2o, wifiAddActivate, wifiStatus } from "./modules";
 import { broadcast } from "./websocket";
+import { codexStart, codexStatus, codexCancel, codexForget } from "./codex";
 import { webPath, jsonRead, aiWrite } from "./common";
 import Database from "better-sqlite3";
 import "dotenv/config";
@@ -438,7 +439,44 @@ function extraEndpoints(): BetterAuthPlugin {
 				} catch (error) {
 					return Response.json({ status:"error" }, { status:200 });
 				}
+				if (ai.keys["codex"] === undefined)
+					codexForget();
 				return Response.json({ status:"success" }, { status:200 });
+			}),
+
+			// Sign-in of the ChatGPT subscription (codex.ts), action: start, status, cancel or disconnect. The key itself is never sent, only its mask
+			settingsAICodex: createAuthEndpoint("/settings/ai-codex", {
+				method: "POST",
+				use: [sensitiveSessionMiddleware]
+			}, async(ctx) => {
+				if (ctx.context.session?.user?.role != "admin")
+					return Response.json({ status:"error" }, { status:200 });
+				const action = ctx.body?.action;
+				if (action == "start")
+					await codexStart((key) => {
+						// Read again: the page can have been saved during the sign-in
+						const ai = aiRead();
+						ai.keys["codex"] = key;
+						aiWrite(ai, aiPath);
+					});
+				else if (action == "cancel")
+					codexCancel();
+				else if (action == "disconnect") {
+					codexCancel();
+					const ai = aiRead();
+					delete ai.keys["codex"];
+					for (const name of Object.keys(ai.routing))
+						if (ai.routing[name] == "codex")
+							ai.routing[name] = "maxi";
+					try {
+						aiWrite(ai, aiPath);
+					} catch (error) {
+						return Response.json({ status:"error" }, { status:200 });
+					}
+					codexForget();
+				}
+				const key = aiRead().keys["codex"];
+				return Response.json({ ...codexStatus(), key:key ? aiKeyMask(key) : "" }, { status:200, headers:{ "Cache-Control":"no-store, no-cache, must-revalidate" } });
 			}),
 
 			settingsWiFiGet: createAuthEndpoint("/settings/wifi", {

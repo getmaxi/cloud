@@ -74,11 +74,11 @@ function aiModel($backend, $modelType) {
 			"_mcp_" => "claude-opus-5-5"
 		],
 		"codex" => [
-			"_chat_" => "gpt-5.4",
-			"_codechat_" => "gpt-5.4",
+			"_chat_" => "gpt-6-luna",
+			"_codechat_" => "gpt-6-luna",
 			"_codecompletion_" => "",
 			"_codeembedding_" => "text-embedding-3-small",
-			"_mcp_" => "gpt-5.4"
+			"_mcp_" => "gpt-6-luna"
 		],
 		"deepseek" => [
 			"_chat_" => "deepseek-chat",
@@ -116,11 +116,11 @@ function aiModel($backend, $modelType) {
 			"_mcp_" => "mistral-large-latest"
 		],
 		"openai" => [
-			"_chat_" => "gpt-5.4",
-			"_codechat_" => "gpt-5.4",
+			"_chat_" => "gpt-6-luna",
+			"_codechat_" => "gpt-6-luna",
 			"_codecompletion_" => "",
 			"_codeembedding_" => "text-embedding-3-small",
-			"_mcp_" => "gpt-5.4"
+			"_mcp_" => "gpt-6-luna"
 		],
 		"xai" => [
 			"_chat_" => "grok-4",
@@ -357,9 +357,12 @@ function codexRun($prompt, $modelType, $schema = null, $onEvent = null) {
 	[$system, $messages] = promptMessages($prompt);
 	$env = getenv();
 	$env["CODEX_HOME"] = CWD . "/codex";
-	if (!is_dir($env["CODEX_HOME"]))
+	if (!is_dir($env["CODEX_HOME"])) {
 		mkdir($env["CODEX_HOME"], 0700, true);
-	// Key "codex": base64 of auth.json of a ChatGPT login (codex login on a computer, base64 -w0 ~/.codex/auth.json). Codex
+		// Group: better-auth (admin) removes the login at disconnection, codexForget() of codex.ts
+		chmod($env["CODEX_HOME"], 02770);
+	}
+	// Key "codex": base64 of auth.json of a ChatGPT login (button of the AI page, codex.ts of better-auth). Codex
 	// refreshes the tokens and rewrites auth.json, so it is copied again only when the key changes (seed = hash of the key)
 	$auth = aiKeys()["codex"] ?? "";
 	if ($auth !== "") {

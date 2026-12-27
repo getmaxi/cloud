@@ -1,4 +1,4 @@
-import { Component, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, ChangeDetectorRef, HostListener, OnDestroy } from '@angular/core';
 import { Global } from '../env';
 import { HttpClient } from '@angular/common/http';
 
@@ -9,6 +9,8 @@ interface AICredential {
 	placeholder: string;
 	// Subscription that the AI proxy can route to (aiEngine.inc runs it on the box)
 	routed?: boolean;
+	// Sign-in with a button (device code) instead of a key to paste
+	login?: boolean;
 }
 
 interface AIProvider {
@@ -23,14 +25,14 @@ interface AIProvider {
 	standalone: false
 })
 
-export class AI {
+export class AI implements OnDestroy {
 L(st) { return this.global.mytranslate(st); }
 LMT(st) { return this.global.mytranslateMT(st); }
 tabs = ["keys", "routing"];
 activeTab = "keys";
 providers: AIProvider[] = [
 	{ name:"Anthropic (Claude)", apikey:{ id:"anthropic", label:"Anthropic API", placeholder:"sk-ant-api..." }, subscription:{ id:"claude", label:"Claude Pro / Max", placeholder:"sk-ant-oat...", routed:true } },
-	{ name:"OpenAI (ChatGPT)", apikey:{ id:"openai", label:"OpenAI API", placeholder:"sk-proj-..." }, subscription:{ id:"codex", label:"ChatGPT Plus / Pro (Codex)", placeholder:"base64 -w0 ~/.codex/auth.json", routed:true } },
+	{ name:"OpenAI (ChatGPT)", apikey:{ id:"openai", label:"OpenAI API", placeholder:"sk-proj-..." }, subscription:{ id:"codex", label:"ChatGPT Plus / Pro (Codex)", placeholder:"", routed:true, login:true } },
 	{ name:"Google Gemini", apikey:{ id:"gemini", label:"Gemini API", placeholder:"AIza..." } },
 	{ name:"Mistral", apikey:{ id:"mistral", label:"Mistral API", placeholder:"..." } },
 	{ name:"xAI Grok", apikey:{ id:"xai", label:"xAI API", placeholder:"xai-..." } },
@@ -44,12 +46,23 @@ routing: Record<string, string> = {};
 allRoute = "maxi";
 remaining = "";
 dSave: boolean = true;
+// Sign-in of the ChatGPT subscription: status none, starting, pending (url and code to show), success or error
+codex: any = { status:"none" };
+codexTimer: any = null;
+destroyed = false;
 
 constructor(public global: Global, private cdr: ChangeDetectorRef, private httpClient: HttpClient) {
 	global.refreshUI.subscribe(event => {
 		this.cdr.detectChanges();
 	});
 	this.load();
+	// A sign-in can be in progress (page reloaded when coming back from the link)
+	this.codexCall("status");
+}
+
+ngOnDestroy() {
+	this.destroyed = true;
+	clearTimeout(this.codexTimer);
 }
 
 @HostListener("document:keydown", ["$event"]) handleKeyboardEvent(event: KeyboardEvent) {
@@ -109,6 +122,50 @@ async load() {
 		this.keys = ret?.["keys"] ?? {};
 		this.routing = ret?.["routing"] ?? {};
 		this.remaining = ret?.["remaining"] ?? "";
+	} catch(e) {}
+}
+
+// action: start, status, cancel or disconnect. While the code is pending, the status is asked every 2 seconds
+async codexCall(action: string) {
+	clearTimeout(this.codexTimer);
+	const wasPending = this.codex.status == "pending";
+	if (action == "start")
+		this.codex = { status:"starting" };
+	let ret: any = null;
+	try {
+		ret = await this.httpClient.post("/_app_/auth/settings/ai-codex", JSON.stringify({ action }), { headers:{ "content-type": "application/json" } }).toPromise();
+	} catch(e) {}
+	if (this.destroyed)
+		return;
+	if (ret == null) {
+		// Network cut during the sign-in: ask again
+		if (action == "status" && wasPending)
+			this.codexTimer = setTimeout(() => this.codexCall("status"), 2000);
+		else if (action != "status") {
+			this.codex = { status:"none" };
+			this.global.presentToast(this.L("The connection to ChatGPT failed."), "error");
+		}
+		return;
+	}
+	// Error of an old sign-in, when the page is opened
+	if (action == "status" && !wasPending && ret.status == "error")
+		ret.status = "none";
+	this.codex = ret;
+	if (typeof ret.key === "string")
+		this.keys["codex"] = ret.key;
+	if (ret.status == "pending")
+		this.codexTimer = setTimeout(() => this.codexCall("status"), 2000);
+	else if (wasPending && ret.status == "success")
+		this.global.presentToast(this.L("ChatGPT is connected."));
+	else if ((wasPending || action != "status") && ret.status == "error")
+		this.global.presentToast(this.L("The connection to ChatGPT failed."), "error");
+	this.cdr.detectChanges();
+}
+
+async codexCopy() {
+	try {
+		await navigator.clipboard.writeText(this.codex.code);
+		this.global.presentToast(this.L("Code copied to clipboard"));
 	} catch(e) {}
 }
 
