@@ -1,0 +1,76 @@
+{
+	"module": "calibrewebautomated",
+	"name": "Calibre-Web Automated",
+	"title": "Automated E-Book Library",
+	"category": "Media",
+	"version": "v4.0.8",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "crocodilestick/Calibre-Web-Automated",
+	"description": "E-book library with automatic import.",
+	"hero": "a mechanical librarian converting and shelving books by itself. automatic, bookish, elegant",
+	"keywords": [
+		"conversion",
+		"ebook",
+		"kobo",
+		"library",
+		"metadata",
+		"reading"
+	],
+	"proprietary": [
+		"Kindle"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": ".cwa-login-form",
+					"arg1": "#username",
+					"arg2": "#password",
+					"arg3": "button[name=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/login",
+		"localPort": 9815,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8410,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"calibrewebautomated",
+			"calibrewebautomatedingest",
+			"calibrewebautomatedmetadata"
+		]
+	}
+}

@@ -1,0 +1,25 @@
+[Unit]
+Description=Calibre-Web Automated metadata changes
+After=network.target calibrewebautomated.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/disk/admin/modules/calibrewebautomated
+EnvironmentFile=/disk/admin/modules/calibrewebautomated/env
+# The layout of its docker image
+BindPaths=/disk/admin/modules/calibrewebautomated/app:/app /disk/admin/modules/calibrewebautomated/config:/config /disk/admin/modules/calibrewebautomated/library:/calibre-library /disk/admin/modules/calibrewebautomated/ingest:/cwa-book-ingest
+BindReadOnlyPaths=/usr/local/modules/calibrewebautomated:/app/calibre-web-automated
+BindPaths=/disk/admin/modules/calibrewebautomated/metadata_change_logs:/app/calibre-web-automated/metadata_change_logs /disk/admin/modules/calibrewebautomated/metadata_temp:/app/calibre-web-automated/metadata_temp
+ExecStart=/bin/bash /app/calibre-web-automated/root/etc/s6-overlay/s6-rc.d/metadata-change-detector/run
+
+[Install]
+WantedBy=multi-user.target
