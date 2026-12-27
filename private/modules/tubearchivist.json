@@ -1,0 +1,31 @@
+{
+	"module": "tubearchivist",
+	"name": "Tube Archivist",
+	"title": "Video Channel Archive",
+	"category": "Media",
+	"version": "v0.6.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "tubearchivist/tubearchivist",
+	"description": "Archives YouTube channels.",
+	"hero": "an archivist filing glowing video tapes in an endless vault. meticulous, nostalgic, vast",
+	"keywords": [
+		"archive",
+		"channel",
+		"download",
+		"offline",
+		"search",
+		"video",
+		"youtube"
+	],
+	"proprietary": [
+		"YouTube Premium"
+	],
+	"default": {
+		"localPort": 9644,
+		"permissions": [],
+		"separateSquashfs": true
+	}
+}
