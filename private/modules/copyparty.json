@@ -1,0 +1,74 @@
+{
+	"module": "copyparty",
+	"name": "copyparty",
+	"title": "File Server",
+	"category": "Collaboration",
+	"version": "v1.20.29",
+	"installMethod": "pip",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "9001/copyparty",
+	"description": "File server with resumable uploads and WebDAV.",
+	"hero": "a neon party where folders and documents dance on a disco floor. chaotic, fun, unstoppable",
+	"keywords": [
+		"file",
+		"media",
+		"resumable",
+		"server",
+		"sharing",
+		"upload",
+		"webdav"
+	],
+	"proprietary": [
+		"Dropbox",
+		"WeTransfer"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline and copyparty's CSP has a nonce: none on the login page only\n\tHeader unset Content-Security-Policy \"expr=%{THE_REQUEST} =~ m#^GET /[?]h[ &]#\"",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/",
+					"form": "form",
+					"arg1": "input[name=uname]",
+					"arg2": "input[name=cppwd]",
+					"arg3": "input[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"homepage": "/?h",
+		"localPort": 9702,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8301,
+				"path": "/"
+			}
+		],
+		"services": [
+			"copyparty"
+		]
+	}
+}
