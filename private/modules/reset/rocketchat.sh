@@ -96,5 +96,7 @@ APACHEEOF
 chown root:root $D/rclogin.php $D/apache2.conf
 chmod 644 $D/rclogin.php
 chmod 600 $D/apache2.conf
+# The new secret, also when reset again
+systemctl reload apache2.service
 
 echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094

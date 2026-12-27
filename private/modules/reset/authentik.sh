@@ -138,6 +138,8 @@ APACHEEOF
 chown root:root $D/aklogin.php $D/apache2.conf
 chmod 644 $D/aklogin.php
 chmod 600 $D/apache2.conf
+# The new secret, also when reset again
+systemctl reload apache2.service
 
 echo "{\"username\":\"akadmin\", \"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"dbname\":\"authentikdb\", \"dbuser\":\"authentikuser\", \"dbpass\":\"${DBPASSP}\"}" > /disk/admin/modules/_config_/authentik.json
 chown admin:admin /disk/admin/modules/_config_/authentik.json

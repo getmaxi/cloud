@@ -191,6 +191,8 @@ APACHEEOF
 chown -R root:root $D/web $D/apache2.conf
 chmod 644 $D/web/cplogin.js $D/web/cplogin.php
 chmod 600 $D/apache2.conf
+# The new secret, also when reset again
+systemctl reload apache2.service
 
 echo "{\"username\":\"${CLOUDNAME}\",\"password\":\"${PASSWD}\"}" > /disk/admin/modules/_config_/cryptpad.json
 chown admin:admin /disk/admin/modules/_config_/cryptpad.json

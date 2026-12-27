@@ -35,6 +35,8 @@ systemctl enable openviking.service
 echo "RequestHeader set X-API-Key \"${ROOTKEY}\" \"expr=-n req('Remote-User')\"" > $D/apache2.conf
 chown root:root $D/apache2.conf
 chmod 600 $D/apache2.conf
+# The new secret, also when reset again
+systemctl reload apache2.service
 echo "{\"rootkey\":\"${ROOTKEY}\", \"aiToken\":\"${AITOKEN}\"}" > /disk/admin/modules/_config_/openviking.json
 chown admin:admin /disk/admin/modules/_config_/openviking.json
 

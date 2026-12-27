@@ -33,6 +33,8 @@ echo "{\"username\":\"${CLOUDNAME}\", \"password\":\"${PASSWD}\"}" > /disk/admin
 chown admin:admin /disk/admin/modules/_config_/gotify.json
 chown -R admin:admin /disk/admin/modules/gotify
 chown root:root /disk/admin/modules/gotify/apache2.conf
+# The new secret, also when reset again
+systemctl reload apache2.service
 systemctl start gotify.service
 systemctl enable gotify.service
 

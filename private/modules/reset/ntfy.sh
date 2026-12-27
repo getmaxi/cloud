@@ -41,6 +41,8 @@ TOKEN=$(su admin -c "/usr/local/bin/ntfy token --config $D/server.yml add '${CLO
 echo "RequestHeader set Authorization \"Bearer ${TOKEN}\" \"expr=-n req('Remote-User') && (-z req('Authorization') || (%{REQUEST_METHOD} == 'POST' && %{REQUEST_URI} == '/v1/account/token'))\"" > $D/apache2.conf
 chown root:root $D/apache2.conf
 chmod 600 $D/apache2.conf
+# The new secret, also when reset again
+systemctl reload apache2.service
 echo "{\"username\":\"${CLOUDNAME}\", \"password\":\"${PASSWD}\", \"token\":\"${TOKEN}\"}" > /disk/admin/modules/_config_/ntfy.json
 chown admin:admin /disk/admin/modules/_config_/ntfy.json
 
