@@ -510,7 +510,7 @@ function store($p, $o) {
 	file_put_contents($p, $oo);
 }
 
-function moduleImagesIcon($arg, $force) {
+function moduleImages($arg, $force) {
 	$name = str_replace(".json", "", $arg);
 	$fullPath = __DIR__ . "/modules/" . $name . ".json";
 	$module = json_decode(file_get_contents($fullPath), true);
@@ -537,7 +537,7 @@ function moduleImagesIcon($arg, $force) {
 if (!file_exists(__DIR__ . "/../build/_images/gh/"))
 	mkdir(__DIR__ . "/../build/_images/gh/", 0775, true);
 if ($argc >= 2)
-	moduleImagesIcon($argv[1], true);
+	moduleImages($argv[1], true);
 else {
 	$modulesPath = __DIR__ . "/modules";
 	$files = scandir($modulesPath);
@@ -546,7 +546,7 @@ else {
 		$fullPath = $modulesPath . "/" . $file;
 		if ($file == "." || $file == ".." || is_dir($fullPath))
 			continue;
-		moduleImagesIcon($file, true);
+		moduleImages($file, true);
 	}
 }
 
