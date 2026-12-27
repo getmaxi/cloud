@@ -1,0 +1,32 @@
+{
+	"module": "supabase",
+	"name": "Supabase",
+	"title": "Backend Platform",
+	"category": "Developer",
+	"version": "v1.26.08",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "supabase/supabase",
+	"description": "Backend on PostgreSQL (Firebase alternative).",
+	"hero": "a green lightning bolt striking a stack of database cylinders and waking a whole city. electric, fast, powerful",
+	"keywords": [
+		"api",
+		"authentication",
+		"backend",
+		"database",
+		"postgres",
+		"realtime",
+		"storage"
+	],
+	"proprietary": [
+		"AWS Amplify",
+		"Firebase"
+	],
+	"default": {
+		"localPort": 9642,
+		"permissions": [],
+		"separateSquashfs": true
+	}
+}
