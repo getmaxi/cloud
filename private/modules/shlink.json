@@ -1,0 +1,43 @@
+{
+	"module": "shlink",
+	"name": "Shlink",
+	"title": "Short Links",
+	"category": "Utils",
+	"version": "v5.2.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "getshlink/shlink",
+	"description": "URL shortener with statistics.",
+	"hero": "a long chain folding into one short shiny link. compact, precise, smart",
+	"keywords": [
+		"link",
+		"qrcode",
+		"redirect",
+		"shortener",
+		"statistics",
+		"url"
+	],
+	"proprietary": [
+		"Bitly",
+		"Rebrandly"
+	],
+	"default": {
+		"addConfigBegin": "# The API key of the web client: never for the visitors of a public shortener\n\t<Location /servers.json>\n\t\tRequire AppModulePermission admin\n\t</Location>",
+		"addLineInDirectory": "DirectoryIndex index.html\n\t\tRewriteEngine On\n\t\tRewriteRule ^(settings|manage-servers|server)(/|$) /index.html [L]\n\t\tFallbackResource /index.php",
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"php"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"localPort": 9752,
+		"path": "/usr/local/modules/shlink/public",
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true
+	}
+}
