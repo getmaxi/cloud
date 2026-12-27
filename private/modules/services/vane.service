@@ -1,0 +1,22 @@
+[Unit]
+Description=Vane
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/vane
+EnvironmentFile=/disk/admin/modules/vane/env
+ExecStart=/usr/local/bin/node server.js
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,51 @@
+{
+	"module": "vane",
+	"name": "Vane",
+	"title": "AI Answer Engine",
+	"category": "AI Generative",
+	"version": "v1.12.2",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "ItzCrazyKns/Vane",
+	"description": "AI answer engine with sources (Perplexity alternative).",
+	"hero": "a copper weather vane pointing toward one shining answer in a storm of web pages. clear, confident, windy",
+	"keywords": [
+		"ai",
+		"answer",
+		"citation",
+		"research",
+		"search",
+		"sources",
+		"web"
+	],
+	"proprietary": [
+		"ChatGPT Search",
+		"Google AI Mode",
+		"Perplexity"
+	],
+	"default": {
+		"aiProxy": true,
+		"dependencies": [
+			"searxng"
+		],
+		"enabled": true,
+		"localPort": 9785,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8352,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"vane"
+		]
+	}
+}
