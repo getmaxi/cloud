@@ -6,12 +6,14 @@ StartLimitIntervalSec=300s
 OnFailure=notify-failure@%n.service
 
 [Service]
-Restart=on-failure
+Restart=always
 RestartMode=direct
 Type=simple
 StandardOutput=inherit
 StandardError=inherit
 RestartSec=5s
+# Exits with 1 at each stop (a suspend)
+SuccessExitStatus=1
 User=admin
 # Its settings, database, logs and plugins (default ~/.unmanic)
 Environment=HOME_DIR=/disk/admin/modules/unmanic
