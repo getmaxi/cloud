@@ -37,6 +37,8 @@ ssids = null;
 production = false;
 modalWaitMsg = "";
 server = "";
+// Told by the hardware in its answer to "cloud": false in a VM (macOS)
+hardwareWiFi = true;
 // Page opened as https://<ip>: setup without maxi.cloud possible (no frp, no Let's Encrypt certificate)
 isIP = /^(\d{1,3}\.){3}\d{1,3}$|^\[/.test(window.location.hostname);
 localOnly = false;
@@ -78,12 +80,17 @@ constructor(public global: Global, private router: Router, private httpClient: H
 		this.server = params.get("server");
 }
 
+get hasWiFi() { return this.server == "" && this.hardwareWiFi; }
+
 async ngOnInit() {
 	this.show_Domain();
 }
 
 async handleBleMessage(data) {
 	if (data.a === "cloud") {
+		// Older hardware doesn't send wifi: keep the pane
+		this.hardwareWiFi = data.wifi !== false;
+		this.cdr.detectChanges();
 		if (data.info?.name !== undefined) {
 			try {
 				this.ble.disconnect();
@@ -276,7 +283,7 @@ show_Password() {
 
 async doPassword() {
 	if (this.localOnly)
-		return this.show_WiFi();
+		return this.hasWiFi ? this.show_WiFi() : this.doWiFi();
 	this.progress = true;
 	this.errorSt = null;
 	const ret = await this.httpClient.post(this.global.SERVERURL + "/master/setup-check-email.json", "email=" + encodeURIComponent(this.email2.value), { headers:{ "content-type":"application/x-www-form-urlencoded" } }).toPromise();
@@ -284,10 +291,9 @@ async doPassword() {
 	if (ret["status"] !== "success")
 		this.errorSt = this.email2.value + " is already in use. <a href='https://maxi.cloud/delete' target='_blank' class='underline'>Delete</a> first if needed.";
 	else {
-		if (this.server != "")
-			this.doWiFi();
-		else
-			this.show_WiFi();
+		if (!this.hasWiFi)
+			return this.doWiFi();
+		this.show_WiFi();
 	}
 	this.progress = false;
 }

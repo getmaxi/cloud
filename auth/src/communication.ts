@@ -1,7 +1,7 @@
 import { execFile } from "child_process";
 import { appSend, broadcast, webSend } from "./websocket";
 import { adminPath, jsonRead } from "./common";
-import { imgToken, modulesIdleCheck, moduleSetup, modulesSuspendForce, modulesInitA2o, moduleSetupDone, moduleWake, modulesSetup1, modulesSetup2, touchClick, wifiAddActivate, wifiScan } from "./modules";
+import { imgToken, modulesIdleCheck, moduleSetup, modulesSuspendForce, modulesInitA2o, moduleSetupDone, moduleWake, modulesSetup1, modulesSetup2, touchClick, wifiAddActivate, wifiScan, wifiStatus } from "./modules";
 
 //Define
 const RESET = "/usr/local/modules/_core_/reset.sh";
@@ -72,8 +72,9 @@ export async function communicationReceive(data: string, orig: string) {
 		broadcast(el);
 	} else if (action === "cloud") {
 		// Only what the setup page needs: not the AI keys or frp token to any BLE or websocket client
+		// wifi: false without a Wi-Fi device (VM on macOS), the setup page then skips its Wi-Fi pane
 		const _core_ = jsonRead(adminPath + "_config_/_core_.json") ?? {};
-		broadcast({ a:"cloud", info:_core_.info });
+		broadcast({ a:"cloud", info:_core_.info, wifi:(await wifiStatus()).device });
 	} else if (action === "wifi-scan")
 		broadcast(await wifiScan());
 	else if (action === "wifi") {
