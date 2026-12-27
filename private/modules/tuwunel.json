@@ -1,0 +1,47 @@
+{
+	"module": "tuwunel",
+	"name": "Tuwunel",
+	"title": "Matrix Homeserver",
+	"category": "Collaboration",
+	"version": "v2.1.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "RocksDB",
+	"github": "matrix-construct/tuwunel",
+	"description": "Matrix server in Rust.",
+	"hero": "a compact engine room powering a sky of secure conversations. solid, fast, federated",
+	"keywords": [
+		"chat",
+		"encryption",
+		"federation",
+		"matrix",
+		"messaging",
+		"rust",
+		"server"
+	],
+	"proprietary": [
+		"Microsoft Teams",
+		"Slack"
+	],
+	"default": {
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9712,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8312,
+				"path": "/"
+			}
+		],
+		"services": [
+			"tuwunel"
+		]
+	}
+}
