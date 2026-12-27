@@ -1,0 +1,24 @@
+[Unit]
+Description=Rybbit
+After=network.target postgresql.service clickhouse.service redis-server.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+# It ends with 1 when stopped, as after a crash: not a failure, but always restarted
+Restart=always
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+SuccessExitStatus=1
+User=admin
+WorkingDirectory=/usr/local/modules/rybbit/server
+EnvironmentFile=/disk/admin/modules/rybbit/env
+Environment=PORT=8381
+ExecStart=/usr/local/bin/node dist/index.js
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,88 @@
+{
+	"module": "rybbit",
+	"name": "Rybbit",
+	"title": "Friendly Web Analytics",
+	"category": "Server",
+	"version": "v2.10.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "rybbit-io/rybbit",
+	"description": "Modern web analytics.",
+	"hero": "a quick rabbit made of charts leaping over a dashboard. nimble, bright, playful",
+	"keywords": [
+		"analytics",
+		"funnel",
+		"privacy",
+		"replay",
+		"visitors",
+		"website"
+	],
+	"proprietary": [
+		"Google Analytics",
+		"Mixpanel"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "input[id=email]",
+					"arg2": "input[id=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/auth/sign-in/email",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"clickhouse",
+			"postgresql",
+			"redis"
+		],
+		"enabled": true,
+		"homepage": "/login",
+		"localPort": 9640,
+		"permissions": [
+			"public"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8381,
+				"path": "/api"
+			},
+			{
+				"type": "http",
+				"port": 8381,
+				"path": "/.well-known"
+			},
+			{
+				"type": "http",
+				"port": 8382,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"rybbit",
+			"rybbitweb"
+		]
+	}
+}

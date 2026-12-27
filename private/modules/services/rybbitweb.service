@@ -1,0 +1,26 @@
+[Unit]
+Description=Rybbit web app
+After=network.target rybbit.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+SuccessExitStatus=143
+User=admin
+WorkingDirectory=/usr/local/modules/rybbit/client/.next/standalone/client
+EnvironmentFile=/disk/admin/modules/rybbit/env
+Environment=PORT=8382 HOSTNAME=127.0.0.1
+# Its port opens when the api answers: the starting page of the box waits for both
+TimeoutStartSec=300
+ExecStartPre=/bin/sh -c 'for I in $$(seq 240); do curl -s -o /dev/null http://127.0.0.1:8381/api/health && exit 0; sleep 1; done; exit 1'
+ExecStart=/usr/local/bin/node server.js
+
+[Install]
+WantedBy=multi-user.target
