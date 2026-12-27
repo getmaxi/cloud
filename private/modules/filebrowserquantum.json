@@ -1,0 +1,45 @@
+{
+	"module": "filebrowserquantum",
+	"name": "FileBrowser Quantum",
+	"title": "Web File Manager",
+	"category": "Collaboration",
+	"version": "v2.1.1-stable",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "gtsteffaniak/filebrowser",
+	"description": "Web file manager with search.",
+	"hero": "folders entangled like particles appearing instantly where they are needed. fast, clean, quantum",
+	"keywords": [
+		"browser",
+		"file",
+		"manager",
+		"preview",
+		"search",
+		"sharing"
+	],
+	"proprietary": [
+		"Google Drive"
+	],
+	"default": {
+		"addConfigBegin": "AppRemoteUser header\n\tRequestHeader set X-Groups admins",
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9709,
+		"permissions": [],
+		"permissionsPublicForbidden": true,
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8309,
+				"path": "/"
+			}
+		],
+		"services": [
+			"filebrowserquantum"
+		]
+	}
+}
