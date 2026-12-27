@@ -1,0 +1,22 @@
+[Unit]
+Description=Duplicati
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+Environment=HOME=/disk/admin/modules/duplicati
+EnvironmentFile=/disk/admin/modules/duplicati/env
+ExecStart=/usr/local/modules/duplicati/duplicati-server --webservice-interface=loopback --webservice-port=8319 --webservice-allowed-hostnames=* --server-datafolder=/disk/admin/modules/duplicati/data --disable-update-check=true
+WorkingDirectory=/disk/admin/modules/duplicati
+
+[Install]
+WantedBy=multi-user.target

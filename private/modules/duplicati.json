@@ -1,0 +1,77 @@
+{
+	"module": "duplicati",
+	"name": "Duplicati",
+	"title": "Encrypted Backup",
+	"category": "Server",
+	"version": "v2.4.1.2_stable_2026-11-30",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "duplicati/duplicati",
+	"description": "Encrypted backups to any cloud.",
+	"hero": "a vault copying itself into several locked clouds. safe, redundant, quiet",
+	"keywords": [
+		"backup",
+		"cloud",
+		"deduplication",
+		"encryption",
+		"restore",
+		"schedule"
+	],
+	"proprietary": [
+		"Acronis True Image",
+		"Backblaze",
+		"Carbonite"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/ngclient/index.html",
+					"form": "form",
+					"arg1": "input[type=password]",
+					"arg2": "",
+					"arg3": "button",
+					"val1": 2,
+					"val2": 4
+				}
+			],
+			"post": [
+				{
+					"url": "/api/v1/auth/login",
+					"arg1": "password",
+					"arg2": "",
+					"val1": 2,
+					"val2": 4
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/ngclient/index.html$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9720,
+		"permissions": [],
+		"permissionsPublicForbidden": true,
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8319,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8319,
+				"path": "/notifications"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"duplicati"
+		]
+	}
+}
