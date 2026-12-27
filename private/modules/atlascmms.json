@@ -1,0 +1,93 @@
+{
+	"module": "atlascmms",
+	"name": "Atlas CMMS",
+	"title": "Maintenance Management",
+	"category": "Productivity",
+	"version": "v1.9.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "Grashjs/cmms",
+	"description": "Equipment maintenance and work orders.",
+	"hero": "a titan holding a factory on his shoulders with a wrench in hand. strong, reliable, industrial",
+	"keywords": [
+		"asset",
+		"equipment",
+		"facility",
+		"maintenance",
+		"technician",
+		"workorder"
+	],
+	"proprietary": [
+		"Fiix",
+		"UpKeep"
+	],
+	"default": {
+		"addConfigBegin": "# r->uri of the login kept for the autologin of mod_app\n\tAliasMatch ^/account/login$ /disk/admin/modules/atlascmms/web/index.html\n\t# Its links to minio are signed for localhost:9000\n\t<Location /storage/>\n\t\tProxyPreserveHost off\n\t</Location>\n\tRewriteCond %{HTTP:Upgrade} websocket [NC]\n\tRewriteRule ^/api/(ws/.*)$ ws://localhost:8380/$1 [P,L]",
+		"addLineInDirectory": "DirectoryIndex index.html\n\t\tAllowOverride None\n\t\tFallbackResource /index.html",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/account/login",
+					"form": "form",
+					"arg1": "input[name=email]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				},
+				{
+					"url": "/index.html",
+					"form": "form",
+					"arg1": "input[name=email]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/auth/signin",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"minio",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/account/login",
+		"localPort": 9607,
+		"path": "/disk/admin/modules/atlascmms/web",
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8380,
+				"path": "/api/",
+				"path2": "/"
+			},
+			{
+				"type": "http",
+				"port": 9000,
+				"path": "/storage/",
+				"path2": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"atlascmms"
+		]
+	}
+}

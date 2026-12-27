@@ -1,0 +1,22 @@
+[Unit]
+Description=Atlas CMMS
+After=network.target postgresql.service minio.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+SuccessExitStatus=143
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+ExecStart=/usr/lib/jvm/java-21-openjdk-arm64/bin/java -Xmx768m -jar /usr/local/modules/atlascmms/app.jar
+WorkingDirectory=/disk/admin/modules/atlascmms
+EnvironmentFile=/disk/admin/modules/atlascmms/env
+
+[Install]
+WantedBy=multi-user.target
