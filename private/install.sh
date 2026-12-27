@@ -403,6 +403,9 @@ echo "################################"
 swapoff $SWAPFILE
 rm -f $SWAPFILE
 apt-get -y purge python3-rpi-lgpio rpicam-apps-core rpicam-apps-lite
+# Its work (user, hostname, ssh, keyboard) is done once at the first boot of Raspberry Pi OS. After that it only writes /etc/hosts again at each boot
+apt-get -y purge cloud-init rpi-cloud-init-mods
+rm -rf /etc/cloud /var/lib/cloud
 apt-get -y autoremove
 rm -rf /lib/modules/6.18.50*
 rm -f /etc/udev/rules.d/99-rpi-keyboard.rules
