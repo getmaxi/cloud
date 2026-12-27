@@ -1,0 +1,78 @@
+{
+	"module": "mealie",
+	"name": "Mealie",
+	"title": "Recipes & Meal Plan",
+	"category": "Personal",
+	"version": "v3.33.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "mealie-recipes/mealie",
+	"description": "Recipes and meal planning.",
+	"hero": "an open cookbook with steam and vegetables rising from its pages. warm, tasty, homely",
+	"keywords": [
+		"cooking",
+		"food",
+		"kitchen",
+		"meal",
+		"planning",
+		"recipe",
+		"shopping"
+	],
+	"proprietary": [
+		"Mealime",
+		"Paprika"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline: allowed on the login page only\n\tHeader edit* Content-Security-Policy \"'(nonce|sha256)-[^']*'|'strict-dynamic'\" \"\" \"expr=%{REQUEST_URI} =~ m#^/login/$#\"\n\tHeader edit* Content-Security-Policy \"(script-src(-elem)?) \" \"$1 'unsafe-inline' \" \"expr=%{REQUEST_URI} =~ m#^/login/$#\"",
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login/",
+					"form": "form",
+					"arg1": "#username",
+					"arg2": "#password",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/auth/token",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/login/$"
+		],
+		"config": true,
+		"dependencies": [
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/login/",
+		"localPort": 9787,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8354,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"mealie"
+		]
+	}
+}
