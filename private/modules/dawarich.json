@@ -1,0 +1,31 @@
+{
+	"module": "dawarich",
+	"name": "Dawarich",
+	"title": "Location History",
+	"category": "Personal",
+	"version": "1.26.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "Freika/dawarich",
+	"description": "Location history (Google Timeline alternative).",
+	"hero": "a glowing trail of footsteps across a night map of the world. personal, nostalgic, vast",
+	"keywords": [
+		"gps",
+		"history",
+		"location",
+		"map",
+		"timeline",
+		"tracking",
+		"travel"
+	],
+	"proprietary": [
+		"Google Maps Timeline"
+	],
+	"default": {
+		"localPort": 9810,
+		"permissions": [],
+		"separateSquashfs": true
+	}
+}
