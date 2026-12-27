@@ -1,0 +1,83 @@
+{
+	"module": "yuvomi",
+	"name": "Yuvomi",
+	"title": "Family Planner",
+	"category": "Personal",
+	"version": "v2.101.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "ulsklyc/yuvomi",
+	"description": "Family planner: tasks, meals, budget.",
+	"hero": "a kitchen fridge door turned into a glowing family dashboard. warm, lively, organized",
+	"keywords": [
+		"budget",
+		"calendar",
+		"chores",
+		"family",
+		"meals",
+		"planner",
+		"tasks"
+	],
+	"proprietary": [
+		"Cozi",
+		"FamilyWall"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline: login page only\n\tHeader edit Content-Security-Policy \"script-src 'self'\" \"script-src 'self' 'unsafe-inline'\" \"expr=%{REQUEST_URI} =~ m#^/(login)?$#\"",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/",
+					"form": "form",
+					"arg1": "input[name=username],input[autocomplete=username]",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				},
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "input[name=username],input[autocomplete=username]",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/v1/auth/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/(login)?$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9772,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8340,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"yuvomi"
+		]
+	}
+}
