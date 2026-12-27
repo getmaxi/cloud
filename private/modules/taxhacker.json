@@ -1,0 +1,50 @@
+{
+	"module": "taxhacker",
+	"name": "TaxHacker",
+	"title": "AI Receipt Accounting",
+	"category": "Productivity",
+	"version": "v0.8.5",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "vas3k/TaxHacker",
+	"description": "Extracts receipts and invoices into accounts using an LLM.",
+	"hero": "a robot accountant devouring a mountain of paper receipts. funny, efficient, relieved",
+	"keywords": [
+		"accounting",
+		"ai",
+		"expense",
+		"freelancer",
+		"invoice",
+		"receipt",
+		"tax"
+	],
+	"proprietary": [
+		"Dext",
+		"Expensify"
+	],
+	"default": {
+		"aiProxy": true,
+		"dependencies": [
+			"postgresql"
+		],
+		"enabled": true,
+		"localPort": 9782,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8350,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"taxhacker"
+		]
+	}
+}
