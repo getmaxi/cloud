@@ -1,5 +1,5 @@
-// Networking on the Mac side, without root: the names of the cloud (certificate of the VM), a DNS server on 127.0.0.1
-// for the direct access, a TCP relay for the LAN. Only the files of /etc/resolver need root, once
+// Networking on the Mac side, without root: a DNS server on 127.0.0.1 for the direct access, a TCP relay
+// for the LAN. Only the files of /etc/resolver need root, once
 
 import Foundation
 #if canImport(Darwin)
@@ -198,12 +198,12 @@ func lanIP() -> String? {
 	return nil
 }
 
-// Domains from the names of a certificate: "*." removed, no IP, no name below another one. They end up in a root
+// Domains from the names shown by the VM: no IP, no name below another one. They end up in a root
 // command: only letters, digits, dots and dashes
 func domainsFrom(_ names: [String]) -> [String] {
 	var domains: [String] = []
 	for name in names {
-		let domain = (name.hasPrefix("*.") ? String(name.dropFirst(2)) : name).lowercased()
+		let domain = name.lowercased()
 		if domain.range(of: "^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]\\z", options: .regularExpression) != nil && !domains.contains(domain) {
 			domains.append(domain)
 		}

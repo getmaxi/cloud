@@ -104,6 +104,9 @@ enum Cli {
 				if maxi.phase == .downloading && maxi.total > 0 && isatty(1) == 1 {
 					let percent = Double(maxi.done) * 100 / Double(maxi.total)
 					print(String(format: "\r\u{1b}[K%.1f / %.1f GB (%.1f %%)", Double(maxi.done) / 1e9, Double(maxi.total) / 1e9, percent), terminator: "")
+					if !maxi.remaining.isEmpty {
+						print(", time remaining: \(maxi.remaining)", terminator: "")
+					}
 				}
 				try? await Task.sleep(nanoseconds: 500_000_000)
 			}
@@ -163,18 +166,19 @@ enum Cli {
 			fail(error.localizedDescription)
 		}
 		print("\nStarting the virtual machine (pid \(process.processIdentifier))")
-		for _ in 0..<100 {
+		for _ in 0..<300 {
 			if !process.isRunning {
 				print((try? String(contentsOf: log, encoding: .utf8)) ?? "")
 				fail("the virtual machine stopped, see \(maxi.console.path)")
 			}
-			if await PortProbe(maxi.ip, 443).run() {
+			if maxi.ready() {
+				await maxi.waitCloud()
 				addresses(maxi, lan: maxi.lan)
 				exit(0)
 			}
-			try? await Task.sleep(nanoseconds: 3_000_000_000)
+			try? await Task.sleep(nanoseconds: 1_000_000_000)
 		}
-		fail("no answer from https://\(maxi.ip) after 5 min, see \(maxi.console.path)")
+		fail("maxi.cloud is not ready after 5 min, see \(maxi.console.path)")
 	}
 
 	@MainActor
@@ -198,8 +202,8 @@ enum Cli {
 	@MainActor
 	private static func status(_ maxi: Maxi) async {
 		if let pid = maxi.runningPid() {
-			let ready = await PortProbe(maxi.ip, 443).run()
-			print("Running (pid \(pid)), https://\(maxi.ip)" + (ready ? "" : " does not answer yet"))
+			await maxi.readCloud()
+			print(maxi.ready() ? "Running (pid \(pid)), \(maxi.address)" : "Starting (pid \(pid))")
 		} else {
 			print("Not running")
 		}
@@ -214,7 +218,8 @@ enum Cli {
 	private static func direct(_ maxi: Maxi, _ mode: String) async {
 		guard mode == "on" || mode == "off" else { fail("--direct on or --direct off") }
 		let on = mode == "on"
-		let list = on ? await CertificateReader().domains(maxi.ip) : directDomains()
+		await maxi.readCloud()
+		let list = on ? maxi.domains : directDomains()
 		if list.isEmpty {
 			fail(on ? "the name of your cloud is not known: start maxi.cloud and finish its setup first" : "the direct access is not on")
 		}
@@ -240,9 +245,9 @@ enum Cli {
 			print("\nScan this QR code to go to your maxi.cloud from the local network:")
 			qrShow("https://\(ip)")
 			print("From the local network: https://\(ip)")
+			print("The browser warns about the certificate with this address: none is valid for an IP")
 		}
-		print("From this Mac: https://\(maxi.ip)")
-		print("The browser warns about the certificate until the setup is done: it is the one of the virtual machine")
+		print("From this Mac: \(maxi.address)")
 	}
 
 	private static func fail(_ text: String) -> Never {

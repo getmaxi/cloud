@@ -1,19 +1,76 @@
 // The window. Everything it does is in MaxiCloud.swift, shared with the command line
 
 import SwiftUI
+import Combine
+
+// slate-950 of the web site
+let slate950 = NSColor(srgbRed: 2 / 255, green: 6 / 255, blue: 24 / 255, alpha: 1)
+let white75 = Color.white.opacity(0.75)
+
+extension View {
+	func slate() -> some View {
+		return foregroundColor(.white).background(Color(nsColor: slate950)).preferredColorScheme(.dark)
+	}
+}
+
+// Messages of the VM, updated while it is open
+@MainActor
+struct ConsoleView: View {
+	let maxi: Maxi
+	@Environment(\.dismiss) private var dismiss
+	@State private var text = ""
+
+	var body: some View {
+		VStack(alignment: .leading, spacing: 14) {
+			Text("Console of the virtual machine").font(.headline)
+			ScrollViewReader { scroll in
+				ScrollView {
+					Text(text.isEmpty ? "Nothing yet: the virtual machine is not started." : text)
+						.font(.system(size: 11, design: .monospaced))
+						.foregroundColor(white75)
+						.textSelection(.enabled)
+						.frame(maxWidth: .infinity, alignment: .leading)
+					Color.clear.frame(height: 1).id("end")
+				}
+				.onChange(of: text) { _ in scroll.scrollTo("end") }
+			}
+			HStack {
+				Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([maxi.console]) }
+					.disabled(text.isEmpty)
+				Spacer()
+				Button("Close") { dismiss() }
+					.keyboardShortcut(.cancelAction)
+			}
+		}
+		.padding(20)
+		.frame(width: 800, height: 520)
+		.slate()
+		.task {
+			while !Task.isCancelled {
+				let new = maxi.consoleText()
+				if new != text {
+					text = new
+				}
+				try? await Task.sleep(nanoseconds: 1_000_000_000)
+			}
+		}
+	}
+}
 
 @MainActor
 struct ContentView: View {
 	@ObservedObject var maxi: Maxi
+	@Environment(\.openWindow) private var openWindow
 	@State private var showDirect = false
 	@State private var showFiles = false
+	@State private var showConsole = false
 
 	private func size(_ n: Int64) -> String {
 		return ByteCountFormatter.string(fromByteCount: n, countStyle: .file)
 	}
 
 	private func note(_ text: String) -> some View {
-		return Text(text).font(.callout).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+		return Text(text).font(.callout).foregroundColor(white75).fixedSize(horizontal: false, vertical: true)
 	}
 
 	private var stopped: Bool {
@@ -39,7 +96,14 @@ struct ContentView: View {
 			Text(maxi.status).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
 			if maxi.phase == .downloading && maxi.total > 0 {
 				ProgressView(value: Double(min(maxi.done, maxi.total)), total: Double(maxi.total))
-				note("\(size(maxi.done)) of \(size(maxi.total))")
+				HStack {
+					note("\(maxi.done * 100 / maxi.total)% (\(size(maxi.done)) of \(size(maxi.total)))")
+					Spacer()
+					if !maxi.remaining.isEmpty {
+						note("Estimated time remaining: \(maxi.remaining)")
+					}
+				}
+				.monospacedDigit()
 			} else if maxi.phase == .downloading || maxi.phase == .starting || maxi.phase == .stopping {
 				ProgressView().progressViewStyle(.linear)
 			}
@@ -67,7 +131,7 @@ struct ContentView: View {
 					Button("Stop") { Task { await maxi.stop() } }
 				}
 				Spacer()
-				Button("Console log") { NSWorkspace.shared.open(maxi.console) }
+				Button("Console") { showConsole = true }
 			}
 			if installed {
 				Divider()
@@ -79,22 +143,25 @@ struct ContentView: View {
 		}
 		.padding(20)
 		.frame(width: 580)
+		.slate()
 		.sheet(isPresented: $showDirect) { directSheet }
+		.sheet(isPresented: $showConsole) { ConsoleView(maxi: maxi) }
+		.onAppear { AppDelegate.openWindow = { openWindow(id: windowID) } }
 	}
 
 	@ViewBuilder private var access: some View {
 		HStack {
 			Text("Direct access on this Mac")
 			Spacer()
-			Button(maxi.direct.isEmpty ? "Turn on…" : "Turn off…") { showDirect = true }
-				.disabled(maxi.direct.isEmpty && maxi.domains.isEmpty)
+			Button(maxi.direct.isEmpty ? "Turn on…" : "Turn off…") {
+				showDirect = true
+			}
+			.disabled(maxi.direct.isEmpty && maxi.domains.isEmpty)
 		}
 		if !maxi.direct.isEmpty {
 			note("On: \(maxi.direct.joined(separator: ", ")) go straight to the virtual machine.")
-		} else if maxi.domains.isEmpty {
-			note("Available when maxi.cloud is running and its setup is done.")
 		} else {
-			note("Off: \(maxi.domains.joined(separator: ", ")) go through the internet, even from this Mac.")
+			note("Off: the name of your cloud goes through the internet, even from this Mac. Turn it on when the setup is done.")
 		}
 		Toggle("Reachable from the local network", isOn: Binding(get: { maxi.lan }, set: { maxi.setLan($0) }))
 		if maxi.lan {
@@ -108,7 +175,7 @@ struct ContentView: View {
 			ForEach(maxi.files, id: \.name) { file in
 				HStack(alignment: .firstTextBaseline) {
 					Text(file.name).font(.system(.callout, design: .monospaced))
-					Text(file.use).font(.callout).foregroundColor(.secondary)
+					Text(file.use).font(.callout).foregroundColor(white75)
 					Spacer()
 					Text(size(file.size)).font(.callout).monospacedDigit()
 				}
@@ -148,19 +215,67 @@ struct ContentView: View {
 		}
 		.padding(20)
 		.frame(width: 560)
+		.slate()
 	}
 }
 
-// The VM lives in this process: closing the window or quitting powers it off properly first
+let windowID = "main"
+
+// The VM lives in this process: closing the window only hides it, quitting powers the VM off properly first
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+	// Only SwiftUI can create its window again after it was closed: set by ContentView
+	static var openWindow: (() -> Void)?
+	private var tray: NSStatusItem?
+	private var phase: AnyCancellable?
+
 	func applicationDidFinishLaunching(_ notification: Notification) {
-		// --stop from a terminal
-		Cli.onSignals([SIGTERM]) { NSApp.terminate(nil) }
+		// --stop from a terminal. Not with terminate(), which an open sheet prevents
+		Cli.onSignals([SIGTERM]) { Task { await self.poweroff(); exit(0) } }
+		let tray = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+		tray.menu = NSMenu()
+		tray.menu?.delegate = self
+		self.tray = tray
+		phase = Maxi.shared.$phase.sink { [weak self] phase in self?.trayIcon(phase == .running) }
+	}
+
+	// Cloud in the menu bar: green when the VM is running, red when it is not
+	private func trayIcon(_ running: Bool) {
+		let text = running ? "maxi.cloud is running" : "maxi.cloud is not running"
+		let color = NSImage.SymbolConfiguration(paletteColors: [running ? .systemGreen : .systemRed])
+		tray?.button?.image = NSImage(systemSymbolName: "cloud.fill", accessibilityDescription: text)?.withSymbolConfiguration(color)
+		tray?.button?.toolTip = text
+	}
+
+	private var window: NSWindow? {
+		return NSApp.windows.first { $0.isVisible && $0.identifier?.rawValue.hasPrefix(windowID) == true }
+	}
+
+	// Each time the menu opens
+	func menuNeedsUpdate(_ menu: NSMenu) {
+		menu.removeAllItems()
+		menu.addItem(withTitle: window == nil ? "Show the window" : "Hide the window", action: #selector(toggleWindow), keyEquivalent: "").target = self
+	}
+
+	@objc private func toggleWindow() {
+		if let window = window {
+			window.close()
+			return
+		}
+		AppDelegate.openWindow?()
+		NSApp.activate(ignoringOtherApps: true)
+	}
+
+	private func poweroff() async {
+		await Maxi.shared.stop()
+		// Already stopping (Stop button): wait for the end
+		while Maxi.shared.vm != nil {
+			try? await Task.sleep(nanoseconds: 500_000_000)
+		}
 	}
 
 	func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-		return true
+		return false
 	}
 
 	func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -168,11 +283,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			return .terminateNow
 		}
 		Task { @MainActor in
-			await Maxi.shared.stop()
-			// Already stopping (Stop button): wait for the end
-			while Maxi.shared.vm != nil {
-				try? await Task.sleep(nanoseconds: 500_000_000)
-			}
+			await poweroff()
 			NSApp.reply(toApplicationShouldTerminate: true)
 		}
 		return .terminateLater
@@ -183,9 +294,10 @@ struct MaxiCloudApp: App {
 	@NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
 	var body: some Scene {
-		WindowGroup("maxi.cloud") {
+		Window("maxi.cloud", id: windowID) {
 			ContentView(maxi: Maxi.shared)
 		}
+		.windowStyle(.hiddenTitleBar)
 		.windowResizability(.contentSize)
 	}
 }

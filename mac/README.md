@@ -19,6 +19,8 @@ Think Netflix for Cloud & AI apps: **mAxI.cloud** is a curated catalog of **300+
 
 Window: open `MaxiCloud.app`. Terminal: `MaxiCloud.app/Contents/MacOS/MaxiCloud --start` (`--help` for the other options).
 
+Closing the window only hides it: maxi.cloud keeps running, with a cloud in the menu bar (green when it is running, red when it is not) to show the window again. Quit (Cmd-Q) powers it off.
+
 # What is changed on the Mac
 | Where | What | When |
 |-|-|-|

@@ -6,7 +6,6 @@
 
 import SwiftUI
 import Virtualization
-import Network
 import MachO
 
 // latest/maxi-full-arm64-latest.txt has the version to download, for <version>/maxi-full-arm64-<version>.img
@@ -109,40 +108,8 @@ final class Downloader: NSObject, URLSessionDataDelegate {
 	}
 }
 
-// One TCP connection, true if accepted within 3 s. Everything runs on the serial queue: a single answer
-final class PortProbe: @unchecked Sendable {
-	private let queue = DispatchQueue(label: "port")
-	private let connection: NWConnection
-	private var continuation: CheckedContinuation<Bool, Never>?
-
-	init(_ host: String, _ port: UInt16) {
-		connection = NWConnection(host: NWEndpoint.Host(host), port: NWEndpoint.Port(rawValue: port)!, using: .tcp)
-	}
-
-	func run() async -> Bool {
-		return await withCheckedContinuation { c in
-			queue.async {
-				self.continuation = c
-				self.connection.stateUpdateHandler = { state in
-					switch state {
-						case .ready: self.answer(true)
-						case .failed: self.answer(false)
-						default: break
-					}
-				}
-				self.connection.start(queue: self.queue)
-				self.queue.asyncAfter(deadline: .now() + 3) { self.answer(false) }
-			}
-		}
-	}
-
-	private func answer(_ open: Bool) {
-		continuation?.resume(returning: open)
-		continuation = nil
-		connection.stateUpdateHandler = nil
-		connection.cancel()
-	}
-}
+// Colors and cursor moves of the messages of the VM
+let escapes = "\u{1b}\\[[0-9;?!]*[a-zA-Z]|\r"
 
 struct FileUse {
 	let name: String
@@ -161,8 +128,12 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 	@Published var status = "Ready"
 	@Published var done: Int64 = 0
 	@Published var total: Int64 = 0
-	// Names of the cloud, empty before the setup, and those with the direct access
+	// Estimated time to the end of the download, "" when it is not known
+	@Published var remaining = ""
+	private var samples: [(time: Date, done: Int64)] = []
+	// Names of the cloud once its setup is done, the one to open once it answers, and those with the direct access
 	@Published var domains: [String] = []
+	@Published var cloud = ""
 	@Published var direct = directDomains()
 	@Published var warning = ""
 	@Published var files: [FileUse] = []
@@ -225,12 +196,13 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 			if lan {
 				relayStart()
 			}
-			status = "Starting maxi.cloud at https://\(ip)"
+			status = "Starting maxi.cloud"
 			let started = vm
 			let ready = await waitWeb()
+			await waitCloud()
 			guard vm != nil && vm === started && phase == .starting else { return }	// Stopped meanwhile
 			phase = .running
-			status = ready ? "Running at https://\(ip)" : "No answer from https://\(ip) after 5 min, see the console log"
+			status = ready ? "Running at \(address)" : "maxi.cloud is not ready after 5 min, see the console"
 			Task { await watch(started) }
 		} catch {
 			release()
@@ -247,6 +219,9 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 		phase = .downloading
 		try fm.createDirectory(at: dir, withIntermediateDirectories: true)
 		try lock()
+		try? fm.removeItem(at: console)
+		domains = []
+		cloud = ""
 		// No App Nap and no idle sleep during the download and the life of the VM
 		activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "maxi.cloud")
 		try await extract()
@@ -350,35 +325,69 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 		}
 	}
 
-	// The names of the cloud appear once it is set up
+	// Real use of the disk while it runs, and the name of the cloud when the setup ends
 	private func watch(_ started: VZVirtualMachine?) async {
 		while vm != nil && vm === started {
-			let found = await CertificateReader().domains(ip)
-			if !found.isEmpty && found != domains {
-				domains = found
-			}
 			refresh()
+			if cloud.isEmpty {
+				await readCloud()
+				if !cloud.isEmpty && phase == .running {
+					status = "Running at \(address)"
+				}
+			}
 			try? await Task.sleep(nanoseconds: 10_000_000_000)
 		}
 	}
 
+	// The VM shows the names on its console (cloud-name.service of the initramfs), the main one first. Without the direct
+	// access they go through the internet: the name is used once it answers
+	func readCloud() async {
+		domains = domainsFrom((consoleLine("My cloud is ") ?? "").components(separatedBy: " "))
+		guard let name = domains.first else { return }
+		if direct.contains(name) {
+			cloud = name
+		} else if await answers(name) {
+			cloud = name
+		}
+	}
+
+	// The VM needs some seconds to connect to the server of maxi.cloud. 30 s, then the IP is used
+	func waitCloud() async {
+		let end = Date() + 30
+		await readCloud()
+		while cloud.isEmpty && !domains.isEmpty && Date() < end {
+			try? await Task.sleep(nanoseconds: 1_000_000_000)
+			await readCloud()
+		}
+	}
+
+	private func answers(_ name: String) async -> Bool {
+		var request = URLRequest(url: URL(string: "https://\(name)/")!)
+		request.httpMethod = "HEAD"
+		request.timeoutInterval = 5
+		let session = URLSession(configuration: .ephemeral)
+		defer { session.finishTasksAndInvalidate() }
+		guard let (_, response) = try? await session.data(for: request) else { return false }
+		return ((response as? HTTPURLResponse)?.statusCode ?? 500) < 500
+	}
+
 	// All that maxi.cloud has on this Mac, with the real use of the disk
 	func refresh() {
-		let full: [(String, String)] = images(".img").map { ($0, "the system and all the apps, read-only") }
-		let parts: [(String, String)] = images(".img.part").map { ($0, "the same, download in progress") }
-		let uses: [(String, String)] = full + parts + [
-			("storage.ext4", "your data and settings, 4 GB at most"),
-			("Image", "Linux kernel"),
-			("initramfs.cpio.gz", "Linux startup"),
-			("console.log", "messages of the virtual machine"),
-			("maxi.log", "messages of this program in the background"),
-			("lan.on", "local network access is on"),
-			("vm.lock", "prevents two virtual machines on the same data"),
-		]
 		var list: [FileUse] = []
-		for (name, use) in uses where exists(name) {
+		var other: Int64 = 0
+		for name in ((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []).sorted() {
 			let values = try? dir.appendingPathComponent(name).resourceValues(forKeys: [.totalFileAllocatedSizeKey])
-			list.append(FileUse(name: name, use: use, size: Int64(values?.totalFileAllocatedSize ?? 0)))
+			let size = Int64(values?.totalFileAllocatedSize ?? 0)
+			if name.hasPrefix(imagePrefix) {
+				list.append(FileUse(name: name, use: name.hasSuffix(".part") ? "download in progress" : "the system and all the apps", size: size))
+			} else if name == "storage.ext4" {
+				list.append(FileUse(name: name, use: "your data and settings, 4 GB at most", size: size))
+			} else {
+				other += size
+			}
+		}
+		if other > 0 {
+			list.append(FileUse(name: "Other required files", use: "Linux kernel, messages", size: other))
 		}
 		direct = directDomains()
 		for domain in direct {
@@ -433,10 +442,34 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 		activity = nil
 	}
 
-	// By name with the direct access: valid certificate
+	// By name after the setup: valid certificate. By IP before, http: no certificate is valid for an IP, and this does
+	// not leave the Mac
+	var address: String {
+		return cloud.isEmpty ? "http://\(ip)" : "https://\(cloud)"
+	}
+
 	func openBrowser() {
-		let host = domains.first { direct.contains($0) } ?? ip
-		NSWorkspace.shared.open(URL(string: "https://\(host)/")!)
+		NSWorkspace.shared.open(URL(string: address + "/")!)
+	}
+
+	// Messages of the VM without the colors and the empty lines
+	func consoleText() -> String {
+		guard let data = try? Data(contentsOf: console) else { return "" }
+		let text = String(decoding: data.suffix(200_000), as: UTF8.self).replacingOccurrences(of: escapes, with: "", options: .regularExpression)
+		return text.split(separator: "\n").filter { !$0.allSatisfy { $0 == " " } }.joined(separator: "\n")
+	}
+
+	// What follows start in its last line of the console
+	private func consoleLine(_ start: String) -> String? {
+		guard let data = try? Data(contentsOf: console) else { return nil }
+		let text = String(decoding: data, as: UTF8.self)
+		guard let range = text.range(of: start, options: .backwards) else { return nil }
+		return text[range.upperBound...].components(separatedBy: .newlines)[0]
+	}
+
+	// The VM shows this with its login, once its services are started
+	func ready() -> Bool {
+		return consoleLine("My IP address is") != nil
 	}
 
 	// Version of the image to download
@@ -495,6 +528,7 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 			try? fm.removeItem(at: part)
 		}
 		total = size
+		defer { remaining = "" }
 		var tries = 0
 		while true {
 			let offset = fileSize(part) ?? 0
@@ -503,9 +537,11 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 				break
 			}
 			status = label
+			samples = []
+			remaining = ""
 			do {
 				try await Downloader().run(url: url, part: part, offset: offset) { n in
-					Task { @MainActor in Maxi.shared.done = n }
+					Task { @MainActor in Maxi.shared.progressed(n) }
 				}
 				if fileSize(part) == size {
 					break
@@ -522,6 +558,23 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 			try await Task.sleep(nanoseconds: 10_000_000_000)
 		}
 		try fm.moveItem(at: part, to: file)
+	}
+
+	// Time to the end, from the speed of the last 30 s
+	private func progressed(_ n: Int64) {
+		done = n
+		let now = Date()
+		if let last = samples.last, now.timeIntervalSince(last.time) < 1 {
+			return
+		}
+		samples.append((now, n))
+		samples.removeAll { now.timeIntervalSince($0.time) > 30 }
+		refresh()
+		let time = now.timeIntervalSince(samples[0].time)
+		let bytes = n - samples[0].done
+		guard time >= 3 && bytes > 0 else { return }
+		let left = Int(Double(total - n) * time / Double(bytes))
+		remaining = left >= 3600 ? "\(left / 3600)h \(left % 3600 / 60)m" : "\(left / 60)m \(left % 60)s"
 	}
 
 	// payload.tar.xz, put in the executable by build.sh: Image, initramfs.cpio.gz and storage.ext4 (only the first time)
@@ -607,14 +660,14 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 		}
 	}
 
-	// The web server of the VM is up: port 443 accepts a connection (5 min)
+	// 5 min. On the console and not with a connection, for which macOS would ask the user to allow the local network
 	private func waitWeb() async -> Bool {
-		for _ in 0..<100 {
+		for _ in 0..<300 {
 			guard vm != nil else { return false }
-			if await PortProbe(ip, 443).run() {
+			if ready() {
 				return true
 			}
-			try? await Task.sleep(nanoseconds: 3_000_000_000)
+			try? await Task.sleep(nanoseconds: 1_000_000_000)
 		}
 		return false
 	}
@@ -659,7 +712,7 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 	}
 
 	nonisolated func guestDidStop(_ virtualMachine: VZVirtualMachine) {
-		Task { @MainActor in self.stopped("The virtual machine stopped, see the console log if this is not expected") }
+		Task { @MainActor in self.stopped("The virtual machine stopped, see the console if this is not expected") }
 	}
 
 	nonisolated func virtualMachine(_ virtualMachine: VZVirtualMachine, didStopWithError error: Error) {
