@@ -1,6 +1,6 @@
 <?php
 // The only error page of the modules. Apache2 is about to answer an error (ErrorDocument): first checks that it isn't because the
-// module sleeps: its image missing or not mounted (403, 404), its services or container stopped (503). Then wakes it and shows the
+// module sleeps: its image missing or not mounted (403, 404, or 500: its FallbackResource is missing too), its services or container stopped (503). Then wakes it and shows the
 // starting page, which opens the module once it is ready. Else the error is the module's own: shown.
 // Also included by the pages of some modules (reset/<name>.sh) which found their server stopped, and /_app_/starting.php (setup)
 $module = $_GET["m"] ?? "";
@@ -78,7 +78,7 @@ function asleep($modulesDefault, $list, $module, $error) {
 
 $list = [$module];
 closure($modulesDefault, $module, $list);
-if (!$setup && !($granted && in_array($error, [403, 404, 503]) && asleep($modulesDefault, $list, $module, $error))) {
+if (!$setup && !($granted && in_array($error, [403, 404, 500, 503]) && asleep($modulesDefault, $list, $module, $error))) {
 ?>
 <html>
 <body>

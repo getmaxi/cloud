@@ -882,7 +882,7 @@ if (PHP_SAPI === "cli" && realpath($_SERVER["SCRIPT_FILENAME"]) === realpath(__F
 		tests($argv[1]);
 	else {
 		tests("claude");
-		//tests("codex");
+		tests("codex");
 		//tests("openai");
 		if ($provider == "") //Device
 			tests("maxi");

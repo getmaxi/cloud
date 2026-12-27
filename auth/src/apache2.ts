@@ -113,7 +113,7 @@ function header(_core_): string {
 		"\tErrorDocument 403 /_app_/error.php?m=$1&e=403",
 		"\tErrorDocument 404 /_app_/error.php?m=$1&e=404",
 		"\tErrorDocument 429 /_app_/error.php?e=429",
-		"\tErrorDocument 500 /_app_/error.php?e=500",
+		"\tErrorDocument 500 /_app_/error.php?m=$1&e=500",
 		"\tErrorDocument 501 /_app_/error.php?e=501",
 		"\tErrorDocument 502 /_app_/error.php?e=502",
 		"\tErrorDocument 503 /_app_/error.php?m=$1&e=503",
