@@ -304,6 +304,24 @@ struct MaxiCloudApp: App {
 		}
 		.windowStyle(.hiddenTitleBar)
 		.windowResizability(.contentSize)
+		.commands {
+			CommandGroup(replacing: .appInfo) {
+				Button("About maxi.cloud") { about() }
+			}
+		}
+	}
+
+	// Standard panel of macOS. Its own line "Version 1.0 (1)" is replaced by the credits: app, and image once it is downloaded
+	private func about() {
+		var text = "MacOS App: \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")"
+		if let image = Maxi.shared.image {
+			text += "\nSystem: \(image.dropFirst(imagePrefix.count).dropLast(".img".count))"
+		}
+		let style = NSMutableParagraphStyle()
+		style.alignment = .center
+		let credits = NSAttributedString(string: text, attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.labelColor, .paragraphStyle: style])
+		NSApp.orderFrontStandardAboutPanel(options: [.applicationVersion: "", .version: "", .credits: credits])
+		NSApp.activate(ignoringOtherApps: true)
 	}
 }
 
