@@ -1,0 +1,72 @@
+{
+	"module": "forgejo",
+	"name": "Forgejo",
+	"title": "Community Git Forge",
+	"category": "Developer",
+	"version": "v17.0.5",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "",
+	"description": "Git forge.",
+	"hero": "a village forge where glowing branches are hammered into software. communal, sturdy, warm",
+	"keywords": [
+		"ci",
+		"code",
+		"collaboration",
+		"forge",
+		"git",
+		"issue",
+		"repository"
+	],
+	"proprietary": [
+		"GitHub",
+		"GitLab"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/user/login",
+					"form": "form[method=post]",
+					"arg1": "input[name=user_name]",
+					"arg2": "input[name=password]",
+					"arg3": "button.ui.primary.button",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/user/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/user/login"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9706,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8306,
+				"path": "/"
+			}
+		],
+		"services": [
+			"forgejo"
+		]
+	}
+}
