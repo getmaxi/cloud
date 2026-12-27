@@ -1,0 +1,80 @@
+{
+	"module": "reactiveresume",
+	"name": "Reactive Resume",
+	"title": "Resume Builder",
+	"category": "Productivity",
+	"version": "v6.1.3",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "reactive-resume/reactive-resume",
+	"description": "Resume builder with AI.",
+	"hero": "a resume sheet lighting up and assembling itself in front of a door that opens. hopeful, polished, ambitious",
+	"keywords": [
+		"career",
+		"curriculum",
+		"job",
+		"pdf",
+		"resume",
+		"template",
+		"writing"
+	],
+	"proprietary": [
+		"Canva",
+		"Resume.io",
+		"Zety"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline: allowed on the login page only\n\tHeader edit* Content-Security-Policy \"'(nonce|sha256)-[^']*'|'strict-dynamic'\" \"\" \"expr=%{REQUEST_URI} =~ m#^/auth/login$#\"\n\tHeader edit* Content-Security-Policy \"(script-src(-elem)?) \" \"$1 'unsafe-inline' \" \"expr=%{REQUEST_URI} =~ m#^/auth/login$#\"",
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/auth/login",
+					"form": "form",
+					"arg1": "input[name=identifier],input[autocomplete*=username]",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/auth/sign-in/email",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/auth/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/auth/login",
+		"localPort": 9769,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8337,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"reactiveresume"
+		]
+	}
+}
