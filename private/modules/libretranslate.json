@@ -1,0 +1,46 @@
+{
+	"module": "libretranslate",
+	"name": "LibreTranslate",
+	"title": "Offline Translation",
+	"category": "Utils",
+	"version": "v1.11.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "LibreTranslate/LibreTranslate",
+	"description": "Offline translation API and web page.",
+	"hero": "a parrot library where every book whispers in another language. worldly, private, warm",
+	"keywords": [
+		"api",
+		"document",
+		"language",
+		"offline",
+		"text",
+		"translation"
+	],
+	"proprietary": [
+		"DeepL",
+		"Google Translate"
+	],
+	"default": {
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9790,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8357,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"libretranslate"
+		]
+	}
+}
