@@ -1,0 +1,33 @@
+{
+	"module": "opengym",
+	"name": "openGym",
+	"title": "Workout Tracker",
+	"category": "Personal",
+	"version": "v1.4.7",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "DuarteSantos8/openGym",
+	"description": "Workout tracker, works offline.",
+	"hero": "a barbell loaded with glowing progress charts in an empty morning gym. strong, disciplined, free",
+	"keywords": [
+		"exercise",
+		"fitness",
+		"gym",
+		"progress",
+		"strength",
+		"training",
+		"workout"
+	],
+	"proprietary": [
+		"Fitbod",
+		"Hevy",
+		"Strong"
+	],
+	"default": {
+		"localPort": 9630,
+		"permissions": [],
+		"separateSquashfs": true
+	}
+}
