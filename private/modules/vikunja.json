@@ -1,0 +1,87 @@
+{
+	"module": "vikunja",
+	"name": "Vikunja",
+	"title": "To-Do Lists",
+	"category": "Productivity",
+	"version": "v2.9.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "go-vikunja/vikunja",
+	"description": "To-do lists (Todoist alternative).",
+	"hero": "a gentle llama carrying a finished checklist up the Andes. organized, cheerful, light",
+	"keywords": [
+		"gantt",
+		"kanban",
+		"list",
+		"project",
+		"reminder",
+		"task",
+		"todo"
+	],
+	"proprietary": [
+		"Microsoft To Do",
+		"Todoist"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/",
+					"form": "form",
+					"arg1": "input[id=username]",
+					"arg2": "input[id=password]",
+					"arg3": "button[type=button].is-primary,button[type=button].button.has-no-shadow+button,label+button",
+					"val1": 0,
+					"val2": 2
+				},
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "input[id=username]",
+					"arg2": "input[id=password]",
+					"arg3": "button[type=button].is-primary,button[type=button].button.has-no-shadow+button,label+button",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/v2/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/$",
+			"^/login$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9710,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8310,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8310,
+				"path": "/api/v2/ws"
+			}
+		],
+		"services": [
+			"vikunja"
+		]
+	}
+}
