@@ -1,0 +1,79 @@
+{
+	"module": "weblate",
+	"name": "Weblate",
+	"title": "Translation Management",
+	"category": "Developer",
+	"version": "2026.12.2",
+	"installMethod": "pip",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "WeblateOrg/weblate",
+	"description": "Translation management.",
+	"hero": "weaving threads of many alphabets into one fabric. multilingual, collective, precise",
+	"keywords": [
+		"community",
+		"git",
+		"language",
+		"localization",
+		"software",
+		"translation"
+	],
+	"proprietary": [
+		"Crowdin",
+		"Lokalise"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline: login page only\n\tHeader edit Content-Security-Policy \"script-src \" \"script-src 'unsafe-inline' \" \"expr=%{REQUEST_URI} =~ m#^/accounts/login/#\"\n\tProxyPass /static/ !\n\tAlias /static/ /disk/admin/modules/weblate/cache/static/\n\t<Directory /disk/admin/modules/weblate/cache/static/>\n\t\tRequire all granted\n\t</Directory>",
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/accounts/login/",
+					"form": "form:has(input[name=password])",
+					"arg1": "input[name=username]",
+					"arg2": "input[name=password]",
+					"arg3": "form:has(input[name=password]) input[type=submit],form:has(input[name=password]) button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/accounts/login/",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/accounts/login/$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/accounts/login/",
+		"localPort": 9757,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8324,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"weblate"
+		]
+	}
+}
