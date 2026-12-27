@@ -1,0 +1,73 @@
+{
+	"module": "opencloud",
+	"name": "OpenCloud",
+	"title": "Light Cloud Files",
+	"category": "Collaboration",
+	"version": "v9.3.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "opencloud-eu/opencloud",
+	"description": "File sync and share, no database.",
+	"hero": "an open sky with a few light clouds carrying folders. airy, sovereign, fast",
+	"keywords": [
+		"cloud",
+		"files",
+		"sharing",
+		"spaces",
+		"storage",
+		"sync"
+	],
+	"proprietary": [
+		"Dropbox",
+		"Google Drive"
+	],
+	"default": {
+		"addConfigBegin": "# OpenCloud checks the tokens with its own identity provider at its public address, without the cookie of the box\n\t<LocationMatch \"^/(.well-known/openid-configuration|konnect/v1/(jwks.json|userinfo))$\">\n\t\tRequire all granted\n\t</LocationMatch>",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/signin/v1/identifier",
+					"form": "form",
+					"arg1": "input[id=oc-login-username]",
+					"arg2": "input[id=oc-login-password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/signin/v1/identifier/_/logon",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/signin"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"homepage": "/files/",
+		"localPort": 9721,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8320,
+				"path": "/"
+			}
+		],
+		"services": [
+			"opencloud"
+		]
+	}
+}
