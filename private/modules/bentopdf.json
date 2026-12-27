@@ -1,0 +1,36 @@
+{
+	"module": "bentopdf",
+	"name": "BentoPDF",
+	"title": "Browser PDF Tools",
+	"category": "Productivity",
+	"version": "v2.8.12",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "alam00000/bentopdf",
+	"description": "PDF tools running in the browser.",
+	"hero": "a lacquered bento box whose compartments hold neatly cut PDF pages. precise, fresh, delicious",
+	"keywords": [
+		"compress",
+		"convert",
+		"edit",
+		"merge",
+		"pdf",
+		"privacy",
+		"split"
+	],
+	"proprietary": [
+		"Adobe Acrobat",
+		"Smallpdf"
+	],
+	"default": {
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9723,
+		"permissions": [
+			"user"
+		],
+		"separateSquashfs": true
+	}
+}
