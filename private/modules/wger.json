@@ -1,0 +1,79 @@
+{
+	"module": "wger",
+	"name": "wger",
+	"title": "Fitness & Nutrition",
+	"category": "Personal",
+	"version": "2.7",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "wger-project/wger",
+	"description": "Workouts and nutrition.",
+	"hero": "a training notebook with weights and vegetables on the page. healthy, balanced, methodical",
+	"keywords": [
+		"diet",
+		"exercise",
+		"fitness",
+		"nutrition",
+		"training",
+		"weight",
+		"workout"
+	],
+	"proprietary": [
+		"Fitbod",
+		"MyFitnessPal"
+	],
+	"default": {
+		"addConfigBegin": "ProxyPass /static/ !\n\tAlias /static/ /usr/local/modules/wger/static.root/\n\t<Directory /usr/local/modules/wger/static.root/>\n\t\tRequire all granted\n\t</Directory>\n\tProxyPass /media/ !\n\tAlias /media/ /disk/admin/modules/wger/media/\n\t<Directory /disk/admin/modules/wger/media/>\n\t\tRequire AppModulePermission user\n\t</Directory>",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/en/user/login",
+					"form": "form",
+					"arg1": "input[name=username],input[name=login]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit],input[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/en/user/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/en/user/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/en/user/login",
+		"localPort": 9756,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8323,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"wger"
+		]
+	}
+}
