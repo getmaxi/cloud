@@ -1,0 +1,66 @@
+{
+	"module": "freescout",
+	"name": "FreeScout",
+	"title": "Shared Mailbox",
+	"category": "Productivity",
+	"version": "1.8.256",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "MySQL",
+	"github": "freescout-help-desk/freescout",
+	"description": "Shared mailbox helpdesk.",
+	"hero": "a scout delivering letters to the right tent of the camp. light, helpful, reliable",
+	"keywords": [
+		"email",
+		"helpdesk",
+		"mailbox",
+		"support",
+		"team",
+		"ticket"
+	],
+	"proprietary": [
+		"Help Scout",
+		"Zendesk"
+	],
+	"default": {
+		"addConfigBegin": "# r->uri of the login page and of its POST kept for the autologin of mod_app\n\tAliasMatch ^/login$ /usr/local/modules/freescout/public/index.php",
+		"addLineInDirectory": "AllowOverride All",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "input[name=email]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/login",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"postfix",
+			"php"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"localPort": 9733,
+		"path": "/usr/local/modules/freescout/public",
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true
+	}
+}
