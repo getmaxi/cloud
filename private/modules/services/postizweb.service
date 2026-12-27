@@ -1,0 +1,26 @@
+[Unit]
+Description=Postiz web app
+After=network.target postiz.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+SuccessExitStatus=143
+User=admin
+WorkingDirectory=/usr/local/modules/postiz/apps/frontend
+EnvironmentFile=/disk/admin/modules/postiz/env
+BindPaths=/disk/admin/modules/postiz/nextcache:/usr/local/modules/postiz/apps/frontend/.next/cache
+# Its port opens when the api answers: the starting page of the box waits for both
+TimeoutStartSec=300
+ExecStartPre=/bin/sh -c 'for I in $$(seq 240); do curl -s -o /dev/null http://127.0.0.1:8404/ && exit 0; sleep 1; done; exit 1'
+ExecStart=/usr/local/bin/node ../../node_modules/next/dist/bin/next start -H 127.0.0.1 -p 8405
+
+[Install]
+WantedBy=multi-user.target

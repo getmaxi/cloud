@@ -1,0 +1,90 @@
+{
+	"module": "postiz",
+	"name": "Postiz",
+	"title": "Social Media Scheduler",
+	"category": "Productivity",
+	"version": "v2.31.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "gitroomhq/postiz-app",
+	"description": "Social media scheduling with AI.",
+	"hero": "a conductor sending colorful post cards into many social windows at the same second. rhythmic, modern, creative",
+	"keywords": [
+		"analytics",
+		"calendar",
+		"content",
+		"marketing",
+		"media",
+		"publishing",
+		"scheduling",
+		"social"
+	],
+	"proprietary": [
+		"Buffer",
+		"Hootsuite",
+		"Later"
+	],
+	"default": {
+		"addConfigBegin": "# The uploads, before the proxy of /\n\tProxyPass /uploads !\n\tAlias /uploads /disk/admin/modules/postiz/uploads\n\t<Directory /disk/admin/modules/postiz/uploads>\n\t\tAllowOverride None\n\t\tphp_admin_flag engine off\n\t\tHeader always set X-Content-Type-Options \"nosniff\"\n\t\tHeader always set Content-Security-Policy \"default-src 'none'; img-src 'self'; media-src 'self'; frame-ancestors 'none'; sandbox\"\n\t\tRequire all granted\n\t</Directory>",
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/auth/login",
+					"form": "form",
+					"arg1": "input[name=email]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/auth/login",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/auth/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis"
+		],
+		"enabled": true,
+		"homepage": "/auth/login",
+		"localPort": 9637,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8404,
+				"path": "/api/",
+				"path2": "/"
+			},
+			{
+				"type": "http",
+				"port": 8405,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"postiztemporal",
+			"postiz",
+			"postizworker",
+			"postizweb"
+		]
+	}
+}

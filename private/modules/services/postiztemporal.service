@@ -1,0 +1,21 @@
+[Unit]
+Description=Postiz workflows (Temporal)
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/disk/admin/modules/postiz/temporal
+EnvironmentFile=/disk/admin/modules/postiz/env
+ExecStart=/usr/local/modules/postiz/temporal/temporal-server --config-file /disk/admin/modules/postiz/temporal/config/box.yaml --allow-no-auth start
+
+[Install]
+WantedBy=multi-user.target
