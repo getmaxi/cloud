@@ -1,0 +1,85 @@
+{
+	"module": "activepieces",
+	"name": "Activepieces",
+	"title": "AI Automation",
+	"category": "Collaboration",
+	"version": "0.95.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "activepieces/activepieces",
+	"description": "No-code automation with AI agents.",
+	"hero": "purple puzzle pieces clicking together into a self-moving machine. playful, clever, tireless",
+	"keywords": [
+		"agent",
+		"automation",
+		"integration",
+		"nocode",
+		"trigger",
+		"workflow"
+	],
+	"proprietary": [
+		"Make",
+		"Zapier"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline: allowed on the login page only\n\tHeader edit* Content-Security-Policy \"'(nonce|sha256)-[^']*'|'strict-dynamic'\" \"\" \"expr=%{REQUEST_URI} =~ m#^/sign-in$#\"\n\tHeader edit* Content-Security-Policy \"(script-src(-elem)?) \" \"$1 'unsafe-inline' \" \"expr=%{REQUEST_URI} =~ m#^/sign-in$#\"",
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/sign-in",
+					"form": "form",
+					"arg1": "#email",
+					"arg2": "#password",
+					"arg3": "button:not([type])",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/v1/authentication/sign-in",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/sign-in$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/sign-in",
+		"localPort": 9801,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8369,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8369,
+				"path": "/api/socket.io"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"activepieces",
+			"activepiecesworker"
+		]
+	}
+}
