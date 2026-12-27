@@ -1,0 +1,71 @@
+{
+	"module": "technitium",
+	"name": "Technitium DNS",
+	"title": "DNS & Ad Blocking",
+	"category": "Server",
+	"version": "v15.6.2",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "TechnitiumSoftware/DnsServer",
+	"description": "DNS server with ad blocking.",
+	"hero": "a switchboard operator routing names and unplugging noisy ads. precise, sovereign, technical",
+	"keywords": [
+		"ads",
+		"blocking",
+		"dns",
+		"network",
+		"privacy",
+		"resolver"
+	],
+	"proprietary": [
+		"Cisco Umbrella",
+		"NextDNS"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/",
+					"form": "body",
+					"arg1": "input[id=txtUser]",
+					"arg2": "input[id=txtPass]",
+					"arg3": "button[id=btnLogin]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/user/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9718,
+		"permissions": [],
+		"permissionsPublicForbidden": true,
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8317,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"technitium"
+		]
+	}
+}
