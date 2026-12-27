@@ -1,0 +1,97 @@
+{
+	"module": "docmost",
+	"name": "Docmost",
+	"title": "Team Wiki",
+	"category": "Knowledge",
+	"version": "v0.98.2",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "docmost/docmost",
+	"description": "Team wiki (Confluence alternative).",
+	"hero": "a round table where many hands write the same luminous page. collaborative, clean, calm",
+	"keywords": [
+		"collaboration",
+		"documentation",
+		"editing",
+		"knowledge",
+		"space",
+		"team",
+		"wiki"
+	],
+	"proprietary": [
+		"Confluence",
+		"Notion"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "input[placeholder*=\"@\"]",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				},
+				{
+					"url": "/",
+					"form": "form",
+					"arg1": "input[placeholder*=\"@\"]",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/auth/login",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/(login)?$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/login",
+		"localPort": 9760,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8327,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8327,
+				"path": "/socket.io"
+			},
+			{
+				"type": "ws",
+				"port": 8327,
+				"path": "/collab"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"docmost"
+		]
+	}
+}
