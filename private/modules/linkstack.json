@@ -1,0 +1,64 @@
+{
+	"module": "linkstack",
+	"name": "LinkStack",
+	"title": "Personal Link Page",
+	"category": "Personal",
+	"version": "v4.8.8",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "LinkStackOrg/LinkStack",
+	"description": "Personal link page (Linktree alternative).",
+	"hero": "a stack of colorful link cards balanced on a fingertip. personal, bright, compact",
+	"keywords": [
+		"biography",
+		"landing",
+		"link",
+		"page",
+		"profile",
+		"social"
+	],
+	"proprietary": [
+		"Linktree"
+	],
+	"default": {
+		"addLineInDirectory": "AllowOverride All",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/index.php",
+					"form": "form[action*=login]",
+					"arg1": "input[name=email]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/index.php",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"config": true,
+		"dependencies": [
+			"mysql",
+			"postfix",
+			"php"
+		],
+		"enabled": true,
+		"followSymLinks": true,
+		"homepage": "/login",
+		"localPort": 9741,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true
+	}
+}
