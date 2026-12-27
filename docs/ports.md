@@ -261,7 +261,7 @@ Other apps ports (not reverse proxied):
 
 ### Outgoing ports
 
-This is the list of outgoing ports on a device. The public ports `19XXn` of a cloud are not outgoing ports of the device: they listen on server.maxi.cloud (frps) and reach the device through the frp connection on 7000.
+This is the list of outgoing ports on a device. The public ports `C+n` of a cloud (10000 + cloud ID × 5 + n) are not outgoing ports of the device: they listen on server.maxi.cloud (frps) and reach the device through the frp connection on 7000.
 
 |Port|App|Destination|Protocol|Comment|
 |-|-|-|-|-|
@@ -284,21 +284,21 @@ maxi.cloud and www.maxi.cloud are 209.188.18.154. server.maxi.cloud is 209.188.1
 |**7500**|209.188.18.154|frps|http|Dashboard and Prometheus metrics (`webServer`)|
 |**53**|0.0.0.0|bind9|dns|Zone maxi.cloud (table records)|
 |**8123**|127.0.0.1|haproxy-maxi.socket|text|Rebuild of the HAProxy config, called by setup-create-cloud.json and delete.json|
-|**25**|209.188.18.155|postfix|smtp|MX of the clouds, relays to 19XX1 (transport table)|
+|**25**|209.188.18.155|postfix|smtp|MX of the clouds, relays to C+1 (transport table)|
 |**80**|209.188.18.155|frps|http|`vhostHTTPPort`, Host → cloud|
 |**443**|209.188.18.155|frps|https|`vhostHTTPSPort`, SNI → cloud|
-|**465**|209.188.18.155|haproxy|smtps|SNI (`smtp.<fqdn>`) → frps 19XX4|
+|**465**|209.188.18.155|haproxy|smtps|SNI (`smtp.<fqdn>`) → frps C+4|
 |**466**|209.188.18.155|postfix|smtp|Relay of the outgoing mails of the clouds (SASL)|
-|**993**|209.188.18.155|haproxy|imaps|SNI (`imap.<fqdn>`) → frps 19XX3|
-|**995**|209.188.18.155|haproxy|pop3s|SNI (`pop3.<fqdn>`) → frps 19XX5|
+|**993**|209.188.18.155|haproxy|imaps|SNI (`imap.<fqdn>`) → frps C+3|
+|**995**|209.188.18.155|haproxy|pop3s|SNI (`pop3.<fqdn>`) → frps C+5|
 |**7000**|209.188.18.155|frps|frp|`bindPort`, connections of the frpc of the devices|
-|**19XX1**|209.188.18.155|frps|smtp|Port 25 of the cloud, used by postfix only (scenario hardware)|
-|**19XX2**|209.188.18.155|frps|ssh|Port 22 of the cloud, public|
-|**19XX3**|209.188.18.155|frps|imaps|Port 993 of the cloud, behind haproxy|
-|**19XX4**|209.188.18.155|frps|smtps|Port 465 of the cloud, behind haproxy|
-|**19XX5**|209.188.18.155|frps|pop3s|Port 995 of the cloud, behind haproxy|
+|**C+1**|209.188.18.155|frps|smtp|Port 25 of the cloud, used by postfix only (scenario hardware)|
+|**C+2**|209.188.18.155|frps|ssh|Port 22 of the cloud, public|
+|**C+3**|209.188.18.155|frps|imaps|Port 993 of the cloud, behind haproxy|
+|**C+4**|209.188.18.155|frps|smtps|Port 465 of the cloud, behind haproxy|
+|**C+5**|209.188.18.155|frps|pop3s|Port 995 of the cloud, behind haproxy|
 
-`19XXn` = 19000 + cloud ID × 10 + n, given by setup-create-cloud.json (`remotePort` of the frp protocols).
+`C+n` = 10000 + cloud ID × 5 + n (n from 1 to 5), given by setup-create-cloud.json (`remotePort` of the frp protocols). The highest cloud ID is 9998 (port 59995). From cloud ID 4553, the ports enter the default outgoing range of Linux (32768-60999): set `net.ipv4.ip_local_port_range` to `60000 65535` before. n starts at 1 because 0 would clash with the fc-wake ports of a cloudip server (10025, 10080...).
 
 # Used listening ports on a cloudip server (scenario headless server)
 
@@ -317,8 +317,8 @@ maxi.cloud and www.maxi.cloud are 209.188.18.154. server.maxi.cloud is 209.188.1
 |**10465**|127.0.0.1|socat (fc-wake)|tcp|Backup servers of HAProxy: wake a suspended cloud VM and relay the first connection|
 |**10993**|127.0.0.1|socat (fc-wake)|tcp|Backup servers of HAProxy: wake a suspended cloud VM and relay the first connection|
 |**10995**|127.0.0.1|socat (fc-wake)|tcp|Backup servers of HAProxy: wake a suspended cloud VM and relay the first connection|
-|**19XX1**|0.0.0.0|haproxy|smtp|Port 25 of the cloud VM, from server.maxi.cloud only|
-|**19XX2**|0.0.0.0|haproxy|ssh|Port 22 of the cloud VM|
+|**C+1**|0.0.0.0|haproxy|smtp|Port 25 of the cloud VM, from server.maxi.cloud only|
+|**C+2**|0.0.0.0|haproxy|ssh|Port 22 of the cloud VM|
 
 
 # Traffic paths
@@ -327,13 +327,13 @@ These are the interesting traffic paths from and to the Internet:
 
 ### Internet -> hardware (scenario hardware)
 
-- 19XX2: frps  -(server)/(hardware)->  frpc (22) -> ssh
-- 25: postfix -> frps (19XX1)  -(server)/(hardware)->  frpc (25) -> postfix
+- C+2: frps  -(server)/(hardware)->  frpc (22) -> ssh
+- 25: postfix -> frps (C+1)  -(server)/(hardware)->  frpc (25) -> postfix
 - 80: frps  -(server)/(hardware)->  frpc (80) -> apache2
 - 443: frps  -(server)/(hardware)->  frpc (443) -> apache2
-- 465: haproxy -> frps (19XX4)  -(server)/(hardware)->  frpc (465) -> postfix
-- 993: haproxy -> frps (19XX3)  -(server)/(hardware)->  frpc (993) -> dovecot
-- 995: haproxy -> frps (19XX5)  -(server)/(hardware)->  frpc (995) -> dovecot
+- 465: haproxy -> frps (C+4)  -(server)/(hardware)->  frpc (465) -> postfix
+- 993: haproxy -> frps (C+3)  -(server)/(hardware)->  frpc (993) -> dovecot
+- 995: haproxy -> frps (C+5)  -(server)/(hardware)->  frpc (995) -> dovecot
 
 ### hardware -> outside (scenario hardware)
 
@@ -345,8 +345,8 @@ The DNS records of the cloud point to the cloudip server, except `mail.*` (MX) w
 
 Addresses of a cloud, in both scenarios: `10.<cloud ID / 256>.<cloud ID % 256>.x`, `.1` for the cloud itself (the hardware in scenario hardware, the cloud VM in scenario headless server) and `.<containerID>` (2 to 254) for the VMs of its apps. Each VM has a tap `fc<cloud ID>-<x>` on the host, which is also its gateway (169.254.0.1). In scenario headless server, the nft table `inet maxi` of the cloudip server only lets a VM talk to its own cloud and to the Internet.
 
-- 19XX2: haproxy  -(cloudip)/(cloud VM)->  ssh (22)
-- 25: postfix -(server)/(cloudip)-> haproxy (19XX1, server.maxi.cloud only) -> postfix (25)
+- C+2: haproxy  -(cloudip)/(cloud VM)->  ssh (22)
+- 25: postfix -(server)/(cloudip)-> haproxy (C+1, server.maxi.cloud only) -> postfix (25)
 - 80: haproxy (Host, PROXY v2)  -(cloudip)/(cloud VM)->  apache2 (80)
 - 443: haproxy (SNI, PROXY v2)  -(cloudip)/(cloud VM)->  apache2 (443)
 - 465: haproxy (SNI)  -(cloudip)/(cloud VM)->  postfix (465)
