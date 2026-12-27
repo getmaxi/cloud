@@ -1,0 +1,83 @@
+{
+	"module": "localdeepresearch",
+	"name": "Local Deep Research",
+	"title": "Deep Research",
+	"category": "AI Agentic",
+	"version": "v2.1.1",
+	"installMethod": "pip",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "LearningCircuit/local-deep-research",
+	"description": "Multi-source research reports with citations.",
+	"hero": "a detective pinning sources on a wall connected by red threads. thorough, sharp, nocturnal",
+	"keywords": [
+		"ai",
+		"citation",
+		"local",
+		"report",
+		"research",
+		"search",
+		"sources"
+	],
+	"proprietary": [
+		"ChatGPT Deep Research",
+		"Gemini Deep Research"
+	],
+	"default": {
+		"addConfigBegin": "# The autologin script of mod_app is inline: allowed on the login page only\n\tHeader edit* Content-Security-Policy \"'(nonce|sha256)-[^']*'|'strict-dynamic'\" \"\" \"expr=%{REQUEST_URI} =~ m#^/auth/login$#\"\n\tHeader edit* Content-Security-Policy \"(script-src(-elem)?) \" \"$1 'unsafe-inline' \" \"expr=%{REQUEST_URI} =~ m#^/auth/login$#\"",
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/auth/login",
+					"form": "#ldr-login-form",
+					"arg1": "input[name=username]",
+					"arg2": "input[name=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/auth/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/auth/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"searxng"
+		],
+		"enabled": true,
+		"homepage": "/auth/login",
+		"localPort": 9807,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8376,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8376,
+				"path": "/ws"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"localdeepresearch"
+		]
+	}
+}
