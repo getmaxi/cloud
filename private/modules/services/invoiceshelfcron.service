@@ -1,0 +1,9 @@
+[Unit]
+Description=InvoiceShelf scheduler
+After=network.target
+
+[Service]
+Type=oneshot
+User=www-data
+WorkingDirectory=/usr/local/modules/invoiceshelf
+ExecStart=/usr/bin/php artisan schedule:run
