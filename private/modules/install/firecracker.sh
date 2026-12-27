@@ -254,7 +254,7 @@ chmod +x initramfs/bin/busybox
 rm -rf extracted
 cd initramfs
 # Real links: once /proc is moved to the new root, the busybox shell can no longer run an applet without one (/proc/self/exe)
-for cmd in sh mount mkdir base64 switch_root ip ln cp losetup; do
+for cmd in sh mount mkdir base64 switch_root ip ln cp cat losetup; do
 	ln -s /bin/busybox bin/$cmd
 done
 cat > init << 'EOF'
@@ -338,6 +338,20 @@ if [ "$1" = "systemd" ]; then
 	printf '[Service]\nExecStart=/bin/systemctl --no-block poweroff\nStandardInput=socket\n' > /mnt/final/etc/systemd/system/vsock-poweroff@.service
 	mkdir -p /mnt/final/etc/systemd/system/sockets.target.wants
 	ln -sf ../vsock-poweroff.socket /mnt/final/etc/systemd/system/sockets.target.wants/vsock-poweroff.socket
+	# Names of the cloud on the console, for the Mac app: at boot before the login (After=systemd-user-sessions), and when the setup ends
+	cat > /mnt/final/etc/systemd/system/cloud-name.service << 'EOU'
+[Unit]
+Before=systemd-user-sessions.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+StandardOutput=tty
+ExecStart=/usr/bin/jq -r '.info | select(.localOnly != true and (.setup // "" | test("done|progress2"))) | "\\nMy cloud is \\(.name).maxi.cloud \\(.shortname).maxi.cloud \\(.domain // "")"' /disk/admin/modules/_config_/_core_.json
+EOU
+	printf '[Path]\nPathChanged=/disk/admin/modules/_config_/_core_.json\n' > /mnt/final/etc/systemd/system/cloud-name.path
+	mkdir -p /mnt/final/etc/systemd/system/multi-user.target.wants
+	ln -sf ../cloud-name.service ../cloud-name.path /mnt/final/etc/systemd/system/multi-user.target.wants/
 	[ -d /mnt/admin ] || cp -a /mnt/final/home/admin.default /mnt/admin
 	mkdir -p /mnt/final/disk
 	mount -o bind /mnt /mnt/final/disk
