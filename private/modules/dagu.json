@@ -1,0 +1,87 @@
+{
+	"module": "dagu",
+	"name": "Dagu",
+	"title": "Workflow Scheduler",
+	"category": "Server",
+	"version": "v2.31.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "dagucloud/dagu",
+	"description": "Cron with a web interface.",
+	"hero": "a neat railway where each station is a job lighting up green. clear, punctual, sturdy",
+	"keywords": [
+		"automation",
+		"cron",
+		"job",
+		"pipeline",
+		"scheduler",
+		"workflow"
+	],
+	"proprietary": [
+		"Control-M",
+		"Prefect Cloud"
+	],
+	"default": {
+		"aiProxy": true,
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/",
+					"form": "form",
+					"arg1": "input[id=username]",
+					"arg2": "input[id=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				},
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "input[id=username]",
+					"arg2": "input[id=password]",
+					"arg3": "button[type=submit]",
+					"val1": 0,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/v1/auth/login",
+					"arg1": "username",
+					"arg2": "password",
+					"val1": 0,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/login$",
+			"^/$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9711,
+		"permissions": [],
+		"permissionsPublicForbidden": true,
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "ws",
+				"port": 8311,
+				"path": "/api/v1/terminal/ws"
+			},
+			{
+				"type": "http",
+				"port": 8311,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"dagu"
+		]
+	}
+}
