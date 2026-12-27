@@ -1,0 +1,23 @@
+[Unit]
+Description=Music Assistant
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/disk/admin/modules/musicassistant
+Environment=HOME=/disk/admin/modules/musicassistant
+# Its own ffmpeg first
+Environment=PATH=/usr/local/modules/musicassistant/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/local/modules/musicassistant/bin/mass --data-dir /disk/admin/modules/musicassistant/data --cache-dir /disk/admin/modules/musicassistant/cache
+
+[Install]
+WantedBy=multi-user.target
