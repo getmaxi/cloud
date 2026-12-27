@@ -1,0 +1,21 @@
+[Unit]
+Description=Baserow
+After=network.target postgresql.service redis-server.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/baserow/backend
+EnvironmentFile=/disk/admin/modules/baserow/env
+ExecStart=/usr/local/modules/baserow/backend/.venv/bin/gunicorn --workers=1 --worker-tmp-dir /dev/shm --log-file=- --capture-output --forwarded-allow-ips=127.0.0.1 -b 127.0.0.1:8390 -k uvicorn.workers.UvicornWorker baserow.config.asgi:application
+
+[Install]
+WantedBy=multi-user.target

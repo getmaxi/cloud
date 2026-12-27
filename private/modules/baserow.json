@@ -1,0 +1,90 @@
+{
+	"module": "baserow",
+	"name": "Baserow",
+	"title": "No-Code Database",
+	"category": "Productivity",
+	"version": "3.0.2",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "baserow/baserow",
+	"description": "Airtable alternative.",
+	"hero": "building blocks of rows and columns rising into a small app city. constructive, clean, flexible",
+	"keywords": [
+		"application",
+		"collaboration",
+		"database",
+		"nocode",
+		"spreadsheet",
+		"table"
+	],
+	"proprietary": [
+		"Airtable"
+	],
+	"default": {
+		"addConfigBegin": "# The files, before the proxy of / to the web app\n\tProxyPass /media !\n\tAlias /media /disk/admin/modules/baserow/media\n\t<Directory /disk/admin/modules/baserow/media>\n\t\tAllowOverride None\n\t\tphp_admin_flag engine off\n\t\tRequire AppModulePermission user\n\t</Directory>",
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/login",
+					"form": "form",
+					"arg1": "input[type=email]",
+					"arg2": "input[type=password]",
+					"arg3": "button",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/user/token-auth/",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/login$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"redis",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/login",
+		"localPort": 9811,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "ws",
+				"port": 8390,
+				"path": "/ws/"
+			},
+			{
+				"type": "http",
+				"port": 8390,
+				"path": "/api/"
+			},
+			{
+				"type": "http",
+				"port": 8391,
+				"path": "/"
+			}
+		],
+		"separateSquashfs": true,
+		"services": [
+			"baserow",
+			"baserowworker",
+			"baserowbeat",
+			"baserowweb"
+		]
+	}
+}

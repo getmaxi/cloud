@@ -1,0 +1,21 @@
+[Unit]
+Description=Baserow scheduler
+After=network.target baserow.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=admin
+WorkingDirectory=/usr/local/modules/baserow/backend
+EnvironmentFile=/disk/admin/modules/baserow/env
+ExecStart=/usr/local/modules/baserow/backend/.venv/bin/celery -A baserow beat --pidfile= -l WARNING -S redbeat.RedBeatScheduler
+
+[Install]
+WantedBy=multi-user.target
