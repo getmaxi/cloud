@@ -1,0 +1,32 @@
+{
+	"module": "zulip",
+	"name": "Zulip",
+	"title": "Threaded Team Chat",
+	"category": "Collaboration",
+	"version": "13.5",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "zulip/zulip",
+	"description": "Team chat organised by topic.",
+	"hero": "noisy speech bubbles sorting themselves into calm colored threads. ordered, thoughtful, collective",
+	"keywords": [
+		"chat",
+		"collaboration",
+		"messaging",
+		"remote",
+		"team",
+		"thread",
+		"topic"
+	],
+	"proprietary": [
+		"Microsoft Teams",
+		"Slack"
+	],
+	"default": {
+		"localPort": 9646,
+		"permissions": [],
+		"separateSquashfs": true
+	}
+}
