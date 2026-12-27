@@ -1,0 +1,36 @@
+{
+	"module": "superproductivity",
+	"name": "Super Productivity",
+	"title": "Tasks & Time",
+	"category": "Productivity",
+	"version": "v20.4.0",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "",
+	"github": "super-productivity/super-productivity",
+	"description": "Tasks with built-in time tracking.",
+	"hero": "a desk superhero in slippers finishing a list with a stopwatch for a shield. energetic, focused, friendly",
+	"keywords": [
+		"focus",
+		"planning",
+		"pomodoro",
+		"productivity",
+		"task",
+		"timer",
+		"todo"
+	],
+	"proprietary": [
+		"TickTick",
+		"Todoist",
+		"Toggl Track"
+	],
+	"default": {
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9725,
+		"permissions": [
+			"user"
+		]
+	}
+}
