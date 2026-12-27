@@ -134,21 +134,146 @@ header("Retry-After: " . ($setup ? "5" : "3"));
 header("Cache-Control: no-store");
 header("X-App-State: " . $state);
 ?>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>mAxI.Cloud</title>
 <?php if ($state != "download" && $state != "failed") { ?>
 <noscript><meta http-equiv="refresh" content="<?=$setup ? "5" : "3";?>"></noscript>
 <?php } ?>
+<style>
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	font-family: system-ui, Roboto, sans-serif;
+	background-color: #020617;
+}
+
+.page-wrapper {
+	min-height: 100vh;
+	min-height: 100dvh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #ffffff;
+	padding: 1rem;
+}
+
+.card {
+	width: 100%;
+	max-width: 28rem;
+	background-color: #14243c;
+	border-radius: 1rem;
+	border: 1px solid rgba(255, 255, 255, 0.25);
+	padding: 1.25rem;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.75rem;
+	text-align: center;
+}
+
+.logo {
+	margin-bottom: 1.25rem;
+	display: flex;
+	font-size: 2.25rem;
+	line-height: 2.5rem;
+	font-weight: 800;
+}
+
+.text-accent {
+	color: #dc2626;
+}
+
+.font-mono {
+	font-family: monospace;
+}
+
+.title {
+	font-size: 1.25rem;
+	line-height: 1.75rem;
+	font-weight: 600;
+}
+
+.subtitle {
+	max-width: 100%;
+	color: rgba(255, 255, 255, 0.5);
+	line-height: 1.5rem;
+	overflow-wrap: break-word;
+}
+
+progress {
+	appearance: none;
+	width: 100%;
+	height: 0.5rem;
+	border: 0;
+	border-radius: 0.25rem;
+	overflow: hidden;
+	background-color: rgba(255, 255, 255, 0.15);
+}
+
+progress::-webkit-progress-bar {
+	background-color: transparent;
+}
+
+progress::-webkit-progress-value {
+	background-color: #dc2626;
+}
+
+progress::-moz-progress-bar {
+	background-color: #dc2626;
+}
+
+.error {
+	max-width: 100%;
+	color: #f87171;
+	overflow-wrap: break-word;
+}
+
+.error:empty {
+	display: none;
+}
+
+button {
+	padding: 0.5rem 1.25rem;
+	border: 0;
+	border-radius: 0.5rem;
+	background-color: #dc2626;
+	color: #ffffff;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+button:hover {
+	background-color: #b91c1c;
+}
+
+/* The hidden iframe of waitDrawn: grows upwards, else it adds a scrollbar */
+iframe {
+	bottom: 0;
+}
+</style>
 </head>
-<body style="background-color:#090e1e; color:white">
-<div style="font-weight:bold; padding:10px;">m<span style="color:#e60013">A</span>x<span style="color:#e60013">I</span>.<span style="color:#e60013">Cloud</span></div>
+<body>
+<div class="page-wrapper">
+<div class="card">
+<div class="logo"><span>m</span><span class="text-accent">A</span><span>x</span><span class="text-accent font-mono">I</span><span>.</span><span class="text-accent">Cloud</span></div>
 <?php if ($failed) { ?>
-<p>The setup of the app <?=htmlspecialchars($module);?> failed. Contact the administrator.</p>
+<h1 class="title">Setup failed</h1>
+<p class="subtitle">The setup of the app <?=htmlspecialchars($module);?> failed. Contact the administrator.</p>
 <?php } else if ($download != "") { ?>
-<p>The disk of the app <?=htmlspecialchars($download);?> is not present. Downloading now. Please wait...</p>
-<progress id="progress" value="0" max="100" style="width:300px"></progress> <span id="percent">0%</span>
-<p id="error"></p>
+<h1 class="title">App download</h1>
+<p class="subtitle">The disk of the app <?=htmlspecialchars($download);?> is not present. Downloading now. Please wait...</p>
+<progress id="progress" value="0" max="100"></progress>
+<span id="percent">0%</span>
+<p id="error" class="error"></p>
 <button id="retry" style="display:none" onclick="location.reload();">Retry</button>
 <?php if ($token != "") { ?>
 <script>
@@ -178,12 +303,17 @@ source.onerror = () => {
 </script>
 <?php } ?>
 <?php } else if ($busy) { ?>
-<p id="msg">The first-time setup of all the apps is in progress. The app <?=htmlspecialchars($module);?> opens once it is set up. This page reloads automatically. Please wait...</p>
+<h1 class="title">Please wait...</h1>
+<p id="msg" class="subtitle">The first-time setup of all the apps is in progress. The app <?=htmlspecialchars($module);?> opens once it is set up. This page reloads automatically.</p>
 <?php } else if ($setup) { ?>
-<p id="msg">The app <?=htmlspecialchars($module);?> is being set up for its first use. This page reloads automatically and opens the app once it is ready. Please wait...</p>
+<h1 class="title">Please wait...</h1>
+<p id="msg" class="subtitle">The app <?=htmlspecialchars($module);?> is being set up for its first use. This page reloads automatically and opens the app once it is ready.</p>
 <?php } else { ?>
-<p id="msg">The app <?=htmlspecialchars($module);?> is starting. It opens automatically. Please wait...</p>
+<h1 class="title">Please wait...</h1>
+<p id="msg" class="subtitle">The app <?=htmlspecialchars($module);?> is starting. It opens automatically.</p>
 <?php } ?>
+</div>
+</div>
 <?php if ($state != "download" && $state != "failed") { ?>
 <script>
 const state = "<?=$state;?>";
