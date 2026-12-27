@@ -1,0 +1,29 @@
+{
+	"module": "papermark",
+	"name": "Papermark",
+	"title": "Document Analytics",
+	"category": "Productivity",
+	"version": "v0.22.0",
+	"installMethod": "none",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "papermark/papermark",
+	"description": "Share pitch decks with page analytics.",
+	"hero": "a pitch deck whose pages glow where readers linger. insightful, sharp, professional",
+	"keywords": [
+		"analytics",
+		"dataroom",
+		"deck",
+		"document",
+		"pitch",
+		"sharing"
+	],
+	"proprietary": [
+		"DocSend"
+	],
+	"default": {
+		"localPort": 9634,
+		"permissions": []
+	}
+}
