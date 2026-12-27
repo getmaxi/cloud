@@ -1,0 +1,8 @@
+[Unit]
+Description=Pixelfed scheduler
+
+[Timer]
+OnCalendar=*:0/1:00
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=Pixelfed scheduler
+After=network.target
+# Its image is mounted by the first visit: nothing to do before
+ConditionDirectoryNotEmpty=/usr/local/modules/pixelfed
+
+[Service]
+Type=oneshot
+User=www-data
+WorkingDirectory=/usr/local/modules/pixelfed
+ExecStart=/usr/bin/php artisan schedule:run

@@ -1,0 +1,20 @@
+[Unit]
+Description=Pixelfed queue
+After=network.target mysql.service redis-server.service
+StartLimitBurst=5
+StartLimitIntervalSec=300s
+OnFailure=notify-failure@%n.service
+
+[Service]
+Restart=on-failure
+RestartMode=direct
+Type=simple
+StandardOutput=inherit
+StandardError=inherit
+RestartSec=5s
+User=www-data
+WorkingDirectory=/usr/local/modules/pixelfed
+ExecStart=/usr/bin/php artisan queue:work redis --queue=high,default,follow,shared,inbox,feed,low,story,delete,mmo,intbg,groups,adelete,move,pushnotify --sleep=3 --tries=3 --max-time=3600 --memory=128
+
+[Install]
+WantedBy=multi-user.target
