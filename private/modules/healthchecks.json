@@ -1,0 +1,76 @@
+{
+	"module": "healthchecks",
+	"name": "Healthchecks",
+	"title": "Cron Job Monitor",
+	"category": "Server",
+	"version": "v5.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "PostgreSQL",
+	"github": "healthchecks/healthchecks",
+	"description": "Alerts when a cron job does not run.",
+	"hero": "a doctor listening with a stethoscope to a row of ticking clocks. watchful, reliable, reassuring",
+	"keywords": [
+		"alert",
+		"cron",
+		"heartbeat",
+		"job",
+		"monitoring",
+		"schedule"
+	],
+	"proprietary": [
+		"Cronitor",
+		"Dead Man's Snitch"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/accounts/login/",
+					"form": "form:has(input[name=password])",
+					"arg1": "input[name=email]",
+					"arg2": "input[name=password]",
+					"arg3": "form:has(input[name=password]) button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/accounts/login/",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/accounts/login/$"
+		],
+		"config": true,
+		"dependencies": [
+			"postgresql",
+			"postfix"
+		],
+		"enabled": true,
+		"homepage": "/accounts/login/",
+		"localPort": 9755,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8322,
+				"path": "/"
+			}
+		],
+		"services": [
+			"healthchecks",
+			"healthchecksalerts"
+		]
+	}
+}
