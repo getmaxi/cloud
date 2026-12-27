@@ -13,7 +13,8 @@ install() {
 	rm -rf Python-$1
 	tar -xpf Python-$1.tar.xz
 	cd Python-$1
-	./configure --enable-optimizations
+	# Extensions of SQLite: the vector search of frigate, langflow, erpnext...
+	./configure --enable-optimizations --enable-loadable-sqlite-extensions
 	make -j 4
 	make altinstall
 }
