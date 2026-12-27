@@ -1,0 +1,76 @@
+{
+	"module": "homebox",
+	"name": "HomeBox",
+	"title": "Home Inventory",
+	"category": "Personal",
+	"version": "v0.27.1",
+	"installMethod": "download",
+	"ready": false,
+	"web": true,
+	"database": "SQLite",
+	"github": "sysadminsmedia/homebox",
+	"description": "Home inventory.",
+	"hero": "a doll house where every object wears a tiny tag. tidy, domestic, charming",
+	"keywords": [
+		"home",
+		"inventory",
+		"items",
+		"label",
+		"location",
+		"warranty"
+	],
+	"proprietary": [
+		"Encircle",
+		"Sortly"
+	],
+	"default": {
+		"autoLogin": {
+			"inject": [
+				{
+					"url": "/",
+					"form": "form",
+					"arg1": "input[type=text]",
+					"arg2": "input[type=password]",
+					"arg3": "button[type=submit]",
+					"val1": 1,
+					"val2": 2
+				}
+			],
+			"post": [
+				{
+					"url": "/api/v1/users/login",
+					"arg1": "email",
+					"arg2": "password",
+					"val1": 1,
+					"val2": 2
+				}
+			]
+		},
+		"autoLoginNoGzip": [
+			"^/$"
+		],
+		"config": true,
+		"dependencies": [],
+		"enabled": true,
+		"localPort": 9708,
+		"permissions": [
+			"user"
+		],
+		"resetRoot": true,
+		"reverseProxy": [
+			{
+				"type": "http",
+				"port": 8308,
+				"path": "/"
+			},
+			{
+				"type": "ws",
+				"port": 8308,
+				"path": "/api/v1/ws"
+			}
+		],
+		"services": [
+			"homebox"
+		]
+	}
+}
