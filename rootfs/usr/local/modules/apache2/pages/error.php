@@ -264,7 +264,7 @@ iframe {
 <body>
 <div class="page-wrapper">
 <div class="card">
-<div class="logo"><span>m</span><span class="text-accent">A</span><span>x</span><span class="text-accent font-mono">I</span><span>.</span><span class="text-accent">Cloud</span></div>
+<div class="logo"><span>m</span><span class="text-accent">A</span><span>x</span><span class="text-accent font-mono">I</span><span>.</span><span class="text-accent">cloud</span></div>
 <?php if ($failed) { ?>
 <h1 class="title">Setup failed</h1>
 <p class="subtitle">The setup of the app <?=htmlspecialchars($module);?> failed. Contact the administrator.</p>

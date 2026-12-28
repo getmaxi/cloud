@@ -306,7 +306,7 @@ struct MaxiCloudApp: App {
 		.windowResizability(.contentSize)
 		.commands {
 			CommandGroup(replacing: .appInfo) {
-				Button("About maxi.cloud") { about() }
+				Button("About mAxI.cloud") { about() }
 			}
 		}
 	}
