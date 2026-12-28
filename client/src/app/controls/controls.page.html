@@ -4,62 +4,62 @@
 <!-- Toolbar begin -->
 		<div class="flex flex-wrap items-center gap-3 mx-4 mt-4 sm:mx-6 lg:mx-8">
 			<div class="relative w-full sm:w-80">
-				<input type="text" [(ngModel)]="searchTerm" #searchTermE (input)="filterCards(true)" (keydown.escape)="searchTerm = ''; filterCards()" autocomplete="off" placeholder="{{L('Filter by name...')}}" class="w-full h-11 pl-10 pr-9 rounded-xl bg-modernsecond text-white placeholder-gray-400 border-1 border-gray-700 focus:outline-none focus-visible:border-2 focus-visible:border-white/70 focus:bg-modernthird focus:border-1 focus:border-gray-400 transition-colors">
-				<button type="button" (click)="searchTerm = ''; filterCards()" *ngIf="searchTerm != ''" class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 cursor-pointer">
+				<input type="text" [(ngModel)]="searchTerm" #searchTermE (input)="filterCards(true)" (keydown.escape)="searchTerm = ''; filterCards()" autocomplete="off" placeholder="{{L('Filter by name...')}}" class="w-full h-11 pl-10 pr-9 rounded-xl border-1 border-white/25 bg-modernsecond text-white placeholder-white/50 transition-colors focus:outline-none focus:border-white">
+				<button type="button" (click)="searchTerm = ''; filterCards()" *ngIf="searchTerm != ''" class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-modernsecond cursor-pointer">
 					<ion-icon name="close-outline" class="w-4 h-4"></ion-icon>
 				</button>
 				<ion-icon name="filter-outline" class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white pointer-events-none"></ion-icon>
 			</div>
 			<div class="hidden sm:block min-w-0 flex-1"></div>
-			<a href="https://docs.maxi.cloud/#/permissions" target="_blank" [title]="L('Controls')" class="min-h-10 shrink-0 focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70 inline-flex items-center gap-2 px-4 py-2 border-1 border-white/10 rounded-lg text-sm font-medium text-white/80 hover:bg-white/5 transition-colors cursor-pointer">
-				<ion-icon name="information-circle-outline" class="w-6 h-6"></ion-icon>
+			<a href="https://docs.maxi.cloud/#/permissions" target="_blank" [title]="L('Controls')" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernsecond hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white">
+				<ion-icon name="information-circle-outline" class="w-5 h-5"></ion-icon>
 				<span class="hidden sm:inline">{{L("Controls")}}</span>
 			</a>
-			<button (click)="getData()" [disabled]="dResetSave" class="min-h-10 shrink-0 focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70 inline-flex items-center gap-2 px-4 py-2 border-1 border-white/10 rounded-lg text-sm font-medium text-white/80 hover:bg-white/5 transition-colors cursor-pointer disabled:bg-white/10 disabled:cursor-default disabled:text-white/50">
-				<ion-icon name="refresh-outline" class="w-6 h-6"></ion-icon>
+			<button (click)="getData()" [disabled]="dResetSave" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernsecond hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white disabled:opacity-50 disabled:pointer-events-none">
+				<ion-icon name="refresh-outline" class="w-5 h-5"></ion-icon>
 				{{L("Reset")}}
 			</button>
-			<button (click)="save()" [disabled]="dResetSave" class="min-h-10 shrink-0 focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70 inline-flex items-center gap-2 px-4 py-2 bg-white border-1 border-white/10 rounded-lg text-sm font-medium text-slate-950 hover:bg-slate-200 transition-colors cursor-pointer disabled:bg-white/10 disabled:cursor-default disabled:text-slate-950/50">
-				<ion-icon name="save-outline" class="w-6 h-6"></ion-icon>
+			<button (click)="save()" [disabled]="dResetSave" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernsecond hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white disabled:opacity-50 disabled:pointer-events-none">
+				<ion-icon name="save-outline" class="w-5 h-5"></ion-icon>
 				{{L("Save")}}
 			</button>
 		</div>
 <!-- Toolbar end -->
-		<div class="flex flex-col gap-3 mx-4 mt-4 text-sm leading-relaxed text-white/80 sm:mx-6 lg:mx-8">
+		<div class="flex flex-col gap-3 mx-4 mt-4 text-sm leading-relaxed text-white/75 sm:mx-6 lg:mx-8">
 			<label class="flex items-center gap-3">
-				<input type="checkbox" checked="true" disabled="true" class="w-5 h-5 shrink-0 accent-red-600 cursor-pointer"><span>{{L("Role Admin has permission for all modules (immutable)")}}</span>
+				<input type="checkbox" checked="true" disabled="true" class="modern-checkbox w-4 h-4"><span>{{L("Role Admin has permission for all modules (immutable)")}}</span>
 			</label>
 			<label class="flex items-center gap-3 cursor-pointer">
-				<input type="checkbox" [(ngModel)]="global.session._core_.security.grantLocalPermission" class="w-5 h-5 shrink-0 accent-red-600 cursor-pointer"><span>{{L("Grant access from local network for all modules (safe and recommended)")}}</span>
+				<input type="checkbox" [(ngModel)]="global.session._core_.security.grantLocalPermission" class="modern-checkbox w-4 h-4"><span>{{L("Grant access from local network for all modules (safe and recommended)")}}</span>
 			</label>
 		</div>
 <!-- Table begin -->
 		<!-- Scrolls inside, under its pinned header row; the name and hits columns are dropped on phones -->
-		<div class="m-4 min-w-0 max-h-[85dvh] overflow-auto overscroll-contain rounded-2xl bg-modernsecond border-1 border-white/10 sm:m-6 lg:mx-8 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-white/20 hover:scrollbar-thumb-white/35" (scroll)="closeInfo()">
+		<div class="m-4 min-w-0 max-h-[85dvh] overflow-auto overscroll-contain rounded-2xl bg-modernsecond border-1 border-white/25 sm:m-6 lg:mx-8 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-white/20 hover:scrollbar-thumb-white/35" (scroll)="closeInfo()">
 			<table class="w-full">
 				<thead class="sticky top-0 z-10 bg-modernthird">
 					<tr>
-						<th scope="col" class="sm:sticky sm:left-0 z-[1] bg-modernthird px-3 sm:px-6 py-3 text-left text-xs font-medium text-white/60 tracking-wider cursor-pointer" (click)="toggleSortDirection('title')"><div class="flex items-center gap-2">{{L("TITLE")}}<ion-icon class="w-4 h-4" [name]="sortDirection['title'] == 'asc' ? 'caret-up-outline' : 'caret-down-outline'"></ion-icon></div></th>
-						<th scope="col" class="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-white/60 tracking-wider cursor-pointer" (click)="toggleSortDirection('name')"><div class="flex items-center gap-2">{{L("NAME")}}<ion-icon class="w-4 h-4" [name]="sortDirection['name'] == 'asc' ? 'caret-up-outline' : 'caret-down-outline'"></ion-icon></div></th>
-						<th scope="col" class="hidden sm:table-cell px-6 py-3 text-xs font-medium text-white/60 tracking-wider"><div class="flex items-center justify-center gap-2"><ion-icon class="w-4 h-4 cursor-pointer hover:text-white" name="refresh-outline" (click)="updateHits()"></ion-icon><span class="flex items-center gap-2 cursor-pointer" (click)="toggleSortDirection('hits')">{{L("HITS")}}<ion-icon class="w-4 h-4" [name]="sortDirection['hits'] == 'asc' ? 'caret-up-outline' : 'caret-down-outline'"></ion-icon></span></div></th>
-						<th scope="col" class="px-2 sm:px-6 py-3 text-xs font-medium text-white/60 tracking-wider text-center" *ngIf="global.setupUIProgress != 0"><span class="hidden sm:inline whitespace-pre-wrap">{{L("SETUP\nIN PROGRESS")}}</span><ion-icon name="cog-outline" class="sm:hidden w-4 h-4" [title]="L('Setup in progress')"></ion-icon></th>
-						<th scope="col" class="px-3 sm:px-6 py-3 text-xs font-medium text-white/60 tracking-wider cursor-pointer" (mouseenter)="hoverInfo($event, null, L('Who can open the app. Role admin always can, unless disabled, and so does the local network when granted above.'))" (mouseleave)="leaveInfo()" (click)="toggleSortDirection('access')"><div class="flex items-center gap-2">{{L("ACCESS")}}<ion-icon class="w-4 h-4" [name]="sortDirection['access'] == 'asc' ? 'caret-up-outline' : 'caret-down-outline'"></ion-icon><button type="button" class="flex hover:text-white cursor-pointer" (click)="clickInfo($event, null, L('Who can open the app. Role admin always can, unless disabled, and so does the local network when granted above.'))"><ion-icon name="information-circle-outline" class="w-5 h-5"></ion-icon></button></div></th>
-						<th scope="col" class="px-3 sm:px-6 py-3 text-xs font-medium text-white/60 tracking-wider cursor-pointer" (click)="toggleSortDirection('bNoSuspend')" (mouseenter)="hoverInfo($event, null, L('App is never suspended when idle (background work)'))" (mouseleave)="leaveInfo()"><div class="flex items-center justify-center gap-2"><span class="whitespace-pre-wrap sm:whitespace-nowrap">{{L("NO SUSPEND")}}</span><ion-icon class="w-4 h-4 shrink-0" [name]="sortDirection['bNoSuspend'] == 'asc' ? 'caret-up-outline' : 'caret-down-outline'"></ion-icon><button type="button" class="flex shrink-0 hover:text-white cursor-pointer" (click)="clickInfo($event, null, L('App is never suspended when idle (background work)'))"><ion-icon name="information-circle-outline" class="w-5 h-5"></ion-icon></button></div></th>
+						<th scope="col" class="sm:sticky sm:left-0 z-[1] bg-modernthird px-3 sm:px-6 py-3 text-left text-xs font-medium text-white/75 tracking-wider cursor-pointer" (click)="toggleSortDirection('title')"><div class="flex items-center gap-2">{{L("TITLE")}}<ion-icon class="w-4 h-4" [name]="sortDirection['title'] == 'asc' ? 'caret-up-outline' : 'caret-down-outline'"></ion-icon></div></th>
+						<th scope="col" class="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-white/75 tracking-wider cursor-pointer" (click)="toggleSortDirection('name')"><div class="flex items-center gap-2">{{L("NAME")}}<ion-icon class="w-4 h-4" [name]="sortDirection['name'] == 'asc' ? 'caret-up-outline' : 'caret-down-outline'"></ion-icon></div></th>
+						<th scope="col" class="hidden sm:table-cell px-6 py-3 text-xs font-medium text-white/75 tracking-wider"><div class="flex items-center justify-center gap-2"><ion-icon class="w-4 h-4 cursor-pointer hover:text-white" name="refresh-outline" (click)="updateHits()"></ion-icon><span class="flex items-center gap-2 cursor-pointer" (click)="toggleSortDirection('hits')">{{L("HITS")}}<ion-icon class="w-4 h-4" [name]="sortDirection['hits'] == 'asc' ? 'caret-up-outline' : 'caret-down-outline'"></ion-icon></span></div></th>
+						<th scope="col" class="px-2 sm:px-6 py-3 text-xs font-medium text-white/75 tracking-wider text-center" *ngIf="global.setupUIProgress != 0"><span class="hidden sm:inline whitespace-pre-wrap">{{L("SETUP\nIN PROGRESS")}}</span><ion-icon name="cog-outline" class="sm:hidden w-4 h-4" [title]="L('Setup in progress')"></ion-icon></th>
+						<th scope="col" class="px-3 sm:px-6 py-3 text-xs font-medium text-white/75 tracking-wider cursor-pointer" (mouseenter)="hoverInfo($event, null, L('Who can open the app. Role admin always can, unless disabled, and so does the local network when granted above.'))" (mouseleave)="leaveInfo()" (click)="toggleSortDirection('access')"><div class="flex items-center gap-2">{{L("ACCESS")}}<ion-icon class="w-4 h-4" [name]="sortDirection['access'] == 'asc' ? 'caret-up-outline' : 'caret-down-outline'"></ion-icon><button type="button" class="flex hover:text-white cursor-pointer" (click)="clickInfo($event, null, L('Who can open the app. Role admin always can, unless disabled, and so does the local network when granted above.'))"><ion-icon name="information-circle-outline" class="w-5 h-5"></ion-icon></button></div></th>
+						<th scope="col" class="px-3 sm:px-6 py-3 text-xs font-medium text-white/75 tracking-wider cursor-pointer" (click)="toggleSortDirection('bNoSuspend')" (mouseenter)="hoverInfo($event, null, L('App is never suspended when idle (background work)'))" (mouseleave)="leaveInfo()"><div class="flex items-center justify-center gap-2"><span class="whitespace-pre-wrap sm:whitespace-nowrap">{{L("NO SUSPEND")}}</span><ion-icon class="w-4 h-4 shrink-0" [name]="sortDirection['bNoSuspend'] == 'asc' ? 'caret-up-outline' : 'caret-down-outline'"></ion-icon><button type="button" class="flex shrink-0 hover:text-white cursor-pointer" (click)="clickInfo($event, null, L('App is never suspended when idle (background work)'))"><ion-icon name="information-circle-outline" class="w-5 h-5"></ion-icon></button></div></th>
 					</tr>
 				</thead>
-				<tbody class="divide-y divide-white/10">
+				<tbody class="divide-y divide-white/25">
 					<tr class="group hover:bg-white/5" *ngFor="let card of filteredCards; let cc = index;">
 						<td class="sm:sticky sm:left-0 bg-modernsecond group-hover:shadow-[inset_0_0_0_100vmax_rgb(255_255_255/0.05)] px-3 sm:px-6 py-3 sm:py-4 sm:whitespace-nowrap">
 							<div class="flex items-center gap-3">
 								<img [src]="'assets/modulesimages/' + card.module + '.backdrop.jpg'" class="w-16 h-9 sm:w-22 sm:h-12 shrink-0 rounded-md object-cover bg-white/5" (error)="$any($event.target).style.visibility = 'hidden'">
 								<div class="min-w-0">
-									<div class="flex items-center gap-2 text-sm font-medium text-white"><a routerLink="/app" [queryParams]="{ name:card.module }" class="hover:underline underline-offset-4">{{LMT(card.title)}}</a><button type="button" class="flex shrink-0 text-white/60 hover:text-white cursor-pointer" (click)="clickInfo($event, card)" (mouseenter)="hoverInfo($event, card)" (mouseleave)="leaveInfo()"><ion-icon name="information-circle-outline" class="w-5 h-5"></ion-icon></button></div>
-									<div class="md:hidden flex items-center gap-2 text-xs text-white/60">{{card.name}}<span class="sm:hidden">· {{card.hits}} {{L("hits")}}</span></div>
+									<div class="flex items-center gap-2 text-sm font-medium text-white"><a routerLink="/app" [queryParams]="{ name:card.module }" class="hover:underline underline-offset-4">{{LMT(card.title)}}</a><button type="button" class="flex shrink-0 text-white/50 hover:text-white cursor-pointer" (click)="clickInfo($event, card)" (mouseenter)="hoverInfo($event, card)" (mouseleave)="leaveInfo()"><ion-icon name="information-circle-outline" class="w-5 h-5"></ion-icon></button></div>
+									<div class="md:hidden flex items-center gap-2 text-xs text-white/50">{{card.name}}<span class="sm:hidden">· {{card.hits}} {{L("hits")}}</span></div>
 								</div>
 							</div>
 						</td>
 						<td class="hidden md:table-cell px-6 py-4 whitespace-nowrap">
-							<div class="flex items-center gap-2 text-sm font-medium text-white"><a routerLink="/app" [queryParams]="{ name:card.module }" class="hover:underline underline-offset-4">{{card.name}}</a><a href="https://github.com/{{card.github}}" target="_blank" class="flex text-white/60 hover:text-white" *ngIf="card.github"><ion-icon name="logo-github" class="w-4 h-4"></ion-icon></a></div>
+							<div class="flex items-center gap-2 text-sm font-medium text-white"><a routerLink="/app" [queryParams]="{ name:card.module }" class="hover:underline underline-offset-4">{{card.name}}</a><a href="https://github.com/{{card.github}}" target="_blank" class="flex text-white/50 hover:text-white" *ngIf="card.github"><ion-icon name="logo-github" class="w-4 h-4"></ion-icon></a></div>
 						</td>
 						<td class="hidden sm:table-cell px-6 py-4 whitespace-nowrap text-center text-sm font-medium text-white">{{card.hits}}</td>
 						<td class="px-2 sm:px-6 py-3 sm:py-4" *ngIf="global.setupUIProgress != 0">
@@ -68,13 +68,16 @@
 							</div>
 						</td>
 						<td class="px-3 sm:px-6 py-3 sm:py-4">
-							<select [ngModel]="card['access']" (ngModelChange)="card['access'] = $event; updatePerm()" class="w-full min-w-0 max-w-64 text-sm cursor-pointer bg-transparent text-white focus:outline-none" [class]="card['access'] == 'disabled' ? 'text-white/50' : ''">
-								<option *ngFor="let a of accessLevels" [value]="a.value" [disabled]="accessForbidden(card, a.value)" class="bg-modernsecond text-white">{{L(a.label)}}</option>
-							</select>
+							<label class="flex h-10 min-w-0 items-center gap-2 rounded-xl border-1 border-white/25 bg-modernthird px-2 sm:px-4 text-sm transition-colors cursor-pointer focus-within:border-white w-full max-w-64">
+								<ion-icon name="lock-closed-outline" class="hidden sm:block h-5 w-5 shrink-0"></ion-icon>
+								<select [ngModel]="card['access']" (ngModelChange)="card['access'] = $event; updatePerm()" class="min-w-0 w-full cursor-pointer bg-transparent text-white focus:outline-none" [class]="card['access'] == 'disabled' ? 'text-white/50' : ''">
+									<option *ngFor="let a of accessLevels" [value]="a.value" [disabled]="accessForbidden(card, a.value)" class="bg-modernsecond text-white">{{L(a.label)}}</option>
+								</select>
+							</label>
 						</td>
 						<td class="px-3 sm:px-6 py-3 sm:py-4">
-							<div *ngIf="card['dnsKept']" class="flex justify-center"><input type="checkbox" checked disabled [title]="L('Used as DNS filter (Settings)')" class="w-5 h-5 shrink-0 accent-red-600 cursor-pointer" [class]="card['suspendable'] ? '' : 'invisible'"></div>
-							<div *ngIf="!card['dnsKept']" class="flex justify-center"><input type="checkbox" [ngModel]="card['bNoSuspend']" (ngModelChange)="card['bNoSuspend'] = $event; updatePerm()" class="w-5 h-5 shrink-0 accent-red-600 cursor-pointer" [class]="card['suspendable'] ? '' : 'invisible'"></div>
+							<div *ngIf="card['dnsKept']" class="flex justify-center"><input type="checkbox" checked disabled [title]="L('Used as DNS filter (Settings)')" class="modern-checkbox w-4 h-4" [class]="card['suspendable'] ? '' : 'invisible'"></div>
+							<div *ngIf="!card['dnsKept']" class="flex justify-center"><input type="checkbox" [ngModel]="card['bNoSuspend']" (ngModelChange)="card['bNoSuspend'] = $event; updatePerm()" class="modern-checkbox w-4 h-4" [class]="card['suspendable'] ? '' : 'invisible'"></div>
 						</td>
 					</tr>
 				</tbody>
@@ -85,17 +88,17 @@
 		<div *ngIf="info" class="fixed z-50 rounded-xl bg-slate-950/95 backdrop-blur-md border-1 border-white/50 shadow-2xl p-3 text-white" [style.left.px]="info.x" [style.top.px]="info.top" [style.bottom.px]="info.bottom" [style.width.px]="info.w" (click)="$event.stopPropagation()">
 			@if (info.card) {
 			<div class="flex gap-3">
-				<span class="relative shrink-0 w-20 aspect-[3/4] rounded-md overflow-hidden border-1 border-white/10 bg-modernsecond">
+				<span class="relative shrink-0 w-20 aspect-[3/4] rounded-md overflow-hidden border-1 border-white/25 bg-modernsecond">
 					<img [src]="'assets/modulesimages/' + info.card.module + '.poster.jpg'" class="absolute inset-0 w-full h-full object-cover" (error)="$any($event.target).style.display = 'none'">
 				</span>
 				<span class="min-w-0">
 					<span class="block font-bold leading-tight">{{info.card.name}}</span>
 					<span class="block text-xs font-bold text-red-600">{{LMT(info.card.title)}}</span>
-					<span class="block mt-1 text-xs leading-relaxed text-white/80">{{LMD(info.card.description)}}</span>
+					<span class="block mt-1 text-xs leading-relaxed text-white/75">{{LMD(info.card.description)}}</span>
 				</span>
 			</div>
 			} @else {
-			<p class="text-sm leading-relaxed text-white/80">{{info.text}}</p>
+			<p class="text-sm leading-relaxed text-white/75">{{info.text}}</p>
 			}
 		</div>
 <!-- Info overlay end -->

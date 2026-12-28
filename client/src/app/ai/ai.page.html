@@ -2,56 +2,58 @@
 	<div class="mx-auto flex min-h-screen min-w-0 max-w-[1600px] flex-col">
 		<app-modernbar #modernbar [title]="L('AI')"></app-modernbar>
 		<div class="flex justify-end mx-4 mt-4 sm:mx-6 lg:mx-8">
-			&nbsp;<button (click)="save()" [disabled]="dSave" class="min-h-10 shrink-0 focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70 inline-flex items-center gap-2 px-4 py-2 bg-white border-1 border-white/10 rounded-lg text-sm font-medium text-slate-950 hover:bg-slate-200 transition-colors cursor-pointer disabled:bg-white/10 disabled:cursor-default disabled:text-slate-950/50">
-				<ion-icon name="save-outline" class="w-4 h-4"></ion-icon>
+			<button (click)="save()" [disabled]="dSave" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernsecond hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white disabled:opacity-50 disabled:pointer-events-none">
+				<ion-icon name="save-outline" class="w-5 h-5"></ion-icon>
 				{{L("Save")}}
 			</button>
 		</div>
 		<div>
 			<main class="min-w-0 flex-1 p-4 sm:p-6 lg:px-8 bg-transparent space-y-6">
 				<!-- Tabs begin -->
-				<div class="border-b border-white/10">
+				<div class="border-b border-white/25">
 					<nav class="flex flex-wrap gap-x-5 gap-y-1">
-						<button type="button" (click)="tabSet('keys')" [class]="activeTab == 'keys' ? 'border-red-600 text-red-600' : 'border-transparent text-white/60 hover:text-white/80 hover:border-white/10'" class="inline-flex min-h-10 shrink-0 items-center gap-2 py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon name="key-outline" class="w-6 h-6"></ion-icon>{{L("Keys")}}</button>
-						<button type="button" (click)="tabSet('routing')" [class]="activeTab == 'routing' ? 'border-red-600 text-red-600' : 'border-transparent text-white/60 hover:text-white/80 hover:border-white/10'" class="inline-flex min-h-10 shrink-0 items-center gap-2 py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon name="trail-sign-outline" class="w-6 h-6"></ion-icon>{{L("Routing")}}</button>
+						<button type="button" (click)="tabSet('keys')" [class]="activeTab == 'keys' ? 'border-red-700 text-red-700' : 'border-transparent text-white hover:border-white/50'" class="inline-flex min-h-10 shrink-0 items-center gap-2 py-2 pl-1 pr-3 border-b-2 font-medium text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white"><ion-icon name="key-outline" class="w-6 h-6"></ion-icon>{{L("Keys")}}</button>
+						<button type="button" (click)="tabSet('routing')" [class]="activeTab == 'routing' ? 'border-red-700 text-red-700' : 'border-transparent text-white hover:border-white/50'" class="inline-flex min-h-10 shrink-0 items-center gap-2 py-2 pl-1 pr-3 border-b-2 font-medium text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white"><ion-icon name="trail-sign-outline" class="w-6 h-6"></ion-icon>{{L("Routing")}}</button>
 					</nav>
 				</div>
 				<!-- Tabs end -->
 				<!-- Keys begin -->
 				@if (activeTab == 'keys') {
-				<div class="rounded-2xl bg-modernsecond border-1 border-white/10 p-4 sm:p-6">
+				<div class="rounded-2xl bg-modernsecond border-1 border-white/25 p-4 sm:p-6">
 					<h3 class="text-lg font-semibold text-white mb-4">{{L("mAxI.cloud Key")}}</h3>
 					<div class="flex flex-wrap items-center justify-between gap-3">
-						<p class="text-sm font-medium text-white/80">{{L("Remaining free messages")}}</p>
+						<p class="text-sm font-medium text-white/75">{{L("Remaining free messages")}}</p>
 						<span class="font-medium text-red-400">{{remaining}}</span>
 					</div>
-					<div class="border-t border-white/10 my-8"></div>
+					<div class="border-t border-white/25 my-8"></div>
 					<h3 class="text-lg font-semibold text-white mb-4">{{L("BYOK (Bring Your Own Key)")}}</h3>
-					<p class="text-sm text-white/60 mb-6">{{L("Your keys are stored on the system and are not sent to the maxi.cloud servers. A request made with those keys doesn't transit via the maxi.cloud servers.")}}</p>
+					<p class="text-sm text-white/50 mb-6">{{L("Your keys are stored on the system and are not sent to the maxi.cloud servers. A request made with those keys doesn't transit via the maxi.cloud servers.")}}</p>
 					<div class="overflow-x-auto">
 						<table class="w-full min-w-[640px] text-sm">
 							<thead>
-								<tr class="border-b border-white/10 text-left text-white/60">
+								<tr class="border-b border-white/25 text-left text-white/50">
 									<th class="py-2 pr-4 font-medium">{{L("Provider")}}</th>
 									<th class="py-2 pr-4 font-medium">{{L("API key")}}</th>
+									<th class="px-4"></th>
 									<th class="py-2 font-medium">{{L("Subscription")}}</th>
 								</tr>
 							</thead>
 							<tbody>
 								@for (p of providers; track p.name) {
-								<tr class="border-b border-white/10 align-top">
-									<td class="py-3 pr-4 font-medium text-white">{{p.name}}</td>
+								<tr class="border-b border-white/25 align-top">
+									<td class="py-3 pr-4 font-medium text-white" valign="middle">{{p.name}}</td>
 									<td class="py-3 pr-4">
 										@if (p.apikey) {
-										<label class="block text-xs text-white/60 mb-1" [for]="'key-' + p.apikey.id">{{p.apikey.label}}</label>
+										<label class="block text-xs text-white/50 mb-1" [for]="'key-' + p.apikey.id">{{p.apikey.label}}</label>
 										<div class="flex items-center">
-											<input [type]="show[p.apikey.id] ? 'text' : 'password'" autocomplete="off" [id]="'key-' + p.apikey.id" [placeholder]="p.apikey.placeholder" [(ngModel)]="keys[p.apikey.id]" (ngModelChange)="dSave = false" class="focus:outline-none focus:border-2 focus:border-white/60 min-w-0 w-full bg-slate-950/50 text-white rounded-xl border-1 border-white/15 px-3 py-2 placeholder-white/40">
-											<button type="button" (click)="show[p.apikey.id] = !show[p.apikey.id]" class="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white/60 hover:text-white hover:bg-white/10 cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon [name]="show[p.apikey.id] ? 'eye-off-outline' : 'eye-outline'" class="text-white"></ion-icon></button>
+											<input [type]="show[p.apikey.id] ? 'text' : 'password'" autocomplete="off" [id]="'key-' + p.apikey.id" [placeholder]="p.apikey.placeholder" [(ngModel)]="keys[p.apikey.id]" (ngModelChange)="dSave = false" class="h-10 min-w-0 w-full rounded-xl px-3 py-2 text-sm border-1 border-white/25 bg-modernthird text-white placeholder-white/50 transition-colors focus:outline-none focus:border-white">
+											<button type="button" (click)="show[p.apikey.id] = !show[p.apikey.id]" class="ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white"><ion-icon [name]="show[p.apikey.id] ? 'eye-off-outline' : 'eye-outline'" class="text-white"></ion-icon></button>
 										</div>
 										} @else {
-										<span class="text-white/40">-</span>
+										<span class="text-white/50">-</span>
 										}
 									</td>
+									<td></td>
 									<td class="py-3">
 										@if (p.subscription?.login) {
 										<!-- Sign-in with a device code begin -->
@@ -82,8 +84,8 @@
 										} @else if (p.subscription) {
 										<label class="block text-xs text-white/50 mb-1" [for]="'key-' + p.subscription.id">{{p.subscription.label}}</label>
 										<div class="flex items-center">
-											<input [type]="show[p.subscription.id] ? 'text' : 'password'" autocomplete="off" [id]="'key-' + p.subscription.id" [placeholder]="p.subscription.placeholder" [(ngModel)]="keys[p.subscription.id]" (ngModelChange)="dSave = false" class="focus:outline-none focus:border-2 focus:border-white/60 min-w-0 w-full bg-slate-950/50 text-white rounded-xl border-1 border-white/15 px-3 py-2 placeholder-white/40">
-											<button type="button" (click)="show[p.subscription.id] = !show[p.subscription.id]" class="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white/60 hover:text-white hover:bg-white/10 cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon [name]="show[p.subscription.id] ? 'eye-off-outline' : 'eye-outline'" class="text-white"></ion-icon></button>
+											<input [type]="show[p.subscription.id] ? 'text' : 'password'" autocomplete="off" [id]="'key-' + p.subscription.id" [placeholder]="p.subscription.placeholder" [(ngModel)]="keys[p.subscription.id]" (ngModelChange)="dSave = false" class="h-10 min-w-0 w-full rounded-xl px-3 py-2 text-sm border-1 border-white/25 bg-modernthird text-white placeholder-white/50 transition-colors focus:outline-none focus:border-white">
+											<button type="button" (click)="show[p.subscription.id] = !show[p.subscription.id]" class="ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white"><ion-icon [name]="show[p.subscription.id] ? 'eye-off-outline' : 'eye-outline'" class="text-white"></ion-icon></button>
 										</div>
 										}
 									</td>
@@ -97,44 +99,50 @@
 				<!-- Keys end -->
 				<!-- Routing begin -->
 				@if (activeTab == 'routing') {
-				<div class="rounded-2xl bg-modernsecond border-1 border-white/10 p-4 sm:p-6">
+				<div class="rounded-2xl bg-modernsecond border-1 border-white/25 p-4 sm:p-6">
 					<div>
-						<p class="text-sm text-white/60 mb-6">{{L("Choose the AI provider of each module: mAxI.cloud uses the free messages, the other providers use your own keys.")}}</p>
+						<p class="text-sm text-white/50 mb-6">{{L("Choose the AI provider of each module: mAxI.cloud uses the free messages, the other providers use your own keys.")}}</p>
 						@if (!hasKeys()) {
-						<div class="max-w-3xl flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-950/40 border-1 border-white/10 px-4 py-3 mb-6">
-							<p class="text-sm text-white/80">{{L("Add a key in the Keys tab to use your own provider.")}}</p>
-							<button type="button" (click)="tabSet('keys')" class="min-h-10 shrink-0 focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70 inline-flex items-center gap-2 px-4 py-2 bg-white border-1 border-white/10 rounded-lg text-sm font-medium text-slate-950 hover:bg-slate-200 transition-colors cursor-pointer"><ion-icon name="key-outline" class="w-4 h-4"></ion-icon>{{L("Keys")}}</button>
+						<div class="max-w-3xl flex flex-wrap items-center justify-between gap-3 rounded-xl border-1 border-white/25 px-4 py-3 mb-6">
+							<p class="text-sm text-white/75">{{L("Add a key in the Keys tab to use your own provider.")}}</p>
+							<button type="button" (click)="tabSet('keys')" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white"><ion-icon name="key-outline" class="w-5 h-5"></ion-icon>{{L("Keys")}}</button>
 						</div>
 						}
 						<!-- Apply to all begin -->
-						<div class="max-w-3xl flex flex-wrap items-center gap-3 rounded-xl bg-slate-950/40 border-1 border-white/10 px-4 py-3 mb-4">
-							<label for="route-all" class="grow text-sm font-medium text-white">{{L("Apply to all modules")}}</label>
-							<select id="route-all" [(ngModel)]="allRoute" class="focus:outline-none focus:border-2 focus:border-white/60 min-w-0 bg-slate-950/50 text-white rounded-xl border-1 border-white/15 px-3 py-2 w-full sm:w-64">
-								@for (id of routes(); track id) {
-								<option class="bg-modernsecond text-white" [value]="id">{{routeLabel(id)}}</option>
-								}
-							</select>
-							<button type="button" (click)="applyAll()" class="min-h-10 shrink-0 focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70 inline-flex items-center gap-2 px-4 py-2 bg-white border-1 border-white/10 rounded-lg text-sm font-medium text-slate-950 hover:bg-slate-200 transition-colors cursor-pointer"><ion-icon name="checkmark-done-outline" class="w-4 h-4"></ion-icon>{{L("Apply")}}</button>
+						<div class="max-w-3xl flex flex-wrap items-center gap-3 rounded-xl border-1 border-white/25 px-4 py-3 mb-4">
+							<label for="route-all" class="grow text-sm font-medium text-white">{{L("Apply to all apps")}}</label>
+							<label class="flex h-10 min-w-0 items-center gap-2 rounded-xl border-1 border-white/25 bg-modernthird px-4 text-sm transition-colors cursor-pointer focus-within:border-white w-full sm:w-64">
+								<ion-icon name="trail-sign-outline" class="h-5 w-5 shrink-0"></ion-icon>
+								<select id="route-all" [(ngModel)]="allRoute" class="min-w-0 w-full cursor-pointer bg-transparent text-white focus:outline-none">
+									@for (id of routes(); track id) {
+									<option class="bg-modernsecond text-white" [value]="id">{{routeLabel(id)}}</option>
+									}
+								</select>
+							</label>
+							<button type="button" (click)="applyAll()" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white"><ion-icon name="checkmark-done-outline" class="w-5 h-5"></ion-icon>{{L("Apply")}}</button>
 						</div>
 						<!-- Apply to all end -->
 					</div>
 					<!-- Modules begin, 2 columns filled top to bottom on large screens -->
 					<ul class="lg:columns-2 lg:gap-24">
 						@for (m of aiModules(); track m.module) {
-						<li class="flex flex-wrap items-center gap-3 py-3 border-b border-white/10 break-inside-avoid">
+						<li class="flex flex-wrap items-center gap-3 py-3 border-b border-white/25 break-inside-avoid">
 							<img [src]="'assets/modulesimages/' + m.module + '.backdrop.jpg'" class="w-22 h-12 shrink-0 rounded-md object-cover bg-white/5" (error)="$any($event.target).style.visibility = 'hidden'">
 							<div class="min-w-0 grow">
-								<label class="block truncate text-sm font-medium text-white" [for]="'route-' + m.module">{{LMT(m.name)}}</label>
-								<p class="truncate text-xs text-white/50">{{m.title}}</p>
+								<label class="block truncate text-sm font-medium text-white" [for]="'route-' + m.module">{{m.name}}</label>
+								<p class="truncate text-xs text-white/50">{{LMT(m.title)}}</p>
 							</div>
-							<select [id]="'route-' + m.module" [ngModel]="routeOf(m)" (ngModelChange)="routing[m.module] = $event; dSave = false" class="focus:outline-none focus:border-2 focus:border-white/60 min-w-0 bg-slate-950/50 text-white rounded-xl border-1 border-white/15 px-3 py-2 w-full sm:w-64">
-								@for (id of routes(); track id) {
-								<option class="bg-modernsecond text-white" [value]="id">{{routeLabel(id)}}</option>
-								}
-							</select>
+							<label class="flex h-10 min-w-0 items-center gap-2 rounded-xl border-1 border-white/25 bg-modernthird px-4 text-sm transition-colors cursor-pointer focus-within:border-white w-full sm:w-64">
+								<ion-icon name="trail-sign-outline" class="h-5 w-5 shrink-0"></ion-icon>
+								<select [id]="'route-' + m.module" [ngModel]="routeOf(m)" (ngModelChange)="routing[m.module] = $event; dSave = false" class="min-w-0 w-full cursor-pointer bg-transparent text-white focus:outline-none">
+									@for (id of routes(); track id) {
+									<option class="bg-modernsecond text-white" [value]="id">{{routeLabel(id)}}</option>
+									}
+								</select>
+							</label>
 						</li>
 						} @empty {
-						<li class="py-3 text-sm text-white/60">{{L("No installed module uses the AI proxy.")}}</li>
+						<li class="py-3 text-sm text-white/50">{{L("No installed module uses the AI proxy.")}}</li>
 						}
 					</ul>
 					<!-- Modules end -->

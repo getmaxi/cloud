@@ -14,7 +14,6 @@ import { ToastrService } from 'ngx-toastr';
 import { environment } from '../environments/environment';
 import FingerprintJS from '@fingerprintjs/fingerprintjs';
 import { Settings, CategoriesEx, CategoriesOrg } from './myinterface';
-import { VERSION } from './version';
 
 declare var appConnectToggle: any;
 declare var appLanguage: any;
@@ -331,7 +330,7 @@ async moduleReset(id) {
 }
 
 // Disk (separateSquashfs image) of the app or of an app it needs not on the box: asks to download it and follows the download
-// like starting.php (/_app_/auth/img). false: refused, cancelled or failed, the reset doesn't run (reset.sh refuses it anyway)
+// like error.php (/_app_/auth/img). false: refused, cancelled or failed, the reset doesn't run (reset.sh refuses it anyway)
 async imgDownload(id): Promise<boolean> {
 	const ret = await this.httpClient.post("/_app_/auth/module/img", JSON.stringify({ module:this.modulesData[id].module }), { headers:{ "content-type": "application/json" } }).toPromise();
 	this.consolelog(2, "Auth module-img: ", ret);
@@ -545,7 +544,7 @@ bg-cyan-600
 bg-orange-600
 bg-lime-600
 */
-	return "bg-gray-600";
+	return "bg-white/75";
 }
 
 colorPercent(p, limits = [ 80, 50 ]) {

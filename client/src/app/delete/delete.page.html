@@ -1,10 +1,10 @@
-<div class="min-h-screen bg-slate-950 bg-[linear-gradient(rgb(from_var(--color-slate-950)_r_g_b/0.75),rgb(from_var(--color-slate-950)_r_g_b/0.75)),url('assets/images/background2.jpg')] bg-cover flex justify-center">
+<div class="h-dvh overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-white/20 hover:scrollbar-thumb-white/35 bg-slate-950 bg-[linear-gradient(rgb(from_var(--color-slate-950)_r_g_b/0.75),rgb(from_var(--color-slate-950)_r_g_b/0.75)),url('assets/images/background2.jpg')] bg-cover flex items-start justify-center">
 		<div class="grid min-h-dvh place-items-center text-white" [class]="!ready ? '' : 'hidden'">
 			<img src="assets/images/loading.gif" class="w-12 aspect-square" alt="Loading...">
 		</div>
 		<div class="min-h-dvh flex items-center justify-center text-white py-8 px-4 sm:py-12 sm:px-6 lg:px-8" [class]="ready ? '' : 'hidden'">
 			<div class="w-full min-w-0 max-w-md">
-				<div class="bg-modernsecond rounded-2xl shadow-2xl border-1 border-white/10 p-5 sm:p-8">
+				<div class="bg-modernsecond rounded-2xl shadow-2xl border-1 border-white/25 p-5 sm:p-8">
 					@if (showSuccess == 0) {
 					<div>
 						<div class="text-center mb-8 flex items-center flex-col gap-3">
@@ -13,21 +13,21 @@
 								<span class="inline-block bg-[url('assets/images/logo-cloud2.png')] bg-size-[55px_30px] bg-top-right bg-no-repeat pr-2 text-xl sm:pr-4 sm:text-3xl font-extrabold text-red-600">C<span class="text-xs">loud</span></span>
 							</div>
 							<div class="flex w-full items-center justify-center gap-3">
-								<div class="flex h-10 w-10 shrink-0 items-center justify-center text-white/80">
-									<ion-icon name="trash-outline" class="h-10 w-10 shrink-0 text-white/80"></ion-icon>
+								<div class="flex h-10 w-10 shrink-0 items-center justify-center text-white/75">
+									<ion-icon name="trash-outline" class="h-10 w-10 shrink-0 text-white/75"></ion-icon>
 								</div>
 								<h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-white whitespace-normal">{{L("Delete your\nAccount")}}</h1>
 							</div>
-							<p class="text-white/60">{{L("WARNING! DANGER! Account deletion cannot be undone.")}}</p>
+							<p class="text-white/50">{{L("WARNING! DANGER! Account deletion cannot be undone.")}}</p>
 						</div>
 						<form [formGroup]="formDelete" (ngSubmit)="doDelete()" class="space-y-6">
 							<div>
-								<label for="name1" class="block text-sm font-medium text-white/80">{{L("Cloud Name")}}</label>
+								<label for="name1" class="block text-sm font-medium text-white/75">{{L("Cloud Name")}}</label>
 								<div class="relative">
 									<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
 										<ion-icon name="globe-outline" class="text-white/50 w-4 h-4"></ion-icon>
 									</div>
-									<input #name1E (blur)="handleBlur($event, name1)" type="text" formControlName="name1" autocomplete="name" required class="min-w-0 bg-white/5 text-white block w-full pl-10 pr-3 py-3 border-1 border-white/15 rounded-xl placeholder-white/40 focus:outline-none focus:border-2 focus:border-white/50 transition-colors duration-200" [placeholder]="L('Enter your cloud name')" [class.border-red-400]="name1?.invalid && name1?.touched" [class.focus:border-red-400]="name1?.invalid && name1?.touched">
+									<input #name1E (blur)="handleBlur($event, name1)" type="text" formControlName="name1" autocomplete="name" required class="min-w-0 bg-modernthird text-white block w-full pl-10 pr-3 py-3 border-1 border-white/50 rounded-xl placeholder-white/50 focus:outline-none focus:border-white transition-colors" [placeholder]="L('Enter your cloud name')" [class.border-red-400!]="name1?.invalid && name1?.touched" [class.focus:border-red-400!]="name1?.invalid && name1?.touched">
 								</div>
 								@if (name1?.invalid && (name1?.touched || name1?.value?.length >= 1)) {
 								<div class="flex items-center gap-1 text-red-400 text-sm mt-2">
@@ -35,19 +35,19 @@
 									{{L("Must have 5-20 characters: a-z, 0-9")}}
 								</div>
 								} @else if (name1?.value.length >= 6) {
-								<label for="name1" class="block text-sm font-medium text-white/60 mt-1">https://{{name1?.value}}.maxi.cloud</label>
+								<label for="name1" class="block text-sm font-medium text-white/50 mt-1">https://{{name1?.value}}.maxi.cloud</label>
 								}
 							</div>
 							<div>
-								<label for="email1" class="block text-sm font-medium text-white/80 mb-2">{{L("Email address")}}</label>
+								<label for="email1" class="block text-sm font-medium text-white/75 mb-2">{{L("Email address")}}</label>
 								<div class="relative">
 									<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
 										<ion-icon name="mail-outline" class="text-white/50 w-4 h-4"></ion-icon>
 									</div>
-									<input #email1E (blur)="handleBlur($event, email1)" type="email" formControlName="email1" autocomplete="email" required class="min-w-0 bg-white/5 text-white block w-full pl-10 pr-3 py-3 border-1 border-white/15 rounded-xl placeholder-white/40 focus:outline-none focus:border-2 focus:border-white/50 transition-colors duration-200"
+									<input #email1E (blur)="handleBlur($event, email1)" type="email" formControlName="email1" autocomplete="email" required class="min-w-0 bg-modernthird text-white block w-full pl-10 pr-3 py-3 border-1 border-white/50 rounded-xl placeholder-white/50 focus:outline-none focus:border-white transition-colors"
 										[placeholder]="L('Enter your email address')"
-										[class.border-red-400]="email1?.invalid && email1?.touched"
-										[class.focus:border-red-400]="email1?.invalid && email1?.touched">
+										[class.border-red-400!]="email1?.invalid && email1?.touched"
+										[class.focus:border-red-400!]="email1?.invalid && email1?.touched">
 								</div>
 								@if (email1?.invalid && email1?.touched) {
 								<div class="flex items-center gap-1 text-red-400 text-sm mt-2">
@@ -64,7 +64,7 @@
 								</div>
 							</div>
 							}
-							<button type="submit" [disabled]="progress || formDelete.invalid" class="min-h-10 shrink-0 focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70 w-full flex justify-center items-center gap-2 py-3 px-4 border border-transparent rounded-xl text-sm font-semibold text-white bg-red-700 hover:bg-red-600 focus:outline-none focus:border-2 focus:border-offset-2 focus:border-offset-modernsecond focus:border-white/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 cursor-pointer">
+							<button type="submit" [disabled]="progress || formDelete.invalid" class="min-h-10 shrink-0 w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold border-1 border-transparent bg-red-700 hover:bg-red-500 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-white disabled:opacity-50 disabled:pointer-events-none">
 								@if (progress) {
 								<ion-icon name="cog-outline" class="animate-spin w-6 h-6"></ion-icon>
 								{{L("Deleting...")}}
@@ -78,11 +78,11 @@
 					} @else {
 					<div class="text-center">
 						<div
-							class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
+							class="w-16 h-16 bg-modernthird rounded-2xl flex items-center justify-center mx-auto mb-6">
 							<ion-icon name="checkmark-outline" class="text-white shrink-0 w-8 h-8"></ion-icon>
 						</div>
 						<h1 class="text-3xl font-bold text-white mb-4">{{showSuccess == 2 ? L("Deletion success") : L("Deletion request")}}</h1>
-						<p class="text-white/60 mb-6">{{showSuccess == 2 ? L("This cloud has been deleted.") : L("An email has been sent with a deletion link.")}}</p>
+						<p class="text-white/50 mb-6">{{showSuccess == 2 ? L("This cloud has been deleted.") : L("An email has been sent with a deletion link.")}}</p>
 					</div>
 					}
 				</div>

@@ -1,13 +1,13 @@
 <div class="min-h-screen bg-slate-950 text-white">
 	<div class="mx-auto flex min-h-screen min-w-0 max-w-[1600px] flex-col">
 		<app-modernbar #modernbar [title]="L('System Logs')"></app-modernbar>
-		<div class="mt-4 mx-4 break-words text-sm leading-relaxed text-white/70 sm:mx-6 lg:mx-8" *ngIf="this.global.session.user.username == this.global.session._core_.info.name">
-			{{L("More information about the system can be seen using the module:")}} <a class="underline underline-offset-4 text-white/80 hover:text-white cursor-pointer" routerLink="/" [queryParams]="{ search:'cockpit' }">Cockpit</a>.
+		<div class="mt-4 mx-4 break-words text-sm leading-relaxed text-white/75 sm:mx-6 lg:mx-8" *ngIf="this.global.session.user.username == this.global.session._core_.info.name">
+			{{L("More information about the system can be seen using the module:")}} <a class="underline underline-offset-4 text-white/75 hover:text-white cursor-pointer" routerLink="/" [queryParams]="{ search:'cockpit' }">Cockpit</a>.
 		</div>
-		<ul class="m-4 min-w-0 overflow-auto rounded-2xl bg-modernsecond p-3 border-1 border-white/10 divide-y divide-white/10 sm:m-6 lg:mx-8">
+		<ul class="m-4 min-w-0 overflow-auto rounded-2xl bg-modernsecond p-3 border-1 border-white/25 divide-y divide-white/25 sm:m-6 lg:mx-8">
 			<ng-template #recursiveTree let-nodes="nodes" let-depth="depth">
 				<ng-container *ngFor="let node of nodes">
-					<li (click)="node.type === 'file' ? viewFileContent(node) : toggleExpand(node)" class="flex items-center p-2 hover:bg-white/5 cursor-pointer" >
+					<li (click)="node.type === 'file' ? viewFileContent(node) : toggleExpand(node)" class="flex items-center p-2 hover:bg-modernthird cursor-pointer" >
 						<span class="mr-2">
 							<span *ngIf="node.type === 'directory'" class="text-red-600 font-bold">
 								{{ isExpanded(node) ? '🗁' : '🗀' }}
@@ -18,14 +18,14 @@
 						<div class="min-w-0 flex-1">
 							<h3 class="font-medium break-all text-white break-words">
 								{{ node.name }}<br>
-								<span *ngIf="node.type !== 'file'" class="text-sm text-white/60">
+								<span *ngIf="node.type !== 'file'" class="text-sm text-white/50">
 									{{ node.permissions }} · {{ node.owner }}:{{ node.group }}
 									<span *ngIf="node.modified" class="float-right">
 										{{ node.modified | date:'short' }}
 									</span>
 								</span>
 							</h3>
-							<p *ngIf="node.type === 'file'" class="text-sm text-white/60">
+							<p *ngIf="node.type === 'file'" class="text-sm text-white/50">
 								{{ node.permissions }} · {{ node.owner }}:{{ node.group }}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ getSizeString(node.size) }}
 								<span *ngIf="node.modified" class="float-right">
 									{{ node.modified | date:'short' }}
@@ -33,7 +33,7 @@
 							</p>
 						</div>
 					</li>
-					<div *ngIf="node.type === 'directory' && isExpanded(node)" class="border-l border-dashed border-l-white/10 pl-2" [style.margin-left.px]="16 * (depth + 1)">
+					<div *ngIf="node.type === 'directory' && isExpanded(node)" class="border-l border-dashed border-l-white/25 pl-2" [style.margin-left.px]="16 * (depth + 1)">
 						<ng-container *ngTemplateOutlet="recursiveTree; context: { nodes: node.children || [], depth: depth + 1 }"></ng-container>
 					</div>
 				</ng-container>
@@ -50,7 +50,7 @@
 				<span class="min-w-0 break-all px-10">{{modalContentName}} {{modalContentMeta}}</span>
 				<ion-icon name="close-circle-outline" class="w-6 h-6 absolute right-3 cursor-pointer"></ion-icon>
 			</h3>
-			<pre class="m-4 max-w-full max-h-[75dvh] text-white/80 text-xs sm:text-sm font-mono overflow-auto" >{{ modalContentText }}</pre>
+			<pre class="m-4 max-w-full max-h-[75dvh] text-white/75 text-xs sm:text-sm font-mono overflow-auto" >{{ modalContentText }}</pre>
 		</div>
 	</ng-template>
 </ion-modal>

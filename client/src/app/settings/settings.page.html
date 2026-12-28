@@ -4,36 +4,36 @@
 		<!-- Header begin -->
 		<div class="mx-4 mt-4 sm:mx-6 lg:mx-8 flex flex-wrap items-start gap-3">
 			<div class="min-w-0 flex-1 space-y-1">
-				<p class="break-words">{{L("Those are the system settings. Your personal settings including your password can be tuned on the page:")}} <a routerLink="/profile" class="underline underline-offset-4 text-white/80 hover:text-white cursor-pointer">{{L("Profile")}}</a></p>
-				<p class="break-words text-sm text-white/60">{{L("System local / extern IP addresses:")}} <span class="font-mono text-white/80">{{global.session?._core_?.ipLocal}}</span> / <span class="font-mono text-white/80">{{global.session?._core_?.ipExtern}}</span></p>
+				<p class="break-words">{{L("Those are the system settings. Your personal settings including your password can be tuned on the page:")}} <a routerLink="/profile" class="underline underline-offset-4 text-white/75 hover:text-white cursor-pointer">{{L("Profile")}}</a></p>
+				<p class="break-words text-sm text-white/50">{{L("System local / extern IP addresses:")}} <span class="font-mono text-white/75">{{global.session?._core_?.ipLocal}}</span> / <span class="font-mono text-white/75">{{global.session?._core_?.ipExtern}}</span></p>
 			</div>
-			<button type="button" (click)="save()" [disabled]="dSave" class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-green-700 hover:bg-green-600 px-4 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70 disabled:opacity-40 disabled:cursor-default"><ion-icon name="save-outline" class="w-5 h-5"></ion-icon>{{L("Save")}}</button>
+			<button type="button" (click)="save()" [disabled]="dSave" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernsecond hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white disabled:opacity-50 disabled:pointer-events-none"><ion-icon name="save-outline" class="w-5 h-5"></ion-icon>{{L("Save")}}</button>
 		</div>
 		<!-- Header end -->
 		<main class="min-w-0 flex-1 p-4 sm:p-6 lg:px-8 space-y-6">
 			<!-- Tabs begin -->
 			<div class="border-b border-white/10">
 				<nav class="flex flex-wrap gap-x-5 gap-y-1">
-					<button type="button" (click)="tabSet('general')" [class]="activeTab == 'general' ? 'border-red-600 text-red-600' : 'border-transparent text-white/60 hover:text-white/80 hover:border-white/10'" class="inline-flex min-h-10 shrink-0 items-center gap-2 py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon name="options-outline" class="w-6 h-6"></ion-icon>{{L("General")}}</button>
-					<button type="button" (click)="tabSet('domains')" [class]="activeTab == 'domains' ? 'border-red-600 text-red-600' : 'border-transparent text-white/60 hover:text-white/80 hover:border-white/10'" class="inline-flex min-h-10 shrink-0 items-center gap-2 py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon name="globe-outline" class="w-6 h-6"></ion-icon>{{L("Domains")}}</button>
-					<button type="button" (click)="tabSet('connectivity')" [class]="activeTab == 'connectivity' ? 'border-red-600 text-red-600' : 'border-transparent text-white/60 hover:text-white/80 hover:border-white/10'" class="inline-flex min-h-10 shrink-0 items-center gap-2 py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon name="wifi-outline" class="w-6 h-6"></ion-icon>{{L("Connectivity")}}</button>
-					<button type="button" (click)="tabSet('vpn')" [class]="activeTab == 'vpn' ? 'border-red-600 text-red-600' : 'border-transparent text-white/60 hover:text-white/80 hover:border-white/10'" class="inline-flex min-h-10 shrink-0 items-center gap-2 py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon name="lock-closed-outline" class="w-6 h-6"></ion-icon>{{L("VPN")}}</button>
-					<button type="button" (click)="tabSet('security')" [class]="activeTab == 'security' ? 'border-red-600 text-red-600' : 'border-transparent text-white/60 hover:text-white/80 hover:border-white/10'" class="inline-flex min-h-10 shrink-0 items-center gap-2 py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon name="shield-outline" class="w-6 h-6"></ion-icon>{{L("Security")}}</button>
+					<button type="button" (click)="tabSet('general')" [class]="activeTab == 'general' ? 'border-red-700 text-red-700' : 'border-transparent text-white hover:border-white/50'" class="inline-flex min-h-10 shrink-0 items-center gap-2 py-2 pl-1 pr-3 border-b-2 font-medium text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white"><ion-icon name="options-outline" class="w-6 h-6"></ion-icon>{{L("General")}}</button>
+					<button type="button" (click)="tabSet('domains')" [class]="activeTab == 'domains' ? 'border-red-700 text-red-700' : 'border-transparent text-white hover:border-white/50'" class="inline-flex min-h-10 shrink-0 items-center gap-2 py-2 pl-1 pr-3 border-b-2 font-medium text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white"><ion-icon name="globe-outline" class="w-6 h-6"></ion-icon>{{L("Domains")}}</button>
+					<button type="button" (click)="tabSet('connectivity')" [class]="activeTab == 'connectivity' ? 'border-red-700 text-red-700' : 'border-transparent text-white hover:border-white/50'" class="inline-flex min-h-10 shrink-0 items-center gap-2 py-2 pl-1 pr-3 border-b-2 font-medium text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white"><ion-icon name="wifi-outline" class="w-6 h-6"></ion-icon>{{L("Connectivity")}}</button>
+					<button type="button" (click)="tabSet('vpn')" [class]="activeTab == 'vpn' ? 'border-red-700 text-red-700' : 'border-transparent text-white hover:border-white/50'" class="inline-flex min-h-10 shrink-0 items-center gap-2 py-2 pl-1 pr-3 border-b-2 font-medium text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white"><ion-icon name="lock-closed-outline" class="w-6 h-6"></ion-icon>{{L("VPN")}}</button>
+					<button type="button" (click)="tabSet('security')" [class]="activeTab == 'security' ? 'border-red-700 text-red-700' : 'border-transparent text-white hover:border-white/50'" class="inline-flex min-h-10 shrink-0 items-center gap-2 py-2 pl-1 pr-3 border-b-2 font-medium text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white"><ion-icon name="shield-outline" class="w-6 h-6"></ion-icon>{{L("Security")}}</button>
 				</nav>
 			</div>
 			<!-- Tabs end -->
 			<!-- General begin -->
 			@if (activeTab == 'general') {
-			<section class="rounded-2xl border-1 border-white/10 bg-modernsecond p-5 sm:p-6">
+			<section class="rounded-2xl border-1 border-white/25 bg-modernsecond p-5 sm:p-6">
 				@if (!global.session?._core_?.server) {
 				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="language-outline" class="w-5 h-5"></ion-icon>{{L("Language")}}</h2>
 				<div class="flex flex-wrap items-center justify-between gap-3">
 					<div>
-						<p class="text-sm font-medium text-white/80">{{L("System")}}</p>
-						<p class="text-sm text-white/60">{{L("Language of the hardware screen.")}}</p>
+						<p class="text-sm font-medium text-white/75">{{L("System")}}</p>
+						<p class="text-sm text-white/50">{{L("Language of the hardware screen.")}}</p>
 					</div>
-					<label class="relative flex h-10 w-fit items-center gap-2 rounded-lg bg-modernthird px-3 text-sm focus-within:border-2 focus-within:border-white/60">
-						<ion-icon name="language-outline" class="h-5 w-5"></ion-icon>
+					<label class="flex h-10 min-w-0 items-center gap-2 rounded-xl border-1 border-white/25 bg-modernthird px-4 text-sm transition-colors cursor-pointer focus-within:border-white w-fit">
+						<ion-icon name="language-outline" class="h-5 w-5 shrink-0"></ion-icon>
 						<select [(ngModel)]="systemLanguage" (change)="languageChange()" class="cursor-pointer bg-transparent text-white focus:outline-none">
 							@for (lang of global.languages; track lang.code) {
 							<option [value]="lang.code" [lang]="lang.code" class="bg-modernsecond text-white">{{lang.name}}</option>
@@ -41,121 +41,124 @@
 						</select>
 					</label>
 				</div>
-				<div class="border-t border-white/10 my-6"></div>
+				<div class="border-t border-white/25 my-6"></div>
 				}
-				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="time-outline" class="w-5 h-5"></ion-icon>{{L("Time")}} <span class="font-mono text-base font-medium text-white/80">{{currentTime}}</span></h2>
+				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="time-outline" class="w-5 h-5"></ion-icon>{{L("Time")}} <span class="font-mono text-base font-medium text-white/75">{{currentTime}}</span></h2>
 				<div class="flex flex-wrap items-center justify-between gap-3">
-					<p class="text-sm font-medium text-white/80">{{L("Time Zone")}}</p>
-					<select [(ngModel)]="selectedTimezone" (change)="onTimezoneChange()" class="min-w-0 w-full sm:w-auto sm:max-w-[50%] sm:grow rounded-lg bg-modernthird px-3 py-2 text-sm text-white cursor-pointer focus:outline-none focus:border-2 focus:border-white/60">
-						@for (tz of timezones; track tz.value) {
-						<option class="bg-modernsecond text-white" [value]="tz.value">{{tz.label}}</option>
-						} @empty {
-						<option class="bg-modernsecond text-white" [value]="selectedTimezone">{{selectedTimezone}}</option>
-						}
-					</select>
+					<p class="text-sm font-medium text-white/75">{{L("Time Zone")}}</p>
+					<label class="flex h-10 min-w-0 items-center gap-2 rounded-xl border-1 border-white/25 bg-modernthird px-4 text-sm transition-colors cursor-pointer focus-within:border-white w-full sm:w-auto sm:max-w-[50%] sm:grow">
+						<ion-icon name="time-outline" class="h-5 w-5 shrink-0"></ion-icon>
+						<select [(ngModel)]="selectedTimezone" (change)="onTimezoneChange()" class="min-w-0 w-full cursor-pointer bg-transparent text-white focus:outline-none">
+							@for (tz of timezones; track tz.value) {
+							<option class="bg-modernsecond text-white" [value]="tz.value">{{tz.label}}</option>
+							} @empty {
+							<option class="bg-modernsecond text-white" [value]="selectedTimezone">{{selectedTimezone}}</option>
+							}
+						</select>
+					</label>
 				</div>
 				<div class="timezone-picker mt-4 mx-auto max-w-3xl">
-					<div class="h-6 text-center text-sm text-white/80">{{timezoneHover}}</div>
+					<div class="h-6 text-center text-sm text-white/75">{{timezoneHover}}</div>
 					<svg class="block w-full h-auto" viewBox="0 0 500 250" (mouseleave)="timezoneHover = ''">
 						@for (zone of timezoneZones; track $index) {
 						<polygon [attr.points]="zone.points" [class.selected]="zone.timezone == selectedTimezone" (click)="timezoneClick(zone.timezone)" (mouseenter)="timezoneHoverSet(zone.timezone)"></polygon>
 						}
 					</svg>
 				</div>
-				<div class="border-t border-white/10 my-6"></div>
+				<div class="border-t border-white/25 my-6"></div>
 				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="magnet-outline" class="w-5 h-5"></ion-icon>{{L("Torrent")}}</h2>
 				<label class="flex flex-wrap items-center justify-between gap-3 cursor-pointer">
 					<span>
-						<span class="block text-sm font-medium text-white/80">{{L("Disable")}}</span>
-						<span class="block text-sm text-white/60">{{L("Don't show Transmission, qBittorrent and rr modules.")}}</span>
+						<span class="block text-sm font-medium text-white/75">{{L("Disable")}}</span>
+						<span class="block text-sm text-white/50">{{L("Don't show Transmission, qBittorrent and rr modules.")}}</span>
 					</span>
-					<input type="checkbox" [(ngModel)]="torrentDisable" (change)="dSave = false;" class="w-5 h-5 shrink-0 accent-red-600 cursor-pointer">
+					<input type="checkbox" [(ngModel)]="torrentDisable" (change)="dSave = false;" class="modern-checkbox w-4 h-4">
 				</label>
-				<div class="border-t border-white/10 my-6"></div>
+				<div class="border-t border-white/25 my-6"></div>
 				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="server-outline" class="w-5 h-5"></ion-icon>{{L("Backend")}}</h2>
 				<div class="flex flex-wrap items-center justify-between gap-3">
 					<div>
-						<p class="text-sm font-medium text-white/80">{{L("Refresh")}}</p>
-						<p class="text-sm text-white/60">{{L("Restart web app server.")}}</p>
+						<p class="text-sm font-medium text-white/75">{{L("Refresh")}}</p>
+						<p class="text-sm text-white/50">{{L("Restart web app server.")}}</p>
 					</div>
-					<button type="button" (click)="refresh()" class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-yellow-600 hover:bg-yellow-700 px-4 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon name="refresh-outline" class="w-5 h-5"></ion-icon>{{L("Refresh")}}</button>
+					<button type="button" (click)="refresh()" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white"><ion-icon name="refresh-outline" class="w-5 h-5"></ion-icon>{{L("Refresh")}}</button>
 				</div>
 			</section>
 			}
 			<!-- General end -->
 			<!-- Domains begin -->
 			@if (activeTab == 'domains') {
-			<section class="rounded-2xl border-1 border-white/10 bg-modernsecond p-5 sm:p-6">
+			<section class="rounded-2xl border-1 border-white/25 bg-modernsecond p-5 sm:p-6">
 				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="globe-outline" class="w-5 h-5"></ion-icon>{{L("Domains")}}</h2>
 				<div class="flex flex-wrap items-center justify-between gap-3">
-					<p class="text-sm font-medium text-white/80">{{L("Cloud Name")}}</p>
-					<input type="text" readonly [value]="domainUrl(global.session?._core_?.info?.name)" class="min-w-0 w-full sm:w-auto sm:max-w-[50%] sm:grow rounded-lg bg-modernthird px-3 py-2 text-sm text-white focus:outline-none focus:border-2 focus:border-white/60">
+					<p class="text-sm font-medium text-white/75">{{L("Cloud Name")}}</p>
+					<input type="text" readonly [value]="domainUrl(global.session?._core_?.info?.name)" class="h-10 min-w-0 w-full sm:w-auto sm:max-w-[50%] sm:grow rounded-xl px-3 py-2 text-sm border-1 border-white/25 bg-modernthird opacity-50 text-white placeholder-white/50 transition-colors focus:outline-none focus:border-white">
 				</div>
-				<div class="border-t border-white/10 my-6"></div>
+				<div class="border-t border-white/25 my-6"></div>
 				<div class="flex flex-wrap items-center justify-between gap-3">
-					<p class="text-sm font-medium text-white/80">{{L("Short Name")}}</p>
-					<input type="text" readonly [value]="domainUrl(global.session?._core_?.info?.shortname)" class="min-w-0 w-full sm:w-auto sm:max-w-[50%] sm:grow rounded-lg bg-modernthird px-3 py-2 text-sm text-white focus:outline-none focus:border-2 focus:border-white/60">
+					<p class="text-sm font-medium text-white/75">{{L("Short Name")}}</p>
+					<input type="text" readonly [value]="domainUrl(global.session?._core_?.info?.shortname)" class="h-10 min-w-0 w-full sm:w-auto sm:max-w-[50%] sm:grow rounded-xl px-3 py-2 text-sm border-1 border-white/25 bg-modernthird opacity-50 text-white placeholder-white/50 transition-colors focus:outline-none focus:border-white">
 				</div>
-				<div class="border-t border-white/10 my-6"></div>
+				<div class="border-t border-white/25 my-6"></div>
 				<div class="flex flex-wrap items-center justify-between gap-3">
-					<p class="text-sm font-medium text-white/80">{{L("BYO Domain (Bring Your Own Domain)")}}</p>
-					<input type="text" readonly [value]="global.session?._core_?.info?.domain ? 'https://' + global.session._core_.info.domain : ''" [placeholder]="L('None')" class="min-w-0 w-full sm:w-auto sm:max-w-[50%] sm:grow rounded-lg bg-modernthird px-3 py-2 text-sm text-white placeholder-white/50 focus:outline-none focus:border-2 focus:border-white/60">
+					<p class="text-sm font-medium text-white/75">{{L("BYO Domain (Bring Your Own Domain)")}}</p>
+					<input type="text" readonly [value]="global.session?._core_?.info?.domain ? 'https://' + global.session._core_.info.domain : ''" [placeholder]="L('None')" class="h-10 min-w-0 w-full sm:w-auto sm:max-w-[50%] sm:grow rounded-xl px-3 py-2 text-sm border-1 border-white/25 bg-modernthird opacity-50 text-white placeholder-white/50 transition-colors focus:outline-none focus:border-white">
 				</div>
-				<div class="border-t border-white/10 my-6"></div>
+				<div class="border-t border-white/25 my-6"></div>
 				<div class="flex flex-wrap items-center justify-between gap-3">
 					<div>
-						<p class="text-sm font-medium text-white/80">{{L("Certificate")}}</p>
-						<p class="text-sm text-white/60">{{L("Expiration:")}} {{certificateExpirationDate}}</p>
-						<p class="break-all text-sm text-white/60">{{certificateDomains}}</p>
+						<p class="text-sm font-medium text-white/75">{{L("Certificate")}}</p>
+						<p class="text-sm text-white/50">{{L("Expiration:")}} {{certificateExpirationDate}}</p>
+						<p class="break-all text-sm text-white/50">{{certificateDomains}}</p>
 					</div>
-					<button type="button" (click)="certificateRenew()" disabled class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-yellow-600 hover:bg-yellow-700 px-4 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70 disabled:opacity-40 disabled:cursor-default"><ion-icon name="refresh-outline" class="w-5 h-5"></ion-icon>{{L("Renew")}}</button>
+					<button type="button" (click)="certificateRenew()" disabled class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white disabled:opacity-50 disabled:pointer-events-none"><ion-icon name="refresh-outline" class="w-5 h-5"></ion-icon>{{L("Renew")}}</button>
 				</div>
 			</section>
 			}
 			<!-- Domains end -->
 			<!-- Connectivity begin -->
 			@if (activeTab == 'connectivity') {
-			<section class="rounded-2xl border-1 border-white/10 bg-modernsecond p-5 sm:p-6">
+			<section class="rounded-2xl border-1 border-white/25 bg-modernsecond p-5 sm:p-6">
 				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="wifi-outline" class="w-5 h-5"></ion-icon>{{L("Wi-Fi")}}</h2>
 				@if (wifi == null) {
-				<p class="text-sm text-white/60">{{L("Loading...")}}</p>
+				<p class="text-sm text-white/50">{{L("Loading...")}}</p>
 				} @else if (!wifi.device) {
-				<p class="text-sm text-white/60">{{L("This system has no Wi-Fi.")}}</p>
+				<p class="text-sm text-white/50">{{L("This system has no Wi-Fi.")}}</p>
 				} @else {
 				<div class="flex flex-wrap items-center justify-between gap-3">
-					<p class="text-sm font-medium text-white/80">{{L("Current network")}}</p>
+					<p class="text-sm font-medium text-white/75">{{L("Current network")}}</p>
 					@if (wifi.ssid) {
-					<span class="text-sm font-medium">{{wifi.ssid}} <span class="text-white/60">({{wifi.strength}}%)</span></span>
+					<span class="text-sm font-medium">{{wifi.ssid}} <span class="text-white/50">({{wifi.strength}}%)</span></span>
 					} @else {
-					<span class="text-sm text-white/60">{{L("Not connected")}}</span>
+					<span class="text-sm text-white/50">{{L("Not connected")}}</span>
 					}
 				</div>
-				<div class="border-t border-white/10 my-6"></div>
+				<div class="border-t border-white/25 my-6"></div>
 				<div class="flex flex-wrap items-start justify-between gap-3">
-					<p class="text-sm font-medium text-white/80 sm:mt-2">{{L("SSID")}}</p>
+					<p class="text-sm font-medium text-white/75 sm:mt-2">{{L("SSID")}}</p>
 					<div class="min-w-0 w-full sm:w-auto sm:max-w-[50%] sm:grow">
 						<div class="flex items-center gap-2">
-							<input #wifiSsidE type="text" [(ngModel)]="wifiSsid" maxlength="32" autocomplete="off" [placeholder]="L('SSID of your home router')" class="min-w-0 w-full rounded-lg bg-modernthird px-3 py-2 text-sm text-white placeholder-white/50 focus:outline-none focus:border-2 focus:border-white/60">
-							<button type="button" (click)="wifiScan()" [disabled]="wifiScanning" class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-modernthird hover:bg-white/20 px-4 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70 disabled:opacity-40 disabled:cursor-default"><ion-icon name="search-outline" class="w-5 h-5"></ion-icon>{{L("Scan")}}</button>
+							<input #wifiSsidE type="text" [(ngModel)]="wifiSsid" maxlength="32" autocomplete="off" [placeholder]="L('SSID of your home router')" class="h-10 min-w-0 w-full rounded-xl px-3 py-2 text-sm border-1 border-white/25 bg-modernthird text-white placeholder-white/50 transition-colors focus:outline-none focus:border-white">
+							<button type="button" (click)="wifiScan()" [disabled]="wifiScanning" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white disabled:opacity-50 disabled:pointer-events-none"><ion-icon name="search-outline" class="w-5 h-5"></ion-icon>{{L("Scan")}}</button>
 						</div>
 						@if (ssids) {
 						<div class="flex flex-wrap items-center gap-x-1 text-emerald-400 text-sm mt-2">
 							@for (net of ssids; track $index; let last = $last) {
 							<span><a href="#" (click)="$event.preventDefault(); wifiSelect(net.ssid)" class="underline underline-offset-4 hover:text-emerald-300 cursor-pointer">{{net.ssid}}</a> ({{net.strength}}%){{last ? "" : ","}}</span>
 							} @empty {
-							<span class="text-white/60">{{L("No network found")}}</span>
+							<span class="text-white/50">{{L("No network found")}}</span>
 							}
 						</div>
 						}
 					</div>
 				</div>
-				<div class="border-t border-white/10 my-6"></div>
+				<div class="border-t border-white/25 my-6"></div>
 				<div class="flex flex-wrap items-start justify-between gap-3">
-					<p class="text-sm font-medium text-white/80 sm:mt-2">{{L("Password")}}</p>
+					<p class="text-sm font-medium text-white/75 sm:mt-2">{{L("Password")}}</p>
 					<div class="min-w-0 w-full sm:w-auto sm:max-w-[50%] sm:grow">
 						<div class="flex items-center gap-2">
-							<input [type]="wifiPasswordShow ? 'text' : 'password'" [(ngModel)]="wifiPassword" maxlength="63" autocomplete="new-password" [placeholder]="L('Wi-Fi password (empty if open network)')" class="min-w-0 w-full rounded-lg bg-modernthird px-3 py-2 text-sm text-white placeholder-white/50 focus:outline-none focus:border-2 focus:border-white/60">
-							<button type="button" (click)="wifiPasswordShow = !wifiPasswordShow" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white/60 hover:text-white hover:bg-white/10 cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon [name]="wifiPasswordShow ? 'eye-off-outline' : 'eye-outline'" class="text-white"></ion-icon></button>
+							<input [type]="wifiPasswordShow ? 'text' : 'password'" [(ngModel)]="wifiPassword" maxlength="63" autocomplete="new-password" [placeholder]="L('Wi-Fi password (empty if open network)')" class="h-10 min-w-0 w-full rounded-xl px-3 py-2 text-sm border-1 border-white/25 bg-modernthird text-white placeholder-white/50 transition-colors focus:outline-none focus:border-white">
+							<button type="button" (click)="wifiPasswordShow = !wifiPasswordShow" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white"><ion-icon [name]="wifiPasswordShow ? 'eye-off-outline' : 'eye-outline'" class="text-white"></ion-icon></button>
 						</div>
 						@if (wifiPassword.length > 0 && wifiPassword.length < 8) {
 						<div class="flex items-center gap-1 text-red-400 text-sm mt-2">
@@ -165,29 +168,32 @@
 						}
 					</div>
 				</div>
-				<div class="border-t border-white/10 my-6"></div>
+				<div class="border-t border-white/25 my-6"></div>
 				<div class="flex flex-wrap items-center justify-between gap-3">
-					<p class="text-sm text-white/60">{{L("If the system can't connect to the new network, it goes back to the current one.")}}</p>
-					<button type="button" (click)="wifiApply()" [disabled]="!wifiSsid || (wifiPassword.length > 0 && wifiPassword.length < 8) || wifiApplying" class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-green-700 hover:bg-green-600 px-4 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70 disabled:opacity-40 disabled:cursor-default"><ion-icon name="checkmark-outline" class="w-5 h-5"></ion-icon>{{L("Apply")}}</button>
+					<p class="text-sm text-white/50">{{L("If the system can't connect to the new network, it goes back to the current one.")}}</p>
+					<button type="button" (click)="wifiApply()" [disabled]="!wifiSsid || (wifiPassword.length > 0 && wifiPassword.length < 8) || wifiApplying" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white disabled:opacity-50 disabled:pointer-events-none"><ion-icon name="checkmark-outline" class="w-5 h-5"></ion-icon>{{L("Apply")}}</button>
 				</div>
 				}
 			</section>
 			<!-- DNS filtering begin -->
-			<section class="rounded-2xl border-1 border-white/10 bg-modernsecond p-5 sm:p-6">
+			<section class="rounded-2xl border-1 border-white/25 bg-modernsecond p-5 sm:p-6">
 				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="shield-checkmark-outline" class="w-5 h-5"></ion-icon>{{L("DNS Filtering")}}</h2>
-				<p class="text-sm text-white/60 mb-4">{{L("The chosen module answers the DNS queries of your devices on port 53 and blocks ads and trackers. Only one at a time.")}}</p>
+				<p class="text-sm text-white/50 mb-4">{{L("The chosen module answers the DNS queries of your devices on port 53 and blocks ads and trackers. Only one at a time.")}}</p>
 				<div class="flex flex-wrap items-center justify-between gap-3">
-					<p class="text-sm font-medium text-white/80">{{L("DNS server")}}</p>
-					<select [(ngModel)]="dnsModule" (change)="dSave = false;" class="min-w-0 w-full sm:w-auto sm:max-w-[50%] sm:grow rounded-lg bg-modernthird px-3 py-2 text-sm text-white cursor-pointer focus:outline-none focus:border-2 focus:border-white/60">
-						<option class="bg-modernsecond text-white" value="none">{{L("None")}}</option>
-						<option class="bg-modernsecond text-white" value="adguardhome" [disabled]="!dnsAvailable('adguardhome')">AdGuard Home</option>
-						<option class="bg-modernsecond text-white" value="pihole" [disabled]="!dnsAvailable('pihole')">Pi-hole</option>
-					</select>
+					<p class="text-sm font-medium text-white/75">{{L("DNS server")}}</p>
+					<label class="flex h-10 min-w-0 items-center gap-2 rounded-xl border-1 border-white/25 bg-modernthird px-4 text-sm transition-colors cursor-pointer focus-within:border-white w-full sm:w-auto sm:max-w-[50%] sm:grow">
+						<ion-icon name="shield-checkmark-outline" class="h-5 w-5 shrink-0"></ion-icon>
+						<select [(ngModel)]="dnsModule" (change)="dSave = false;" class="min-w-0 w-full cursor-pointer bg-transparent text-white focus:outline-none">
+							<option class="bg-modernsecond text-white" value="none">{{L("None")}}</option>
+							<option class="bg-modernsecond text-white" value="adguardhome" [disabled]="!dnsAvailable('adguardhome')">AdGuard Home</option>
+							<option class="bg-modernsecond text-white" value="pihole" [disabled]="!dnsAvailable('pihole')">Pi-hole</option>
+						</select>
+					</label>
 				</div>
 				@if (dnsModule != 'none') {
-				<div class="border-t border-white/10 my-6"></div>
-				<p class="text-sm text-white/60">{{L("Set this DNS server in your router (DHCP settings) for the whole network, or on each device:")}} <span class="font-mono text-white/80">{{global.session?._core_?.ipLocal}}</span></p>
-				<p class="text-sm text-white/60 mt-2">{{L("Give this system a fixed address in your router, turn off the IPv6 DNS of the router or of the devices, and the secure DNS (DNS over HTTPS) of the browsers: otherwise the queries go around the filter.")}}</p>
+				<div class="border-t border-white/25 my-6"></div>
+				<p class="text-sm text-white/50">{{L("Set this DNS server in your router (DHCP settings) for the whole network, or on each device:")}} <span class="font-mono text-white/75">{{global.session?._core_?.ipLocal}}</span></p>
+				<p class="text-sm text-white/50 mt-2">{{L("Give this system a fixed address in your router, turn off the IPv6 DNS of the router or of the devices, and the secure DNS (DNS over HTTPS) of the browsers: otherwise the queries go around the filter.")}}</p>
 				}
 			</section>
 			<!-- DNS filtering end -->
@@ -195,23 +201,23 @@
 			<!-- Connectivity end -->
 			<!-- VPN begin -->
 			@if (activeTab == 'vpn') {
-			<section class="rounded-2xl border-1 border-white/10 bg-modernsecond p-5 sm:p-6">
+			<section class="rounded-2xl border-1 border-white/25 bg-modernsecond p-5 sm:p-6">
 				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="enter-outline" class="w-5 h-5"></ion-icon>{{L("VPN Server")}}</h2>
-				<p class="text-sm text-white/60 mb-4">{{L("The system can act as a VPN server, meaning that you connect to, get and use the IP address of the system.")}}</p>
-				<a href="/m/wgdashboard" (click)="global.openModuleClick($event, 'wgdashboard')" target="_blank" class="inline-flex items-center gap-2 rounded-lg bg-modernthird hover:bg-white/20 px-4 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon name="open-outline" class="w-5 h-5"></ion-icon>{{L("Open the module")}} wgDashboard</a>
+				<p class="text-sm text-white/50 mb-4">{{L("The system can act as a VPN server, meaning that you connect to, get and use the IP address of the system.")}}</p>
+				<a href="/m/wgdashboard" (click)="global.openModuleClick($event, 'wgdashboard')" target="_blank" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white"><ion-icon name="open-outline" class="w-5 h-5"></ion-icon>{{L("Open the module")}} wgDashboard</a>
 			</section>
-			<section class="rounded-2xl border-1 border-white/10 bg-modernsecond p-5 sm:p-6">
+			<section class="rounded-2xl border-1 border-white/25 bg-modernsecond p-5 sm:p-6">
 				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="exit-outline" class="w-5 h-5"></ion-icon>{{L("VPN Client")}}</h2>
-				<p class="text-sm text-white/60 mb-4">{{L("The chosen traffic goes out through your VPN provider. If the VPN is down, this traffic is blocked rather than sent without the VPN. Local network and remote access are never affected.")}}</p>
+				<p class="text-sm text-white/50 mb-4">{{L("The chosen traffic goes out through your VPN provider. If the VPN is down, this traffic is blocked rather than sent without the VPN. Local network and remote access are never affected.")}}</p>
 				@if (vpn == null) {
-				<p class="text-sm text-white/60">{{L("Loading...")}}</p>
+				<p class="text-sm text-white/50">{{L("Loading...")}}</p>
 				} @else {
 				<div class="flex flex-wrap items-center justify-between gap-3">
-					<p class="text-sm font-medium text-white/80">{{L("Status")}}</p>
+					<p class="text-sm font-medium text-white/75">{{L("Status")}}</p>
 					@if (!vpn.enabled) {
-					<span class="inline-flex items-center gap-2 text-sm text-white/60"><span class="h-2.5 w-2.5 rounded-full bg-white/40"></span>{{L("Disabled")}}</span>
+					<span class="inline-flex items-center gap-2 text-sm text-white/50"><span class="h-2.5 w-2.5 rounded-full bg-white/40"></span>{{L("Disabled")}}</span>
 					} @else if (vpn.address) {
-					<span class="inline-flex flex-wrap items-center gap-2 text-sm"><span class="h-2.5 w-2.5 rounded-full bg-green-500"></span>{{L("Connected")}}<span class="text-white/60">{{L("local / extern IP addresses:")}}</span><span class="font-mono text-white/80">{{vpn.address}} / {{vpn.addressExtern || "..."}}</span></span>
+					<span class="inline-flex flex-wrap items-center gap-2 text-sm"><span class="h-2.5 w-2.5 rounded-full bg-green-500"></span>{{L("Connected")}}<span class="text-white/50">{{L("local / extern IP addresses:")}}</span><span class="font-mono text-white/75">{{vpn.address}} / {{vpn.addressExtern || "..."}}</span></span>
 					} @else {
 					<span class="inline-flex items-center gap-2 text-sm text-yellow-300"><span class="h-2.5 w-2.5 rounded-full bg-yellow-500"></span>{{L("Connecting... (traffic blocked)")}}</span>
 					}
@@ -223,7 +229,7 @@
 						<polygon [attr.points]="zone.points" [class.vpn]="vpn.address && zone.country == vpn.countryVpn" [class.system]="zone.country == vpn.country"></polygon>
 						}
 					</svg>
-					<div class="mt-2 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm text-white/80">
+					<div class="mt-2 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm text-white/75">
 						@if (vpn.country) {
 						<span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-sm bg-red-600"></span>{{L("System")}} ({{vpn.country}})</span>
 						}
@@ -233,35 +239,38 @@
 					</div>
 				</div>
 				<!-- Countries map end -->
-				<div class="border-t border-white/10 my-6"></div>
-				<p class="text-sm font-medium text-white/80">{{L("Configuration File")}} ({{L("OpenVPN or WireGuard .conf")}})</p>
-				<p class="text-sm text-white/60 mb-2">{{L("You can use any commercial VPN such as NordVPN, PIA, ProtonVPN... Certificates and keys must be inside the file.")}}</p>
+				<div class="border-t border-white/25 my-6"></div>
+				<p class="text-sm font-medium text-white/75">{{L("Configuration File")}} ({{L("OpenVPN or WireGuard .conf")}})</p>
+				<p class="text-sm text-white/50 mb-2">{{L("You can use any commercial VPN such as NordVPN, PIA, ProtonVPN... Certificates and keys must be inside the file.")}}</p>
 				<div class="flex items-start gap-2">
-					<textarea rows="4" [(ngModel)]="vpnConf" (ngModelChange)="dVpn = false" spellcheck="false" class="min-w-0 w-full resize-y rounded-lg bg-modernthird p-3 font-mono text-sm text-white placeholder-white/50 focus:outline-none focus-visible:border-2 focus-visible:border-white/70 focus:border-2 focus:border-white/60" [placeholder]="vpn.type ? L('Saved:') + ' ' + vpn.type + ' ' + vpn.server + '\n' + L('Paste a new file to replace it') : L('Paste the content of the file')"></textarea>
-					<label class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white/60 hover:text-white hover:bg-white/10 cursor-pointer focus-within:border-2 focus-within:border-white/70" [title]="L('Open a file')"><ion-icon name="folder-open-outline" class="text-white"></ion-icon><input type="file" accept=".conf,.ovpn,text/plain" (change)="vpnFile($event)" class="sr-only"></label>
+					<textarea rows="4" [(ngModel)]="vpnConf" (ngModelChange)="dVpn = false" spellcheck="false" class="min-w-0 w-full resize-y rounded-xl p-3 font-mono text-sm border-1 border-white/25 bg-modernthird text-white placeholder-white/50 transition-colors focus:outline-none focus:border-white" [placeholder]="vpn.type ? L('Saved:') + ' ' + vpn.type + ' ' + vpn.server + '\n' + L('Paste a new file to replace it') : L('Paste the content of the file')"></textarea>
+					<label class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-within:border-white" [title]="L('Open a file')"><ion-icon name="folder-open-outline" class="text-white"></ion-icon><input type="file" accept=".conf,.ovpn,text/plain" (change)="vpnFile($event)" class="sr-only"></label>
 				</div>
-				<div class="border-t border-white/10 my-6"></div>
+				<div class="border-t border-white/25 my-6"></div>
 				<div class="flex flex-wrap items-center justify-between gap-3">
 					<div>
-						<p class="text-sm font-medium text-white/80">{{L("Username / Password")}}</p>
-						<p class="text-sm text-white/60">{{L("OpenVPN only, if the provider asks for them. Empty: unchanged.")}}</p>
+						<p class="text-sm font-medium text-white/75">{{L("Username / Password")}}</p>
+						<p class="text-sm text-white/50">{{L("OpenVPN only, if the provider asks for them. Empty: unchanged.")}}</p>
 					</div>
 					<div class="flex min-w-0 w-full sm:w-auto sm:max-w-[50%] sm:grow gap-2">
-						<input type="text" [(ngModel)]="vpnUsername" (ngModelChange)="dVpn = false" autocomplete="off" [placeholder]="vpn.username || L('Username')" class="min-w-0 w-full rounded-lg bg-modernthird px-3 py-2 text-sm text-white placeholder-white/50 focus:outline-none focus:border-2 focus:border-white/60">
-						<input type="password" [(ngModel)]="vpnPassword" (ngModelChange)="dVpn = false" autocomplete="new-password" [placeholder]="vpn.username ? '••••••••' : L('Password')" class="min-w-0 w-full rounded-lg bg-modernthird px-3 py-2 text-sm text-white placeholder-white/50 focus:outline-none focus:border-2 focus:border-white/60">
+						<input type="text" [(ngModel)]="vpnUsername" (ngModelChange)="dVpn = false" autocomplete="off" [placeholder]="vpn.username || L('Username')" class="h-10 min-w-0 w-full rounded-xl px-3 py-2 text-sm border-1 border-white/25 bg-modernthird text-white placeholder-white/50 transition-colors focus:outline-none focus:border-white">
+						<input type="password" [(ngModel)]="vpnPassword" (ngModelChange)="dVpn = false" autocomplete="new-password" [placeholder]="vpn.username ? '••••••••' : L('Password')" class="h-10 min-w-0 w-full rounded-xl px-3 py-2 text-sm border-1 border-white/25 bg-modernthird text-white placeholder-white/50 transition-colors focus:outline-none focus:border-white">
 					</div>
 				</div>
-				<div class="border-t border-white/10 my-6"></div>
+				<div class="border-t border-white/25 my-6"></div>
 				<div class="flex flex-wrap items-center justify-between gap-3">
-					<p class="text-sm font-medium text-white/80">{{L("Traffic Routing")}}</p>
-					<select [(ngModel)]="vpnRouting" (change)="dVpn = false" class="min-w-0 w-full sm:w-auto sm:max-w-[50%] sm:grow rounded-lg bg-modernthird px-3 py-2 text-sm text-white cursor-pointer focus:outline-none focus:border-2 focus:border-white/60">
-						<option class="bg-modernsecond text-white" value="torrent">{{L("Torrent modules only (qBittorrent, Transmission)")}}</option>
-						<option class="bg-modernsecond text-white" value="all">{{L("All modules")}}</option>
-					</select>
+					<p class="text-sm font-medium text-white/75">{{L("Traffic Routing")}}</p>
+					<label class="flex h-10 min-w-0 items-center gap-2 rounded-xl border-1 border-white/25 bg-modernthird px-4 text-sm transition-colors cursor-pointer focus-within:border-white w-full sm:w-auto sm:max-w-[50%] sm:grow">
+						<ion-icon name="trail-sign-outline" class="h-5 w-5 shrink-0"></ion-icon>
+						<select [(ngModel)]="vpnRouting" (change)="dVpn = false" class="min-w-0 w-full cursor-pointer bg-transparent text-white focus:outline-none">
+							<option class="bg-modernsecond text-white" value="torrent">{{L("Torrent modules only (qBittorrent, Transmission)")}}</option>
+							<option class="bg-modernsecond text-white" value="all">{{L("All modules")}}</option>
+						</select>
+					</label>
 				</div>
 				<div class="mt-3 flex flex-wrap items-center justify-between gap-3">
 					<div>
-						<p class="text-sm text-white/60">{{L("Check the IP address seen by the torrent trackers: a test torrent is added to qBittorrent, then removed.")}}</p>
+						<p class="text-sm text-white/50">{{L("Check the IP address seen by the torrent trackers: a test torrent is added to qBittorrent, then removed.")}}</p>
 						@if (vpnTorrent == "adding" || vpnTorrent == "waiting") {
 						<p class="text-sm text-yellow-300">{{L(vpnTorrent == "adding" ? "Adding the test torrent..." : "Waiting for the tracker...")}}</p>
 						} @else if (vpnTorrent == "timeout") {
@@ -272,15 +281,15 @@
 						<p class="text-sm" [class.text-green-400]="vpnTorrent == vpn.addressExtern" [class.text-red-400]="vpnTorrent != vpn.addressExtern">{{L("IP address seen by the tracker:")}} <span class="font-mono">{{vpnTorrent}}</span> {{vpnTorrent == vpn.addressExtern ? L("(the VPN)") : L("(not the VPN)")}}</p>
 						}
 					</div>
-					<button type="button" (click)="vpnTorrentTest()" [disabled]="vpnTorrent == 'adding' || vpnTorrent == 'waiting'" class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-modernthird hover:bg-white/20 px-4 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70 disabled:opacity-40 disabled:cursor-default"><ion-icon name="magnet-outline" class="w-5 h-5"></ion-icon>{{L("Test qBittorrent")}}</button>
+					<button type="button" (click)="vpnTorrentTest()" [disabled]="vpnTorrent == 'adding' || vpnTorrent == 'waiting'" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white disabled:opacity-50 disabled:pointer-events-none"><ion-icon name="magnet-outline" class="w-5 h-5"></ion-icon>{{L("Test qBittorrent")}}</button>
 				</div>
-				<div class="border-t border-white/10 my-6"></div>
+				<div class="border-t border-white/25 my-6"></div>
 				<div class="flex flex-wrap items-center justify-between gap-3">
 					<label class="flex items-center gap-3 cursor-pointer">
-						<input type="checkbox" [(ngModel)]="vpnEnabled" (change)="dVpn = false" class="w-5 h-5 shrink-0 accent-red-600 cursor-pointer">
-						<span class="text-sm font-medium text-white/80">{{L("Enable")}}</span>
+						<input type="checkbox" [(ngModel)]="vpnEnabled" (change)="dVpn = false" class="modern-checkbox w-4 h-4">
+						<span class="text-sm font-medium text-white/75">{{L("Enable")}}</span>
 					</label>
-					<button type="button" (click)="vpnSave()" [disabled]="dVpn || vpnBusy" class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-green-700 hover:bg-green-600 px-4 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70 disabled:opacity-40 disabled:cursor-default"><ion-icon name="checkmark-outline" class="w-5 h-5"></ion-icon>{{L("Apply")}}</button>
+					<button type="button" (click)="vpnSave()" [disabled]="dVpn || vpnBusy" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white disabled:opacity-50 disabled:pointer-events-none"><ion-icon name="checkmark-outline" class="w-5 h-5"></ion-icon>{{L("Apply")}}</button>
 				</div>
 				}
 			</section>
@@ -288,46 +297,46 @@
 			<!-- VPN end -->
 			<!-- Security begin -->
 			@if (activeTab == 'security') {
-			<section class="rounded-2xl border-1 border-white/10 bg-modernsecond p-5 sm:p-6">
-				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="person-add-outline" class="w-5 h-5"></ion-icon>{{L("New User Sign-Up")}}</h2>
+			<section class="rounded-2xl border-1 border-white/25 bg-modernsecond p-5 sm:p-6">
+				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="person-add-outline" class="w-4 h-4"></ion-icon>{{L("New User Sign-Up")}}</h2>
 				<label class="flex flex-wrap items-center justify-between gap-3 cursor-pointer">
 					<span>
-						<span class="block text-sm font-medium text-white/80">{{L("Approval Requirement")}}</span>
-						<span class="block text-sm text-white/60">{{L("A new user sign-up needs admin approval.")}}</span>
+						<span class="block text-sm font-medium text-white/75">{{L("Approval Requirement")}}</span>
+						<span class="block text-sm text-white/50">{{L("A new user sign-up needs admin approval.")}}</span>
 					</span>
-					<input type="checkbox" [(ngModel)]="newUserNeedsApproval" (change)="dSave = false;" class="w-5 h-5 shrink-0 accent-red-600 cursor-pointer">
+					<input type="checkbox" [(ngModel)]="newUserNeedsApproval" (change)="dSave = false;" class="modern-checkbox w-4 h-4">
 				</label>
-				<div class="border-t border-white/10 my-6"></div>
-				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="mail-outline" class="w-5 h-5"></ion-icon>{{L("Notification")}}</h2>
+				<div class="border-t border-white/25 my-6"></div>
+				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="mail-outline" class="w-4 h-4"></ion-icon>{{L("Notification")}}</h2>
 				<label class="flex flex-wrap items-center justify-between gap-3 cursor-pointer">
 					<span>
-						<span class="block text-sm font-medium text-white/80">{{L("Sign-In")}}</span>
-						<span class="block text-sm text-white/60">{{L("Users are notified by email of their successful sign-in.")}}</span>
+						<span class="block text-sm font-medium text-white/75">{{L("Sign-In")}}</span>
+						<span class="block text-sm text-white/50">{{L("Users are notified by email of their successful sign-in.")}}</span>
 					</span>
-					<input type="checkbox" [(ngModel)]="signInNotification" (change)="dSave = false;" class="w-5 h-5 shrink-0 accent-red-600 cursor-pointer">
+					<input type="checkbox" [(ngModel)]="signInNotification" (change)="dSave = false;" class="modern-checkbox w-4 h-4">
 				</label>
-				<div class="border-t border-white/10 my-6"></div>
-				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="log-in-outline" class="w-5 h-5"></ion-icon>{{L("AutoLogin")}}</h2>
+				<div class="border-t border-white/25 my-6"></div>
+				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="log-in-outline" class="w-4 h-4"></ion-icon>{{L("AutoLogin")}}</h2>
 				<label class="flex flex-wrap items-center justify-between gap-3 cursor-pointer">
 					<span>
-						<span class="block text-sm font-medium text-white/80">{{L("Enable AutoLogin")}}</span>
-						<span class="block text-sm text-white/60">{{L("AutoLogin button is present on login page (if any) of the modules.")}}</span>
+						<span class="block text-sm font-medium text-white/75">{{L("Enable AutoLogin")}}</span>
+						<span class="block text-sm text-white/50">{{L("AutoLogin button is present on login page (if any) of the modules.")}}</span>
 					</span>
-					<input type="checkbox" [(ngModel)]="autoLogin" (change)="dSave = false;" class="w-5 h-5 shrink-0 accent-red-600 cursor-pointer">
+					<input type="checkbox" [(ngModel)]="autoLogin" (change)="dSave = false;" class="modern-checkbox w-4 h-4">
 				</label>
 				@if (!global.session?._core_?.server) {
-				<div class="border-t border-white/10 my-6"></div>
-				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="key-outline" class="w-5 h-5"></ion-icon>{{L("Sudo")}}</h2>
+				<div class="border-t border-white/25 my-6"></div>
+				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="key-outline" class="w-4 h-4"></ion-icon>{{L("Sudo")}}</h2>
 				<label class="flex flex-wrap items-center justify-between gap-3 cursor-pointer">
-					<span class="text-sm font-medium text-white/80">{{L("Admin account has sudo rights")}}</span>
-					<input type="checkbox" [(ngModel)]="adminSudo" (change)="dSave = false;" class="w-5 h-5 shrink-0 accent-red-600 cursor-pointer">
+					<span class="text-sm font-medium text-white/75">{{L("Admin account has sudo rights")}}</span>
+					<input type="checkbox" [(ngModel)]="adminSudo" (change)="dSave = false;" class="modern-checkbox w-4 h-4">
 				</label>
 				}
-				<div class="border-t border-white/10 my-6"></div>
-				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="terminal-outline" class="w-5 h-5"></ion-icon>{{L("SSH")}}</h2>
-				<p class="text-sm font-medium text-white/80">{{L("SSH Authorized public key(s)")}}</p>
-				<p class="text-sm text-white/60 mb-2">{{L("One public key per line, for the account admin.")}}</p>
-				<textarea rows="4" [(ngModel)]="sshKeys" (ngModelChange)="dSave = false;" [disabled]="!sshKeysLoaded" spellcheck="false" class="w-full resize-y rounded-lg bg-modernthird p-3 font-mono text-sm text-white placeholder-white/50 focus:outline-none focus-visible:border-2 focus-visible:border-white/70 focus:border-2 focus:border-white/60 disabled:opacity-40" placeholder="ssh-ed25519 AAAA... me@laptop"></textarea>
+				<div class="border-t border-white/25 my-6"></div>
+				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="terminal-outline" class="w-4 h-4"></ion-icon>{{L("SSH")}}</h2>
+				<p class="text-sm font-medium text-white/75">{{L("SSH Authorized public key(s)")}}</p>
+				<p class="text-sm text-white/50 mb-2">{{L("One public key per line, for the account admin.")}}</p>
+				<textarea rows="4" [(ngModel)]="sshKeys" (ngModelChange)="dSave = false;" [disabled]="!sshKeysLoaded" spellcheck="false" class="w-full resize-y rounded-xl p-3 font-mono text-sm border-1 border-white/25 bg-modernthird text-white placeholder-white/50 transition-colors focus:outline-none focus:border-white disabled:border-transparent disabled:opacity-50" placeholder="ssh-ed25519 AAAA... me@laptop"></textarea>
 			</section>
 			}
 			<!-- Security end -->

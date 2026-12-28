@@ -15,7 +15,7 @@
 					<a href="https://github.com/maxi-cloud-labs/free" target="_blank" rel="noopener noreferrer" class="flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:bg-modernsecond hover:text-white focus-visible:outline-none focus-visible:border-2 focus-visible:border-white/70"><ion-icon name="logo-github" class="h-7 w-7"></ion-icon></a>
 				</div>
 			</div>
-			<label class="relative flex h-10 w-fit items-center gap-2 rounded-xl border-1 border-white/25 px-4 text-sm transition-colors hover:bg-modernsecond focus-within:border-white/70">
+			<label class="relative flex h-10 w-fit items-center gap-2 rounded-xl border-1 bg-modernsecond border-white/25 px-4 text-sm transition-colors hover:bg-modernthird focus-within:border-white/70">
 				<ion-icon name="language-outline" class="h-5 w-5"></ion-icon>
 				<select [value]="global.settings.lang" (change)="global.changeLanguage($any($event.target).value);" class="cursor-pointer bg-transparent text-white focus:outline-none">
 					<option *ngFor="let lang of global.languages" [value]="lang.code" [lang]="lang.code" [selected]="lang.code == global.settings.lang" class="bg-modernsecond text-white">{{lang.name}}</option>
@@ -24,24 +24,24 @@
 		</div>
 		<nav class="flex flex-wrap items-center gap-x-4 -my-4 text-sm md:grid md:grid-flow-col md:auto-cols-fr md:gap-x-1 md:text-center" *ngIf="global.demo">
 			@if (PreBuyExperience == false) {
-			<a routerLink="/free" class="flex flex-col items-center gap-1 text-green-600 font-bold py-2 px-2 rounded-xl hover:bg-modernthird">
+			<a routerLink="/free" class="flex flex-col items-center gap-1 text-green-600 font-bold py-2 px-2 rounded-xl hover:bg-modernsecond">
 				<ion-icon name="sparkles-outline" class="h-6 w-6"></ion-icon>
 				{{LG("Free")}}
 			</a>
-			<a routerLink="/buy" class="flex flex-col items-center gap-1 text-red-600 font-bold py-2 px-2 rounded-xl hover:bg-modernthird">
+			<a routerLink="/buy" class="flex flex-col items-center gap-1 text-red-600 font-bold py-2 px-2 rounded-xl hover:bg-modernsecond">
 				<ion-icon name="cart-outline" class="h-6 w-6"></ion-icon>
 				{{LG("Buy")}}
 			</a>
-			<a routerLink="/pricing" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl hover:bg-modernthird">
+			<a routerLink="/pricing" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl hover:bg-modernsecond">
 				<ion-icon name="pricetags-outline" class="h-5 w-5"></ion-icon>
 				{{LG("Pricing")}}
 			</a>
-			<a routerLink="/dongle" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl hover:bg-modernthird">
+			<a routerLink="/dongle" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl hover:bg-modernsecond">
 				<ion-icon src="assets/images/dongle.svg" class="h-5 w-5"></ion-icon>
 				{{LG("Dongle")}}
 			</a>
 			}
-			<a href="https://docs.maxi.cloud" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl hover:bg-modernthird">
+			<a href="https://docs.maxi.cloud" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl hover:bg-modernsecond">
 				<ion-icon name="book-outline" class="h-5 w-5"></ion-icon>
 				{{LG("Docs")}}
 			</a>
@@ -51,19 +51,19 @@
 				{{LG("Code")}}
 			</a>
 -->
-			<a routerLink="/about" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl hover:bg-modernthird">
+			<a routerLink="/about" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl hover:bg-modernsecond">
 				<ion-icon name="information-circle-outline" class="h-5 w-5"></ion-icon>
 				{{LG("About")}}
 			</a>
-			<a routerLink="/terms" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl hover:bg-modernthird">
+			<a routerLink="/terms" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl hover:bg-modernsecond">
 				<ion-icon name="hand-left-outline" class="h-5 w-5"></ion-icon>
 				{{LG("Terms")}}
 			</a>
-			<a routerLink="/privacy" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl hover:bg-modernthird">
+			<a routerLink="/privacy" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl hover:bg-modernsecond">
 				<ion-icon name="eye-off-outline" class="h-5 w-5"></ion-icon>
 				{{LG("Privacy")}}
 			</a>
-			<a href="mailto:@maxi.cloud"class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl hover:bg-modernthird">
+			<a href="mailto:@maxi.cloud"class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl hover:bg-modernsecond">
 				<ion-icon name="mail-outline" class="h-5 w-5"></ion-icon>
 				{{LG("Contact")}}
 			</a>

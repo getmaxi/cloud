@@ -4,7 +4,7 @@
 		<section *ngIf="!CategoriesVisibleAllJoined" class="mt-8 w-full grid grid-cols-1 lg:grid-cols-4 gap-5 px-4 sm:px-6 lg:px-8 mb-16">
 <!-- Hero -->
 			<div class="flex justify-center min-w-0" [class]="helperShown ? 'lg:col-span-3' : 'lg:col-span-4'">
-				<div class="relative w-full max-w-[125vh] aspect-video min-h-[300px] max-h-[72vh] rounded-2xl border-1 border-white/10 overflow-hidden" (window:keydown.arrowLeft)="heroKey($event, -1)" (window:keydown.arrowRight)="heroKey($event, 1)">
+				<div class="relative w-full max-w-[125vh] aspect-video min-h-[300px] max-h-[72vh] rounded-2xl border-1 border-white/25 overflow-hidden" (window:keydown.arrowLeft)="heroKey($event, -1)" (window:keydown.arrowRight)="heroKey($event, 1)">
 					<div *ngFor="let card of heroCards; let i = index" class="absolute inset-0 transition-opacity duration-500" [class]="i == heroIdx ? 'opacity-100' : 'invisible pointer-events-none opacity-0'">
 						<img [src]="'assets/modulesimages/' + card.module + '.backdrop.jpg'" class="absolute inset-0 w-full h-full object-fill">
 						<div class="relative z-10 flex h-full flex-col justify-end gap-3 p-5 pb-20 sm:p-8 sm:pb-20 bg-gradient-to-t from-slate-950/50 via-slate-950/15 to-transparent">
@@ -19,10 +19,10 @@
 							</div>
 							<p class="hidden text-sm leading-relaxed text-white sm:line-clamp-2">{{LMD(card.description)}}</p>
 							<div class="flex flex-wrap items-center gap-3 pt-2">
-								<a routerLink="/app" [queryParams]="{ name:card.module }" class="inline-flex items-center gap-2 rounded-full bg-red-700 text-white font-bold px-6 py-2.5 hover:bg-red-600 transition-colors cursor-pointer">
+								<a routerLink="/app" [queryParams]="{ name:card.module }" class="inline-flex items-center gap-2 rounded-full font-bold px-6 py-2.5 border-1 border-transparent bg-red-700 hover:bg-red-500 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-white">
 									<ion-icon name="open-outline" class="w-6 h-6"></ion-icon>{{L("Open")}}
 								</a>
-								<button type="button" *ngIf="card.web" class="w-11 h-11 rounded-full bg-white/20 backdrop-blur hover:bg-white/30 transition-colors flex items-center justify-center cursor-pointer" (click)="modernbar.tag(card.module)">
+								<button type="button" *ngIf="card.web" class="w-11 h-11 rounded-full backdrop-blur flex items-center justify-center border-1 border-transparent bg-modernsecond/50 hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="modernbar.tag(card.module)">
 									<ion-icon [name]="card?.tag ? 'bookmarks' : 'bookmark-outline'" class="w-5 h-5"></ion-icon>
 								</button>
 							</div>
@@ -52,34 +52,34 @@
 }
 </style>
 					<div class="absolute bottom-4 right-4 z-20 flex items-center gap-1 sm:gap-2 md:bottom-6 md:right-8" *ngIf="this.heroCards.length > 1">
-						<button type="button" class="relative w-11 h-11 rounded-full flex items-center justify-center bg-modernsecond/50 text-white hover:bg-modernthird transition-colors cursor-pointer focus:outline-none focus-visible:border-2 focus-visible:border-white/70" (click)="heroPaused=!heroPaused">
-							<span *ngFor="let key of [heroProgressKey]; trackBy: heroProgressTrack" class="absolute -inset-[3px] rounded-full pointer-events-none [background:conic-gradient(white_var(--progress),transparent_0)] [mask:radial-gradient(farthest-side,transparent_calc(100%-2px),black_0)] hero-ring" [class.paused]="heroPaused" (animationiteration)="heroStep(1)"></span>
+						<button type="button" class="relative w-11 h-11 rounded-full flex items-center justify-center border-1 border-transparent bg-modernsecond/50 hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="heroPaused=!heroPaused">
+							<span *ngFor="let key of [heroProgressKey]; trackBy: heroProgressTrack" class="absolute -inset-[4px] rounded-full pointer-events-none [background:conic-gradient(white_var(--progress),transparent_0)] [mask:radial-gradient(farthest-side,transparent_calc(100%-2px),black_0)] hero-ring" [class.paused]="heroPaused" (animationiteration)="heroStep(1)"></span>
 							<ion-icon [name]="heroPaused ? 'play' : 'pause'"></ion-icon>
 						</button>
-						<button type="button" class="flex w-11 h-11 rounded-full items-center justify-center bg-modernsecond/50 text-white hover:bg-modernthird transition-colors cursor-pointer focus:outline-none focus-visible:border-2 focus-visible:border-white/70" (click)="heroStep(-1)">
+						<button type="button" class="flex w-11 h-11 rounded-full items-center justify-center border-1 border-transparent bg-modernsecond/50 hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="heroStep(-1)">
 							<ion-icon name="chevron-back-outline"></ion-icon>
 						</button>
-						<button *ngFor="let c of heroCards; let i = index" type="button" class="h-2 cursor-pointer rounded-full transition-all focus:outline-none focus-visible:border-2 focus-visible:border-white/70" [ngClass]="i === heroIdx ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white'" (click)="heroSelect(i)">
+						<button *ngFor="let c of heroCards; let i = index" type="button" class="h-2 cursor-pointer rounded-full transition-all focus:outline-none focus-visible:border-2 focus-visible:border-white" [ngClass]="i === heroIdx ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white'" (click)="heroSelect(i)">
 						</button>
-						<button type="button" class="flex w-11 h-11 rounded-full items-center justify-center bg-modernsecond/50 text-white hover:bg-modernthird transition-colors cursor-pointer focus:outline-none focus-visible:border-2 focus-visible:border-white/70" (click)="heroStep(1)">
+						<button type="button" class="flex w-11 h-11 rounded-full items-center justify-center border-1 border-transparent bg-modernsecond/50 hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="heroStep(1)">
 							<ion-icon name="chevron-forward-outline"></ion-icon>
 						</button>
-						<a routerLink="/" [queryParams]="heroCards.length < 15 ? { e:'' } : {}" class="flex w-11 h-11 rounded-full items-center justify-center bg-modernsecond/50 text-white hover:bg-modernthird transition-colors cursor-pointer focus:outline-none" *ngIf="CategoriesVisibleAll">
+						<a routerLink="/" [queryParams]="heroCards.length < 15 ? { e:'' } : {}" class="flex w-11 h-11 rounded-full items-center justify-center border-1 border-transparent bg-modernsecond/50 hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" *ngIf="CategoriesVisibleAll">
 							<ion-icon [name]="heroCards.length < 15 ? 'add-outline' : 'remove-outline'"></ion-icon>
 						</a>
 					</div>
-					<button *ngIf="!helperShown" type="button" class="absolute top-4 right-4 z-20 inline-flex items-center gap-2 rounded-full bg-red-700 text-white font-bold p-2 hover:bg-red-600 transition-colors cursor-pointer" (click)="helperShown=true"><ion-icon name="sparkles-outline" class="w-5 h-5"></ion-icon></button>
+					<button *ngIf="!helperShown" type="button" class="absolute top-4 right-4 z-20 inline-flex items-center gap-2 rounded-full font-bold p-2 border-1 border-transparent bg-red-700 hover:bg-red-500 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:border-white" (click)="helperShown=true"><ion-icon name="sparkles-outline" class="w-5 h-5"></ion-icon></button>
 				</div>
 			</div>
 <!-- Helper -->
 			<aside *ngIf="helperShown" class="relative min-w-0 h-[560px] lg:h-auto lg:col-span-1">
-				<div class="absolute inset-0 flex flex-col gap-3 rounded-2xl border-1 border-white/10 bg-modernsecond p-5 text-white">
-					<div class="flex items-center gap-2">
+				<div class="absolute inset-0 flex flex-col gap-3 rounded-2xl border-1 border-white/25 bg-modernsecond px-2 py-4 text-white">
+					<div class="flex items-center gap-4">
 						<span class="w-8 h-8 rounded-xl bg-red-700 text-white flex items-center justify-center"><ion-icon name="chatbubbles-outline" class="w-6 h-6"></ion-icon></span>
 						<h2 class="font-bold text-white">{{L("App finder")}}</h2>
 						<div class="flex-1"></div>
-						<button type="button" class="w-8 h-8 -mr-2 rounded-full flex items-center justify-center text-white hover:bg-modernthird transition-colors cursor-pointer" (click)="helperReset()"><ion-icon name="refresh-circle-outline" class="w-6 h-6"></ion-icon></button>
-						<button type="button" class="w-8 h-8 -mr-2 rounded-full flex items-center justify-center text-white hover:bg-modernthird transition-colors cursor-pointer" (click)="helperShown=false"><ion-icon name="close-circle-outline" class="w-6 h-6"></ion-icon></button>
+						<button type="button" class="w-6 h-6 rounded-full flex items-center justify-center border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="helperReset()"><ion-icon name="refresh-outline" class="w-4 h-4"></ion-icon></button>
+						<button type="button" class="w-6 h-6 rounded-full flex items-center justify-center border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="helperShown=false"><ion-icon name="close-outline" class="w-4 h-4"></ion-icon></button>
 					</div>
 					<div class="flex flex-1 min-h-0 flex-col gap-3 pr-2 overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-white/20 hover:scrollbar-thumb-white/35">
 						<p class="text-sm leading-snug text-white rounded-xl px-3 pt-2"><span class="font-extrabold underline">{{L("Your concierge:")}}</span> {{L("mAxI.cloud provides the best Cloud and AI apps, all setup, secured, configured and maintained.")}}</p>
@@ -93,7 +93,7 @@
 								</span>
 								{{L("Thinking. Please wait...")}}
 							</p>
-							<a *ngFor="let card of helperResults" class="w-full shrink-0 flex items-center gap-3 rounded-xl bg-modernsecond text-white placeholder-gray-400 border-1 border-gray-700 focus:outline-none focus-visible:border-2 focus-visible:border-white/70 focus:bg-modernthird focus:border-1 focus:border-gray-400 transition-colors cursor-pointer" routerLink="/app" [queryParams]="{ name:card.module }">
+							<a *ngFor="let card of helperResults" class="w-full shrink-0 flex items-center gap-3 rounded-xl border-1 border-white/25 bg-modernsecond text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" routerLink="/app" [queryParams]="{ name:card.module }">
 								<div class="w-7 h-7 m-2" [class]="global.colorWord3(card.category)" [style]="'mask:url(assets/modulesicons/' + card.module + '.png) center / contain no-repeat'"></div>
 								<span class="min-w-0 flex-1">
 									<span class="block font-bold leading-tight truncate" [class]="global.colorWord(card.category, false)">{{LMT(card.title)}}</span>
@@ -102,15 +102,15 @@
 								<ion-icon name="open-outline" class="w-5 h-5 mr-3" [class]="global.colorWord(card.category, false)"></ion-icon>
 							</a>
 							<div class="w-full text-sm text-white px-3" *ngIf="helperAnswer" [innerHTML]="helperMarkdown(helperAnswer)"></div>
-							<p class="w-full text-sm text-white/70" *ngIf="!helperBusy && !helperAnswer && !helperResults.length">{{L("No app matches yet. Try describing what you want to do with other words.")}}</p>
+							<p class="w-full text-sm text-white/75" *ngIf="!helperBusy && !helperAnswer && !helperResults.length">{{L("No app matches yet. Try describing what you want to do with other words.")}}</p>
 						</div>
 						<div class="flex-1 min-h-0 flex flex-wrap content-start gap-2 overflow-hidden" *ngIf="!helperAsked">
-							<button type="button" *ngFor="let s of [L('Create an AI agent'), L('Chat with an AI assistant'), L('Merge some PDF files')]" class="px-3 py-1 text-sm rounded-xl bg-modernsecond text-gray-400 placeholder-gray-400 border-1 border-gray-700 focus:outline-none focus-visible:border-2 focus-visible:border-white/70 focus:bg-modernthird focus:border-1 focus:border-gray-400 transition-colors cursor-pointer" (click)="helperSend(L(s))">{{s}}</button>
+							<button type="button" *ngFor="let s of [L('Create an AI agent'), L('Chat with an AI assistant'), L('Merge some PDF files')]" class="px-3 py-1 text-sm rounded-xl border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="helperSend(L(s))">{{s}}</button>
 						</div>
 					</div>
-					<div class="flex items-end gap-2 px-4 py-2 rounded-xl bg-modernsecond text-white placeholder-gray-400 border-1 border-gray-700 focus:outline-none focus-visible:border-2 focus-visible:border-white/70 focus:bg-modernthird focus:border-1 focus:border-gray-400 transition-colors">
-						<textarea #hq rows="2" maxlength="300" class="min-w-0 flex-1 resize-none bg-transparent text-sm text-white placeholder-gray-400 focus:outline-none focus-visible:border-2 focus-visible:border-white/70 focus:bg-modernthird transition-colors" [placeholder]="L('I want to...')" (keydown.shift.enter)="helperKey($event, hq)" (keydown.control.enter)="helperKey($event, hq)"></textarea>
-						<button type="button" class="w-9 h-9 shrink-0 rounded-xl bg-modernthird text-white flex items-center justify-center cursor-pointer" (click)="helperSend(hq.value); hq.value = ''"><ion-icon name="send-outline" class="w-5 h-5"></ion-icon></button>
+					<div class="flex items-end gap-2 px-4 py-2 rounded-xl border-1 border-white/25 bg-modernthird text-white transition-colors focus-within:border-white">
+						<textarea #hq rows="2" maxlength="300" class="min-w-0 flex-1 resize-none bg-transparent text-sm text-white placeholder-white/50 focus:outline-none" [placeholder]="L('I want to...')" (keydown.shift.enter)="helperKey($event, hq)" (keydown.control.enter)="helperKey($event, hq)"></textarea>
+						<button type="button" class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center border-1 border-white/50 text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="helperSend(hq.value); hq.value = ''"><ion-icon name="send-outline" class="w-5 h-5"></ion-icon></button>
 					</div>
 				</div>
 			</aside>
@@ -120,9 +120,9 @@
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<h2 class="text-xl md:text-2xl font-bold text-white mb-4">{{L("Recommended")}}</h2>
 				<div class="flex max-w-full flex-wrap items-center gap-2">
-					<button type="button" class="w-9 h-9 rounded-full flex items-center justify-center bg-modernsecond text-white hover:bg-modernthird transition-colors cursor-pointer focus:outline-none focus-visible:border-2 focus-visible:border-white/70" (click)="recommendedStep(-1)"><ion-icon name="chevron-back-outline" class="w-5 h-5 text-white"></ion-icon></button>
-					<button *ngFor="let dummy of [].constructor(ceil(recommendedCards.length / recommendedNbPerScreen)); let i = index" type="button" class="h-2 rounded-full transition-all cursor-pointer focus:outline-none focus-visible:border-2 focus-visible:border-white/70" [class]="i == floor(recommendedIdx / recommendedNbPerScreen) ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white'" (click)="recommendedIdx = i * recommendedNbPerScreen; recommendedStep(0)"></button>
-					<button type="button" class="w-9 h-9 rounded-full flex items-center justify-center bg-modernsecond text-white hover:bg-modernthird transition-colors cursor-pointer focus:outline-none focus-visible:border-2 focus-visible:border-white/70" (click)="recommendedStep(1)"><ion-icon name="chevron-forward-outline" class="w-5 h-5 text-white"></ion-icon></button>
+					<button type="button" class="w-9 h-9 rounded-full flex items-center justify-center border-1 border-transparent bg-modernsecond hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="recommendedStep(-1)"><ion-icon name="chevron-back-outline" class="w-5 h-5 text-white"></ion-icon></button>
+					<button *ngFor="let dummy of [].constructor(ceil(recommendedCards.length / recommendedNbPerScreen)); let i = index" type="button" class="h-2 rounded-full transition-all cursor-pointer focus:outline-none focus-visible:border-2 focus-visible:border-white" [class]="i == floor(recommendedIdx / recommendedNbPerScreen) ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white'" (click)="recommendedIdx = i * recommendedNbPerScreen; recommendedStep(0)"></button>
+					<button type="button" class="w-9 h-9 rounded-full flex items-center justify-center border-1 border-transparent bg-modernsecond hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="recommendedStep(1)"><ion-icon name="chevron-forward-outline" class="w-5 h-5 text-white"></ion-icon></button>
 				</div>
 			</div>
 			<div class="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -149,24 +149,27 @@
 								</ng-container>
 							</a>
 							<div class="flex items-center gap-6">
-								<select #sort_Mode (change)="sortMode.value = sort_Mode.value" [class]="sortMode.value == 'azt' || sortMode.value == 'zat' ? 'text-red-600' : 'text-white'" class="rounded-lg bg-modernsecond px-1 py-1 text-sm focus:outline-none">
-									<option value="azn" class="text-white">A↓</option>
-									<option value="zan" class="text-white">Z↑</option>
-									<option value="azt" class="text-red-600">A↓</option>
-									<option value="zat" class="text-red-600">Z↑</option>
-									<option value="stars" class="text-white">⭐↓</option>
-								</select>
+								<label class="flex h-8 min-w-0 items-center gap-2 rounded-xl border-1 border-white/25 bg-modernthird px-2 text-sm transition-colors cursor-pointer focus-within:border-white hover:border-white">
+									<ion-icon name="funnel-outline" class="h-5 w-5 shrink-0"></ion-icon>
+									<select #sort_Mode (change)="sortMode.value = sort_Mode.value" [class]="sortMode.value == 'azt' || sortMode.value == 'zat' ? 'text-red-600' : 'text-white'" class="cursor-pointer bg-transparent focus:outline-none">
+										<option value="azn" class="bg-modernsecond text-white">A↓</option>
+										<option value="zan" class="bg-modernsecond text-white">Z↑</option>
+										<option value="azt" class="bg-modernsecond text-red-600">A↓</option>
+										<option value="zat" class="bg-modernsecond text-red-600">Z↑</option>
+										<option value="stars" class="bg-modernsecond text-white">⭐↓</option>
+									</select>
+								</label>
 								<a routerLink="/" [queryParams]="{ category:supercat.key }" class="text-lg text-white">{{visibleCards.length}} {{L("apps")}}</a>
 							</div>
 						</div>
-						<div class="mb-4 text-white/80" *ngIf="global.torrentDisabled() && $any(supercat.value).categories.includes('Torrent')">{{L("Torrent apps are disabled.")}} <a *ngIf="global.session?.user?.role == 'admin'" routerLink="/settings" class="underline underline-offset-4 hover:text-white cursor-pointer">{{L("Change it in settings.")}}</a></div>
+						<div class="mb-4 text-white/75" *ngIf="global.torrentDisabled() && $any(supercat.value).categories.includes('Torrent')">{{L("Torrent apps are disabled.")}} <a *ngIf="global.session?.user?.role == 'admin'" routerLink="/settings" class="underline underline-offset-4 hover:text-white cursor-pointer">{{L("Change it in settings.")}}</a></div>
 						<div class="pt-2">
 							<div class="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5" [class]="CategoriesVisibleAllJoined ? '2xl:grid-cols-8' : '2xl:grid-cols-6'">
 								<ng-container *ngFor="let card of visibleCards | slice:0:(CategoriesVisibleAll ? 17 : 999)">
 									<ng-container *ngTemplateOutlet="cardTemplate; context:{ card:card, imageType:'poster', aspectClass:'aspect-[3/4]' }"></ng-container>
 								</ng-container>
 								<a *ngIf="CategoriesVisibleAll && visibleCards.length > 20" routerLink="/" [queryParams]="{ category:supercat.key }" class="min-w-0 flex-1 text-white">
-									<div class="group relative aspect-[3/4] rounded-xl overflow-hidden border-1 border-white/10 shadow-lg transition duration-300 hover:border-white/50 focus-within:border-2 focus-within:border-white text-center flex items-center justify-center cursor-pointer">
+									<div class="group relative aspect-[3/4] rounded-xl overflow-hidden border-1 border-white/25 shadow-lg transition duration-300 hover:border-white focus-within:border-2 focus-within:border-white text-center flex items-center justify-center cursor-pointer">
 										<span>more</span>
 										<ion-icon name="ellipsis-horizontal-outline" class="pl-2 block w-5 h-5 mt-2"></ion-icon>
 									</div>
@@ -177,13 +180,13 @@
 				</div>
 			</div>
 			<aside *ngIf="!CategoriesVisibleAllJoined" class="xl:relative mb-12">
-				<div class="relative xl:absolute xl:inset-x-0 xl:top-0 xl:max-h-full flex flex-col rounded-2xl border-1 border-white/10 bg-modernsecond p-4 text-white">
+				<div class="relative xl:absolute xl:inset-x-0 xl:top-0 xl:max-h-full flex flex-col rounded-2xl border-1 border-white/25 bg-modernsecond p-4 text-white">
 					<h2 class="text-xl md:text-2xl font-bold ml-2 mb-3 shrink-0">{{L("Trending Now")}}</h2>
 					<ol class="flex-1 min-h-0 flex flex-col overflow-y-auto [scrollbar-width:none]">
 						<li *ngFor="let card of trendingCards; let i = index" class="w-full shrink-0">
-							<a class="group flex items-center gap-3 rounded-xl p-2 hover:bg-white/10 focus-visible:bg-white/10 transition-colors cursor-pointer" routerLink="/app" [queryParams]="{ name:card.module }">
+							<a class="group flex items-center gap-3 rounded-xl p-2 hover:bg-modernthird focus-visible:bg-modernthird transition-colors cursor-pointer" routerLink="/app" [queryParams]="{ name:card.module }">
 								<span class="w-8 shrink-0 text-center text-2xl font-extrabold tabular-nums group-hover:text-white transition-colors">{{i + 1}}</span>
-								<span class="relative shrink-0 w-12 aspect-[3/4] rounded-md overflow-hidden flex items-center justify-center border-1 border-white/10">
+								<span class="relative shrink-0 w-12 aspect-[3/4] rounded-md overflow-hidden flex items-center justify-center border-1 border-white/25">
 									<img [src]="'assets/modulesimages/' + card.module + '.poster.jpg'" loading="lazy" class="absolute inset-0 w-full h-full object-cover" (error)="$any($event.target).style.display = 'none'">
 								</span>
 								<span class="min-w-0 flex-1 text-white">
@@ -202,9 +205,9 @@
 </div>
 <ng-template #cardTemplate let-card="card" let-imageType="imageType" let-aspectClass="aspectClass">
 	<div class="min-w-0">
-		<div class="group relative rounded-xl overflow-hidden bg-modernsecond border-1 border-white/10 shadow-lg transition duration-300 hover:border-white/75 focus-within:border-2 focus-within:border-white" [ngClass]="aspectClass">
+		<div class="group relative rounded-xl overflow-hidden bg-modernsecond border-1 border-white/25 shadow-lg transition duration-300 hover:border-white focus-within:border-2 focus-within:border-white" [ngClass]="aspectClass">
 			<a class="absolute inset-0 cursor-pointer" routerLink="/app" [queryParams]="{ name:card.module }"><img [src]="'assets/modulesimages/' + card.module + '.' + imageType + '.jpg'" loading="lazy" class="w-full h-full object-cover" (error)="$any($event.target).style.display = 'none'"></a>
-			<button type="button" *ngIf="card.web" class="absolute top-1 right-1 z-10 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950/80 text-white hover:bg-red-700" (click)="modernbar.tag(card.module)"><ion-icon class="h-5 w-5" [name]="card?.tag ? 'bookmarks' : 'bookmark-outline'"></ion-icon></button>
+			<button type="button" *ngIf="card.web" class="absolute top-1 right-1 z-10 flex h-10 w-10 items-center justify-center rounded-xl border-1 border-transparent bg-modernsecond/80 hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="modernbar.tag(card.module)"><ion-icon class="h-5 w-5" [name]="card?.tag ? 'bookmarks' : 'bookmark-outline'"></ion-icon></button>
 			<div class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col items-center justify-center opacity-0 overflow-hidden transition-opacity duration-300 group-hover:opacity-100 w-full pointer-events-none">
 				<ion-icon name="open-outline" class="w-10 h-10 shrink-0 rounded-xl bg-black/50 p-2 text-white mb-4"></ion-icon>
 				<p class="text-sm w-full text-center bg-black/50 p-2 text-white [text-shadow:_1px_1px_0px_rgba(0,0,0,1)]">{{LMD(card.description)}}</p>
