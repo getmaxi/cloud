@@ -68,3 +68,4 @@ echo "################################"
 rm -f ${OUT}
 $AS scp -q ${TARGET}:${TMP}/build/maxi-macos.zip ${OUT}
 echo "`basename ${OUT}`: `ls -lah ${OUT} | cut -d ' ' -f 5`"
+$AS scp -q ${OUT} ${TARGET}:/tmp
