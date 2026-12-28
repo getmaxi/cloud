@@ -475,7 +475,7 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 
 	// Version of the image to download
 	private func latest() async throws -> String {
-		let url = releasesURL.appendingPathComponent("\(imagePrefix)latest.txt")
+		let url = releasesURL.appendingPathComponent("latest.txt")
 		var request = URLRequest(url: url)
 		request.cachePolicy = .reloadIgnoringLocalCacheData
 		let (data, response) = try await URLSession.shared.data(for: request)
@@ -483,13 +483,10 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 		guard code == 200 else {
 			throw Failure("cannot reach \(url.absoluteString) (HTTP \(code))")
 		}
-		// Lines "name start:length...": only the name is used here
-		let names = String(decoding: data, as: UTF8.self).components(separatedBy: .newlines).map { $0.components(separatedBy: " ")[0] }
-		// Part of a file name
-		guard let name = names.first(where: { $0.range(of: "^_os_-[0-9A-Za-z][0-9A-Za-z.]{0,31}\\.img$", options: .regularExpression) != nil }) else {
-			throw Failure("\(url.absoluteString) has no version")
+		guard let content = String(data: data, encoding: .utf8) else {
+			throw Failure("invalid UTF-8 response from \(url.absoluteString)")
 		}
-		return String(name.dropFirst("_os_-".count).dropLast(".img".count))
+		return content
 	}
 
 	// Size of the file on the server, after the redirections

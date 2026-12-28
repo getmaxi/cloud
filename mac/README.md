@@ -7,12 +7,7 @@ Think Netflix for Cloud & AI apps: **mAxI.cloud** is a curated catalog of **300+
 <p align="center">🚀 <b>mAxI.cloud</b> is ①⓪⓪%&nbsp;&nbsp;🅾🅿🅴🅽 🆂🅾🆄🆁🅲🅴. 🚀</p>
 
 # Content of this folder
-`mac` is the app for the Apple Mac, `MaxiCloud.app`. Its only executable is both the window and the command line, with the Linux kernel and an empty disk inside. It downloads one file, `maxi-full-arm64-<version>.img`, the image of the Pi5 made by `firmware.sh -F`, and uses it as it is: the virtual machine opens the system and the apps from inside it, nothing is extracted. A new OS version does not need a new app, the version to download is read from the server:
-
-| `https://downloads.maxi.cloud/releases/` | From `build/img` |
-|-|-|
-| `<version>/maxi-full-arm64-<version>.img` | `maxi-full-arm64-<version>.img` |
-| `maxi-full-arm64-latest.txt` | `maxi-full-arm64-<version>.txt`, to upload after the image. The version is the one of its line `_os_-<version>.img` |
+`mac` is the app for the Apple Mac, `MaxiCloud.app`. Its only executable is both the window and the command line, with the Linux kernel and an empty disk inside. It downloads one file, `maxi-full-arm64-<version>.img`, the image of the Pi5 made by `firmware.sh -F`, and uses it as it is: the virtual machine opens the system and the apps from inside it, nothing is extracted. A new OS version does not need a new app, the version to download is read from the server.
 
 - `prepare.sh`: run it on a Linux machine. This needs to be Linux because it formats an empty ext4 disk. It compiles on a Mac through ssh and creates `build/img/maxi-macos.zip`, which contains `MaxiCloud.app`.
 - `build.sh`: the part run on the Mac by `prepare.sh`, with the Command Line Tools only.

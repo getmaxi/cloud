@@ -213,7 +213,6 @@ create() {
 				umount /tmp/_stage/usr/local/modules/${MODULE}
 				rmdir /tmp/_stage/usr/local/modules/${MODULE}
 			fi
-			[ ${DOWNLOADS}/${NAME}.img.sha256 -nt ${DOWNLOADS}/${NAME}.img ] || (cd ${DOWNLOADS} && sha256sum ${NAME}.img) > ${DOWNLOADS}/${NAME}.img.sha256
 		done
 	fi
 	cd ${PP}
@@ -310,9 +309,6 @@ if [ $FULL != 2 ]; then
 	build
 fi
 image
-#Version to download, read by the Mac app. To upload after the image and link to maxi-full-arm64-latest.txt
-echo "_os_-${VERSION}.img" > ${IMG}/maxi-full-arm64-${VERSION}.txt
-basename -a ${DOWNLOADS}/*.img >> ${IMG}/maxi-full-arm64-${VERSION}.txt
 umount ${DISK}* || umount ${DISK}*
 sync
 
