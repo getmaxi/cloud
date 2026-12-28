@@ -3,18 +3,21 @@
 #On PC
 cat > /dev/null << EOF
 tar --exclude="private/modules/icons" --exclude="private/modules/images" -cjpf a.tbz2 app/ auth/ kernel/ private/kernel-4k-patched.sh rootfs/ screenAvr/ moduleApache2/ pam/ moduleIpApache2/ private/install.sh private/modules-install-helper.sh private/modules-clean.sh private/proprietary-ai.sh private/modules/ private/preseed*.cfg private/*.patch build/screen
-cp a.tbz2 build/img/cache.tbz2 /tmp/2/home/ai
+cp a.tbz2 /tmp/2/home/ai
 rm a.tbz2
+cp build/img/cache.tbz2 /tmp/2/home/ai
+mkdir /tmp/2/home/ai/build; cp -a build/cache/ /tmp/2/home/ai/build/
 EOF
 
 #On device
 cat > /dev/null << EOF
 sudo -s
 sed -i -e 's|/root|/home/ai|' /etc/passwd
-iw dev wlan0 set power_save off
+echo "ai ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers.d/90-ai-user
 exit
 
 sudo -s
+iw dev wlan0 set power_save off
 tar -xjpf a.tbz2
 rm a.tbz2
 build/screen -RD
@@ -100,12 +103,17 @@ echo "Update"
 echo "################################"
 apt-get update
 
-if [ -f "/home/ai/cache.tbz2" ]; then
+apt-get -y install lbzip2
+if [ -f /home/ai/cache.tbz2 ]; then
 	echo "################################"
-	echo "Extraction of cache"
+	echo "Extraction cache.tbz2"
 	echo "################################"
-	apt-get -y install lbzip2
 	tar -I lbzip2 -xpf /home/ai/cache.tbz2 -C /home/ai/build
+fi
+if [ -d /home/ai/build/cache ]; then
+	echo "################################"
+	echo "Moving cache folders"
+	echo "################################"
 	mv /home/ai/build/cache/apt-archives/* /var/cache/apt/archives/
 	rm -rf /home/ai/.cache/pip
 	mkdir -p /home/ai/.cache
@@ -126,6 +134,8 @@ if [ -f "/home/ai/cache.tbz2" ]; then
 	rm -rf /home/ai/.cache/composer
 	mv /home/ai/build/cache/composer /home/ai/.cache
 	chown -R root:root /home/ai/.cache /home/ai/.npm /home/ai/go /home/ai/.local/share/pnpm /home/ai/.yarn /usr/local/share/.cache/yarn 2> /dev/null
+fi
+if [ -f /home/ai/cache.tbz2 ]; then
 	rm -f /home/ai/cache.tbz2
 fi
 
