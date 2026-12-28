@@ -309,6 +309,26 @@ function generateImageCodex($data, $kind) {
 	generateCodex($command);
 }
 
+function generateImagesCodex($data) {
+	$backdrop = $data["backdrop"];
+	$poster = $data["poster"];
+	// Codex resends its whole context at each step: dictate the steps to keep them to a minimum
+	$convert = "convert LANDSCAPE_PNG -resize " . $backdrop["width"] . "x" . $backdrop["height"] . "! -quality 80 " . $backdrop["output"];
+	$convert .= " && convert PORTRAIT_PNG -resize " . $poster["width"] . "x" . $poster["height"] . "! -quality 80 " . $poster["output"];
+	// Do not call the landscape image a "backdrop" in the instructions: Codex then removes the title from it
+	$prompt = implode("\n", [
+		"Generate two movie posters of the same scene, one landscape and one portrait, in exactly two steps. Do not read any skill, list tools, search files or check the results.",
+		"Step 1: in a single script, put the SCENE text below in a variable, word for word, without rewriting, shortening or completing it. Call the image_gen imagegen tool exactly twice, with these prompts: \"Native landscape " . $backdrop["ratio"] . " format. \" + SCENE, then \"Native portrait " . $poster["ratio"] . " format. \" + SCENE. Print the full output_hint of both results: it contains the paths of the saved png files.",
+		"Step 2: run this single command, after replacing LANDSCAPE_PNG and PORTRAIT_PNG by these paths: " . $convert,
+		"Then answer only \"done\".",
+		"The title \"" . $data["name"] . "\" must be written in both images.",
+		"SCENE: " . $poster["prompt"],
+	]);
+	$command = "codex exec --cd " . __DIR__ . " --sandbox workspace-write --json " . escapeshellarg($prompt);
+	printf("Generating poster+backdrop: %s\n", $data["name"]);
+	generateCodex($command);
+}
+
 function generateIconCodex($module, $path) {
 	$prompt = "Generate a png icon image with aspect ratio 1:1 (512x512), fully transparent with only black RGB(0,0,0) color, and save it to " . $path . ". It should be a simple generic icon depicting a software project name \"" . $module["name"] . "\" which description is: " . $module["description"];
 	$command = "codex exec --cd " . __DIR__ . " --sandbox workspace-write --json " . escapeshellarg($prompt);
@@ -501,6 +521,10 @@ function generateImage($data, $kind) {
 	generateImageCodex($data, $kind);
 }
 
+function generateImages($data) {
+	generateImagesCodex($data);
+}
+
 function generateIcon($module, $fullPathIcon) {
 	generateIconCodex($module, $fullPathIcon);
 }
@@ -526,10 +550,21 @@ function moduleImages($arg, $force) {
 		store($fullPath2, $ret);
 	} else
 		$ret = json_decode(file_get_contents($fullPath2), true);
-	if (!file_exists($ret["poster"]["output"]))
-		generateImage($ret, "poster");
-	if (!file_exists($ret["backdrop"]["output"]))
-		generateImage($ret, "backdrop");
+	$method = "single_call";
+	if ($method == "single_call") {
+		if (!file_exists($ret["poster"]["output"]) || !file_exists($ret["backdrop"]["output"])) {
+			if (file_exists($ret["poster"]["output"]))
+				unlink($ret["poster"]["output"]);
+			if (file_exists($ret["backdrop"]["output"]))
+				unlink($ret["backdrop"]["output"]);
+			generateImages($ret);
+		}
+	} else {
+		if (!file_exists($ret["poster"]["output"]))
+			generateImage($ret, "poster");
+		if (!file_exists($ret["backdrop"]["output"]))
+			generateImage($ret, "backdrop");
+	}
 	if (!file_exists($fullPathIcon))
 		generateIcon($module, $fullPathIcon);
 }
