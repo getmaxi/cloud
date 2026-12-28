@@ -82,7 +82,12 @@
 										}
 										<!-- Sign-in with a device code end -->
 										} @else if (p.subscription) {
-										<label class="block text-xs text-white/50 mb-1" [for]="'key-' + p.subscription.id">{{p.subscription.label}}</label>
+										<div class="flex items-center gap-2 mb-1">
+											<label class="text-xs text-white/50" [for]="'key-' + p.subscription.id">{{p.subscription.label}}</label>
+											@if (p.subscription.id == 'claude') {
+											<button type="button" class="flex shrink-0 text-white/50 hover:text-white cursor-pointer" [attr.aria-label]="L('On a computer with Claude Code installed, run claude setup-token in a terminal, sign in to your Claude account and paste the sk-ant-oat... key here.')" (click)="clickInfo($event, null, L('On a computer with Claude Code installed, run claude setup-token in a terminal, sign in to your Claude account and paste the sk-ant-oat... key here.'))" (mouseenter)="hoverInfo($event, null, L('On a computer with Claude Code installed, run claude setup-token in a terminal, sign in to your Claude account and paste the sk-ant-oat... key here.'))" (mouseleave)="leaveInfo()"><ion-icon name="information-circle-outline" class="w-5 h-5"></ion-icon></button>
+											}
+										</div>
 										<div class="flex items-center">
 											<input [type]="show[p.subscription.id] ? 'text' : 'password'" autocomplete="off" [id]="'key-' + p.subscription.id" [placeholder]="p.subscription.placeholder" [(ngModel)]="keys[p.subscription.id]" (ngModelChange)="dSave = false" class="h-10 min-w-0 w-full rounded-xl px-3 py-2 text-sm border-1 border-white/25 bg-modernthird text-white placeholder-white/50 transition-colors focus:outline-none focus:border-white">
 											<button type="button" (click)="show[p.subscription.id] = !show[p.subscription.id]" class="ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white"><ion-icon [name]="show[p.subscription.id] ? 'eye-off-outline' : 'eye-outline'" class="text-white"></ion-icon></button>
@@ -110,7 +115,7 @@
 						}
 						<!-- Apply to all begin -->
 						<div class="max-w-3xl flex flex-wrap items-center gap-3 rounded-xl border-1 border-white/25 px-4 py-3 mb-4">
-							<label for="route-all" class="grow text-sm font-medium text-white">{{L("Apply to all apps")}}</label>
+							<label for="route-all" class="mr-auto text-sm font-medium text-white">{{L("Apply to all apps")}}</label>
 							<label class="flex h-10 min-w-0 items-center gap-2 rounded-xl border-1 border-white/25 bg-modernthird px-4 text-sm transition-colors cursor-pointer focus-within:border-white w-full sm:w-64">
 								<ion-icon name="trail-sign-outline" class="h-5 w-5 shrink-0"></ion-icon>
 								<select id="route-all" [(ngModel)]="allRoute" class="min-w-0 w-full cursor-pointer bg-transparent text-white focus:outline-none">
@@ -127,14 +132,16 @@
 					<ul class="lg:columns-2 lg:gap-24">
 						@for (m of aiModules(); track m.module) {
 						<li class="flex flex-wrap items-center gap-3 py-3 border-b border-white/25 break-inside-avoid">
-							<img [src]="'assets/modulesimages/' + m.module + '.backdrop.jpg'" class="w-22 h-12 shrink-0 rounded-md object-cover bg-white/5" (error)="$any($event.target).style.visibility = 'hidden'">
-							<div class="min-w-0 grow">
-								<label class="block truncate text-sm font-medium text-white" [for]="'route-' + m.module">{{m.name}}</label>
-								<p class="truncate text-xs text-white/50">{{LMT(m.title)}}</p>
+							<div class="mr-auto flex min-w-0 items-center gap-3">
+								<a routerLink="/app" [queryParams]="{ name:m.module }" class="shrink-0 cursor-pointer"><img [src]="'assets/modulesimages/' + m.module + '.backdrop.jpg'" [alt]="m.name" class="w-22 h-12 rounded-md object-cover bg-white/5" (error)="$any($event.target).style.visibility = 'hidden'"></a>
+								<div class="min-w-0">
+									<div class="flex items-center gap-2 text-sm font-medium text-white"><a routerLink="/app" [queryParams]="{ name:m.module }" class="truncate hover:underline underline-offset-4">{{m.name}}</a><button type="button" class="flex shrink-0 text-white/50 hover:text-white cursor-pointer" [attr.aria-label]="LMT(m.title)" (click)="clickInfo($event, m)" (mouseenter)="hoverInfo($event, m)" (mouseleave)="leaveInfo()"><ion-icon name="information-circle-outline" class="w-5 h-5"></ion-icon></button></div>
+									<a routerLink="/app" [queryParams]="{ name:m.module }" class="block w-fit max-w-full truncate text-xs text-white/50 hover:underline underline-offset-4">{{LMT(m.title)}}</a>
+								</div>
 							</div>
 							<label class="flex h-10 min-w-0 items-center gap-2 rounded-xl border-1 border-white/25 bg-modernthird px-4 text-sm transition-colors cursor-pointer focus-within:border-white w-full sm:w-64">
 								<ion-icon name="trail-sign-outline" class="h-5 w-5 shrink-0"></ion-icon>
-								<select [id]="'route-' + m.module" [ngModel]="routeOf(m)" (ngModelChange)="routing[m.module] = $event; dSave = false" class="min-w-0 w-full cursor-pointer bg-transparent text-white focus:outline-none">
+								<select [attr.aria-label]="m.name" [ngModel]="routeOf(m)" (ngModelChange)="routing[m.module] = $event; dSave = false" class="min-w-0 w-full cursor-pointer bg-transparent text-white focus:outline-none">
 									@for (id of routes(); track id) {
 									<option class="bg-modernsecond text-white" [value]="id">{{routeLabel(id)}}</option>
 									}
@@ -151,6 +158,24 @@
 				<!-- Routing end -->
 			</main>
 		</div>
+		<!-- Info overlay begin -->
+		<div *ngIf="info" class="fixed z-50 rounded-xl bg-slate-950/95 backdrop-blur-md border-1 border-white/50 shadow-2xl p-3 text-white" [style.left.px]="info.x" [style.top.px]="info.top" [style.bottom.px]="info.bottom" [style.width.px]="info.w" (click)="$event.stopPropagation()">
+			@if (info.card) {
+			<div class="flex gap-3">
+				<span class="relative shrink-0 w-20 aspect-[3/4] rounded-md overflow-hidden border-1 border-white/25 bg-modernsecond">
+					<img [src]="'assets/modulesimages/' + info.card.module + '.poster.jpg'" class="absolute inset-0 w-full h-full object-cover" (error)="$any($event.target).style.display = 'none'">
+				</span>
+				<span class="min-w-0">
+					<span class="block font-bold leading-tight">{{info.card.name}}</span>
+					<span class="block text-xs font-bold text-red-600">{{LMT(info.card.title)}}</span>
+					<span class="block mt-1 text-xs leading-relaxed text-white/75">{{LMD(info.card.description)}}</span>
+				</span>
+			</div>
+			} @else {
+			<p class="text-sm leading-relaxed text-white/75">{{info.text}}</p>
+			}
+		</div>
+		<!-- Info overlay end -->
 		<app-footer class="mt-auto"></app-footer>
 	</div>
 </div>

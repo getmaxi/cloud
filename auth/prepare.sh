@@ -80,6 +80,7 @@ else
 		"timezone": "America/Los_Angeles"
 	},
 	"info": {
+		"cloudID": 1,
 		"domain": "example.com",
 		"language": "en",
 		"name": "demo",

@@ -170,6 +170,23 @@ domainUrl(name: string) {
 	return name ? "https://" + name + ".maxi.cloud" : "";
 }
 
+// Public port C+2 of the cloud (docs/ports.md), empty for a local only cloud: not reachable from outside
+sshCommand() {
+	const info = this.global.session?._core_?.info;
+	if (!info?.name || !info.cloudID || info.localOnly === true)
+		return "";
+	return "ssh -p " + (10000 + Number(info.cloudID) * 5 + 2) + " admin@" + info.name + ".maxi.cloud";
+}
+
+async sshCommandCopy() {
+	try {
+		await navigator.clipboard.writeText(this.sshCommand());
+		this.global.presentToast(this.L("Command copied to clipboard"), "success", { positionClass:"toast-top-right", timeOut:2000, progressBar:false, closeButton:false });
+	} catch (err) {
+		console.error("Clipboard write failed:", err);
+	}
+}
+
 // Shown at once on the hardware screen, kept in _core_.json by save()
 languageChange() {
 	this.dSave = false;

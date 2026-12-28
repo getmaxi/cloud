@@ -28,6 +28,7 @@ interface AIProvider {
 export class AI implements OnDestroy {
 L(st) { return this.global.mytranslate(st); }
 LMT(st) { return this.global.mytranslateMT(st); }
+LMD(st) { return this.global.mytranslateMD(st); }
 tabs = ["keys", "routing"];
 activeTab = "keys";
 providers: AIProvider[] = [
@@ -50,6 +51,10 @@ dSave: boolean = true;
 codex: any = { status:"none" };
 codexTimer: any = null;
 destroyed = false;
+// Info overlay of a module or a text (same as in the controls page)
+info = null;
+infoEl = null;
+hoverDevice = window.matchMedia("(hover: hover)").matches;
 
 constructor(public global: Global, private cdr: ChangeDetectorRef, private httpClient: HttpClient) {
 	global.refreshUI.subscribe(event => {
@@ -71,11 +76,49 @@ ngOnDestroy() {
 		this.tabSet(this.tabs[(i - 1 + this.tabs.length) % this.tabs.length]);
 	else if (event.ctrlKey && (event.key == '`' || event.keyCode == 192 || event.keyCode == 38 || event.keyCode == 39))
 		this.tabSet(this.tabs[(i + 1) % this.tabs.length]);
+	if (event.key === "Escape")
+		this.closeInfo();
+}
+
+@HostListener("document:click") @HostListener("window:scroll") @HostListener("window:resize") closeInfo() {
+	this.info = null;
+	this.infoEl = null;
+}
+
+// Info overlay is fixed, placed below the icon or above when no room
+showInfo(event:Event, card, text = "") {
+	const el = event.currentTarget as HTMLElement;
+	const r = el.getBoundingClientRect();
+	const w = Math.min(320, window.innerWidth - 16);
+	const x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+	const below = r.bottom + 200 < window.innerHeight;
+	this.info = { card:card, text:text, w:w, x:x, top:below ? r.bottom + 8 : null, bottom:below ? null : window.innerHeight - r.top + 8 };
+	this.infoEl = el;
+}
+
+// Touch: tap toggles. Mouse: hover shows
+clickInfo(event:Event, card, text = "") {
+	event.stopPropagation();
+	if (this.infoEl === event.currentTarget && !this.hoverDevice)
+		this.closeInfo();
+	else
+		this.showInfo(event, card, text);
+}
+
+hoverInfo(event:Event, card, text = "") {
+	if (this.hoverDevice)
+		this.showInfo(event, card, text);
+}
+
+leaveInfo() {
+	if (this.hoverDevice)
+		this.closeInfo();
 }
 
 // Data of a tab loaded when it is first shown
 tabSet(id: string) {
 	this.activeTab = id;
+	this.closeInfo();
 }
 
 // Modules prepared by Global.modulesDataPrepare() that can be routed through the AI proxy

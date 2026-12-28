@@ -334,6 +334,15 @@
 				}
 				<div class="border-t border-white/25 my-6"></div>
 				<h2 class="flex items-center gap-2 text-xl font-bold mb-3"><ion-icon name="terminal-outline" class="w-4 h-4"></ion-icon>{{L("SSH")}}</h2>
+				@if (sshCommand(); as cmd) {
+				<div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4">
+					<span class="text-sm font-medium text-white/75">{{L("Direct SSH:")}}</span>
+					<span class="flex min-w-0 items-center gap-2">
+						<code class="min-w-0 break-all font-mono font-bold text-sm text-red-600 select-all">{{cmd}}</code>
+						<button type="button" (click)="sshCommandCopy()" [title]="L('Copy command')" [attr.aria-label]="L('Copy command')" class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-white/60 hover:text-white hover:bg-white/10 cursor-pointer"><ion-icon name="copy-outline" class="h-3.5 w-3.5"></ion-icon></button>
+					</span>
+				</div>
+				}
 				<p class="text-sm font-medium text-white/75">{{L("SSH Authorized public key(s)")}}</p>
 				<p class="text-sm text-white/50 mb-2">{{L("One public key per line, for the account admin.")}}</p>
 				<textarea rows="4" [(ngModel)]="sshKeys" (ngModelChange)="dSave = false;" [disabled]="!sshKeysLoaded" spellcheck="false" class="w-full resize-y rounded-xl p-3 font-mono text-sm border-1 border-white/25 bg-modernthird text-white placeholder-white/50 transition-colors focus:outline-none focus:border-white disabled:border-transparent disabled:opacity-50" placeholder="ssh-ed25519 AAAA... me@laptop"></textarea>

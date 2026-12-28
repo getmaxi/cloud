@@ -983,7 +983,7 @@ export const auth = betterAuth({
 		customSession(async ({ user, session }) => {
 			// The Wi-Fi password stays on the system
 			const { wifi, ...hardware } = _core_.hardware ?? {};
-			return { _core_:{ hardware:{ ...hardware, wifi:{ ssid:wifi?.ssid } }, info:_core_.info, security:_core_.security, ipLocal:_core_.ipLocal, ipExtern:_core_.ipExtern, dns:_core_.dns ?? "none" }, session, user };
+			return { _core_:{ hardware:{ ...hardware, wifi:{ ssid:wifi?.ssid } }, info:_core_.info, security:_core_.security, ipLocal:_core_.ipLocal, ipExtern:_core_.ipExtern, dns:_core_.dns ?? "none", server:!!_core_.server }, session, user };
 		}),
 		emailOTP({
 			async sendVerificationOTP({ email, otp, type }) {
