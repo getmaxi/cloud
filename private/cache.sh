@@ -2,19 +2,22 @@
 
 helper() {
 echo "*******************************************************"
-echo "Usage for cache [-f cache.tbz2 -h]"
+echo "Usage for cache [-f build/cache.tbz2 -h -n]"
 echo "Makes cache.tbz2: the source of every download or clone module and some extra repositories"
 echo "by the install scripts at its revision, without .git. Extracted in /home/ai/build/cache during install"
 echo "h:	Print this usage and exit"
+echo "n:	cache.tbz2 is already extracted"
 exit 0
 }
 
 FILE=/tmp/1/cache.tbz2
 DISK=/tmp/2
-while getopts f:h opt; do
+EXTRACTED=0
+while getopts f:hn opt; do
 	case "$opt" in
 		f) FILE=$OPTARG;;
 		h) helper;;
+		n) EXTRACTED=1;;
 	esac
 done
 
@@ -23,7 +26,7 @@ if [ "m`id -u`" != "m0" ]; then
 	exit 0
 fi
 
-if [ ! -f $FILE ]; then
+if [ $EXTRACTED = 0 -a ! -f $FILE ]; then
 	echo "File $FILE doesn't exist"
 	exit
 fi
@@ -45,11 +48,14 @@ CACHEDIR=$PP/../build/cache
 export CLONEDIR=$PP/../build/cache/clone
 
 # Start from the previous archive: CLONE only fetches the trees that are missing or at another revision
-rm -rf $CACHEDIR
-mkdir -p $CACHEDIR
-if [ -f $FILE ]; then
+if [ $EXTRACTED = 0 -a -f $FILE ]; then
+	#rm -rf $CACHEDIR
+	mkdir -p $CACHEDIR
 	echo "Extraction of cache.tbz2"
 	tar -I lbzip2 -xpf $FILE -C $PP/../build
+elif [ ! -d $CACHEDIR ]; then
+	echo "Directory $CACHEDIR doesn't exist"
+	exit
 fi
 
 ERROR=0
