@@ -88,58 +88,65 @@ if [ "$ERROR" = "1" ]; then
 	exit 1
 fi
 
+rm -f /tmp/a.sh
 echo "################################"
 echo "Cache pip: `du -sh $PP/../build/cache/pip`"
 echo "Disk pip: `du -sh $HOMEAI/.cache/pip`"
-echo " rm -rf $PP/../build/cache/pip"
-echo " cp -a $HOMEAI/.cache/pip $PP/../build/cache"
+echo " rm -rf $PP/../build/cache/pip" | tee -a /tmp/a.sh
+echo " cp -a $HOMEAI/.cache/pip $PP/../build/cache" | tee -a /tmp/a.sh
 echo "################################"
 echo "Cache npm: `du -sh $PP/../build/cache/npm`"
 echo "Disk npm: `du -sh $HOMEAI/.npm`"
-echo " rm -rf $PP/../build/cache/npm"
-echo " cp -a $HOMEAI/.npm $PP/../build/cache/npm"
+echo " rm -rf $PP/../build/cache/npm" | tee -a /tmp/a.sh
+echo " cp -a $HOMEAI/.npm $PP/../build/cache/npm" | tee -a /tmp/a.sh
 echo "################################"
 echo "Cache go: `du -sh $PP/../build/cache/go`"
 echo "Disk go: `du -sh $HOMEAI/go`"
-echo " rm -rf $PP/../build/cache/go"
-echo " cp -a $HOMEAI/go $PP/../build/cache"
+echo " rm -rf $PP/../build/cache/go" | tee -a /tmp/a.sh
+echo " cp -a $HOMEAI/go $PP/../build/cache" | tee -a /tmp/a.sh
 echo "################################"
 echo "Cache pnpm: `du -sh $PP/../build/cache/pnpmstore`"
 echo "Disk pnpm: `du -sh $HOMEAI/.local/share/pnpm`"
-echo " rm -rf $PP/../build/cache/pnpmstore"
-echo " cp -a $HOMEAI/.local/share/pnpm $PP/../build/cache/pnpmstore"
+echo " rm -rf $PP/../build/cache/pnpmstore" | tee -a /tmp/a.sh
+echo " cp -a $HOMEAI/.local/share/pnpm $PP/../build/cache/pnpmstore" | tee -a /tmp/a.sh
 echo "################################"
 echo "Cache yarn berry: `du -sh $PP/../build/cache/yarnberry`"
 echo "Disk yarn berry: `du -sh $HOMEAI/.yarn/berry`"
-echo " rm -rf $PP/../build/cache/yarnberry"
-echo " cp -a $HOMEAI/.yarn/berry $PP/../build/cache/yarnberry"
+echo " rm -rf $PP/../build/cache/yarnberry" | tee -a /tmp/a.sh
+echo " cp -a $HOMEAI/.yarn/berry $PP/../build/cache/yarnberry" | tee -a /tmp/a.sh
 echo "################################"
 echo "Cache yarn: `du -sh $PP/../build/cache/yarn`"
 echo "Disk yarn: `du -sh $DISK/usr/local/share/.cache/yarn`"
-echo " rm -rf $PP/../build/cache/yarn"
-echo " cp -a $DISK/usr/local/share/.cache/yarn $PP/../build/cache"
+echo " rm -rf $PP/../build/cache/yarn" | tee -a /tmp/a.sh
+echo " cp -a $DISK/usr/local/share/.cache/yarn $PP/../build/cache" | tee -a /tmp/a.sh
 echo "################################"
 echo "Cache composer: `du -sh $PP/../build/cache/composer`"
 echo "Disk composer: `du -sh $HOMEAI/.cache/composer`"
-echo " rm -rf $PP/../build/cache/composer"
-echo " cp -a $HOMEAI/.cache/composer $PP/../build/cache"
+echo " rm -rf $PP/../build/cache/composer" | tee -a /tmp/a.sh
+echo " cp -a $HOMEAI/.cache/composer $PP/../build/cache" | tee -a /tmp/a.sh
 echo "################################"
 echo "Need copy download:"
 while read F; do
-	echo " cp $HOMEAI/build/cache/download/$F $PP/../build/cache/download/"
+	echo " cp $HOMEAI/build/cache/download/$F $PP/../build/cache/download/" | tee -a /tmp/a.sh
 done < $HOMEAI/build/cache/download/.wget-downloaded
 echo "################################"
 ls $PP/../build/cache/download > /tmp/a
 echo "Not needed anymore download:"
-for F in `grep -Fxvf $HOMEAI/build/cache/download/.wget-used /tmp/a | xargs`; do echo " rm -f $PP/../build/cache/download/$F"; done
+for F in `grep -Fxvf $HOMEAI/build/cache/download/.wget-used /tmp/a | xargs`; do
+	echo " rm -f $PP/../build/cache/download/$F" | tee -a /tmp/a.sh
+done
 rm -f /tmp/a
 echo "################################"
 echo "Need copy apt:"
 ls $PP/../build/cache/apt-archives/ > /tmp/a
 ls $DISK/var/cache/apt/archives/ > /tmp/b
-for F in `grep -Fxvf /tmp/a /tmp/b | xargs`; do if [ "$F" != "partial" ]; then echo " cp $DISK/var/cache/apt/archives/$F $PP/../build/cache/apt-archives/"; fi; done
+for F in `grep -Fxvf /tmp/a /tmp/b | xargs`; do
+	if [ "$F" != "partial" ]; then
+		echo " cp $DISK/var/cache/apt/archives/$F $PP/../build/cache/apt-archives/" | tee -a /tmp/a.sh
+	fi
+done
 rm -f /tmp/a /tmp/b
-echo "\nDeal manually with caches. Type No to exit"
+echo "\nDeal manually with caches. Continue? Type No to exit"
 read answer
 if [ "$answer" = "No" -o "$answer" = "no" ]; then
 	exit
