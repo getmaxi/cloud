@@ -174,9 +174,9 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 			return nil
 		}
 		#if arch(arm64)
-		return VZVirtualMachine.isSupported ? nil : "Virtualization is not available on this Mac"
+		return VZVirtualMachine.isSupported ? nil : "Virtualization is not available on this Mac."
 		#else
-		return "An Apple silicon Mac (M1 or later) is needed"
+		return "An Apple silicon Mac (M1 or later) is needed."
 		#endif
 	}
 
@@ -388,7 +388,7 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 			}
 		}
 		if other > 0 {
-			list.append(FileUse(name: "Other required files", use: "Linux kernel, messages", size: other))
+			list.append(FileUse(name: "Other required files", use: "", size: other))
 		}
 		direct = directDomains()
 		for domain in direct {
@@ -483,7 +483,8 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 		guard code == 200 else {
 			throw Failure("cannot reach \(url.absoluteString) (HTTP \(code))")
 		}
-		let names = String(decoding: data, as: UTF8.self).components(separatedBy: .newlines)
+		// Lines "name start:length...": only the name is used here
+		let names = String(decoding: data, as: UTF8.self).components(separatedBy: .newlines).map { $0.components(separatedBy: " ")[0] }
 		// Part of a file name
 		guard let name = names.first(where: { $0.range(of: "^_os_-[0-9A-Za-z][0-9A-Za-z.]{0,31}\\.img$", options: .regularExpression) != nil }) else {
 			throw Failure("\(url.absoluteString) has no version")
