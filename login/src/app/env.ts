@@ -8,7 +8,6 @@ import { TranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { environment } from '../environments/environment';
 import { Settings } from './myinterface';
-import { VERSION } from './version';
 
 declare var appServerReceiveHtml: any;
 declare var thisglobal: any;
@@ -20,7 +19,6 @@ declare var thisglobal: any;
 export class Global {
 developer: boolean = false;
 demo: boolean = false;
-VERSION: string = VERSION;
 SERVERURL: string = "https://maxi.cloud";
 language;
 settings: Settings = {} as Settings;
@@ -39,7 +37,6 @@ constructor(public plt: Platform, private router: Router, private navCtrl: NavCo
 	thisglobal = this;
 	this.consolelog(0, "%c⛅ mAxI.cloud: your cloud, your AI, your sovereignty 🚀", "font-weight:bold; font-size:x-large;");
 	this.consolelog(0, "%cDocs: https://docs.maxi.cloud", "font-weight:bold; font-size:large;");
-	this.consolelog(0, "%cVersion: " + this.VERSION, "background-color:#646464; border-radius:5px; padding:5px;");
 	this.consolelog(0, "%cPlease give a ⭐ at:", "color:black; background-color:#fef9c2; border-radius:5px; padding:5px;");
 	this.consolelog(0, "%chttps://github.com/maxi-cloud-labs/free", "border:1px solid white; border-radius:5px; padding:5px; font-weight:bold;");
 	this.consolelog(1, "Platform: " + this.plt.platforms());
