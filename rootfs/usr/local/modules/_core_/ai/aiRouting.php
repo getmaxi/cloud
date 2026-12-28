@@ -134,6 +134,7 @@ $onEvent = function ($event) use ($send, &$sent) {
 };
 try {
 	// With a callable, ai() outputs nothing itself and throws on failure
+	mylog("Processing with " . $provider . " (" . $modelType . ")");
 	$answer = ai($provider, $prompt, $modelType, $schema, $stream ? $onEvent : false);
 } catch (Throwable $e) {
 	$status = $e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 502;
