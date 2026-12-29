@@ -11,8 +11,8 @@ mkdir $B
 tar -xzf $FILE -C $B --strip-components=1 || exit 1
 cd $B
 APP_ENV=prod COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader --no-interaction --no-scripts || exit 1
-# The styles and scripts of its bundles, a script of composer
-APP_ENV=prod DATABASE_URL=mysql://build:build@127.0.0.1/build php bin/console assets:install public || exit 1
+# The styles and scripts of its bundles, a script of composer. Without serverVersion, it connects to the database to read it
+APP_ENV=prod DATABASE_URL="mysql://build:build@127.0.0.1/build?charset=utf8mb4&serverVersion=8.0.46" php bin/console assets:install public || exit 1
 [ -f public/bundles/tabler/tabler.css ] || exit 1
 # var/ is writable on /disk
 [ -d var ] && mv var var.bak
