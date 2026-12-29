@@ -214,17 +214,21 @@ beep() {
 		if [ -d /sys/module/dongle ]; then
 				echo 1 > /sys/devices/platform/dongle/buzzer
 		else
-			if [ ! -d /sys/class/pwm/pwmchip1/pwm0/ ]; then
-				echo 0 > /sys/class/pwm/pwmchip1/pwm0/enable
-				echo 0 > /sys/class/pwm/pwmchip1/unexport
-				pinctrl set 12 a0
-				echo 0 > /sys/class/pwm/pwmchip1/export
-				echo 322580 > /sys/class/pwm/pwmchip1/pwm0/period
-				echo 161290 > /sys/class/pwm/pwmchip1/pwm0/duty_cycle
+			PWM=/sys/bus/platform/devices/1f00098000.pwm/pwm
+			if [ ! -d $PWM ]; then
+				dtoverlay pwm pin=12 func=4
+				sleep 1
 			fi
-			echo 1 > /sys/class/pwm/pwmchip1/pwm0/enable
+			PWM=$(echo $PWM/pwmchip*)
+			[ -d "$PWM" ] || return
+			if [ ! -d $PWM/pwm0 ]; then
+				echo 0 > $PWM/export
+				echo 322580 > $PWM/pwm0/period
+				echo 161290 > $PWM/pwm0/duty_cycle
+			fi
+			echo 1 > $PWM/pwm0/enable
 			sleep 0.1
-			echo 0 > /sys/class/pwm/pwmchip1/pwm0/enable
+			echo 0 > $PWM/pwm0/enable
 		fi
 	fi
 }
