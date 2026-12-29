@@ -2,4 +2,4 @@
 
 . "$(dirname "$0")/../../modules-install-helper.sh"
 
-npm -g install bun
+npm -g install bun@$VERSION
