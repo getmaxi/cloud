@@ -58,6 +58,11 @@ echo "Install: `date`"
 echo "################################"
 DATESTART=`date +%s`
 
+# The daily apt jobs of the system hold the apt lock: off until the next boot, and apt waits for the lock instead of failing
+systemctl mask --runtime --now apt-daily.timer apt-daily-upgrade.timer
+echo 'DPkg::Lock::Timeout "600";' > /run/apt-build.conf
+export APT_CONFIG=/run/apt-build.conf
+
 #Begin first install specific
 if [ $FIRSTINSTALL = 1 ]; then
 
