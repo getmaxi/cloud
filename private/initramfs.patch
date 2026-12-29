@@ -17,24 +17,29 @@
  export debug=
  export panic=
  export blacklist=
-@@ -232,6 +233,16 @@
+@@ -232,6 +233,21 @@
  	sleep "$ROOTDELAY"
  fi
  
-+DISK=`blkid -o device -l -t LABEL=rootfs | sed 's/p2$//'`
++# nvme0n1p2, mmcblk0p2 (Pi5) or sda2 (cloud)
++PART=`blkid -o device -l -t LABEL=rootfs`
++case "$PART" in
++	*[0-9]p2) DISK=${PART%p2};;
++	*) DISK=${PART%2};;
++esac
 +FIRSTTIME=`dd if=$DISK bs=1 skip=25599 count=1 2>/dev/null`
 +if [ "$FIRSTTIME" = "1" ]; then
 +	dd if=/dev/zero of=$DISK bs=1 seek=25599 count=1 conv=notrunc
 +	parted -s ${DISK} resizepart 2 100%
 +	sleep 1
-+	e2fsck -f -p ${DISK}p2
-+	resize2fs -f ${DISK}p2
-+	e2fsck -f -p ${DISK}p2
++	e2fsck -f -p $PART
++	resize2fs -f $PART
++	e2fsck -f -p $PART
 +fi
  maybe_break premount
  [ "$quiet" != "y" ] && log_begin_msg "Running /scripts/init-premount"
  run_scripts /scripts/init-premount
-@@ -251,6 +262,37 @@
+@@ -251,6 +267,37 @@
  mountroot
  log_end_msg
  

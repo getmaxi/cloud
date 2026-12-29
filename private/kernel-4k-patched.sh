@@ -2,6 +2,7 @@
 # 4K-page kernel with 48-bit virtual addresses for the Pi5 (gVisor needs 4K pages, MongoDB's tcmalloc needs more
 # than the 39 bits of the stock rpi-v8 kernel). Same source as the stock kernel (orig + Raspberry Pi Debian patches,
 # rpi.patch included: without it no Wi-Fi WPA3/SAE, no RP1 Ethernet), stock rpi-v8 config with ARM64_VA_BITS_48.
+# Also ACPI and virtio over PCI: the same kernel boots in UEFI on OCI (ACPI isn't used when there is a device tree: Pi5).
 # It is a config change of the core (page table levels), not a module: the whole Image and all modules are rebuilt.
 # The 16K kernel (kernel_2712.img, initramfs_2712, config.txt) stays as is, the 4K one is added next to it:
 #   kernel8va48.img, initramfs8va48 and /lib/modules/<release>, tryboot.txt + config.txt.4k (4K), config.txt.16k (16K)
@@ -63,9 +64,13 @@ fi
 dpkg-deb --fsys-tarfile "linux-image-$VER+rpt-rpi-v8_$VER-${DEB}_arm64.deb" | tar x -O "./boot/config-$VER+rpt-rpi-v8" > "$SRC/.config" || fail "config"
 cd "$SRC" || fail "$SRC"
 scripts/config --set-str LOCALVERSION "+rpt-rpi-v8va48" --disable LOCALVERSION_AUTO --disable ARM64_VA_BITS_39 --enable ARM64_VA_BITS_48
+scripts/config --enable ACPI --enable VIRTIO_PCI --enable SCSI_VIRTIO --enable VIRTIO_BLK --enable VIRTIO_NET
 make -s olddefconfig
 grep -q "^CONFIG_ARM64_VA_BITS=48" .config || fail "VA_BITS"
 grep -q "^CONFIG_ARM64_4K_PAGES=y" .config || fail "4K pages"
+for C in EFI_STUB ACPI VIRTIO_PCI SCSI_VIRTIO VIRTIO_BLK VIRTIO_NET; do
+	grep -q "^CONFIG_$C=y" .config || fail "$C"
+done
 [ "$(make -s kernelrelease)" = "$K" ] || fail "release $(make -s kernelrelease)"
 
 echo "Building $K with $JOBS jobs (log $BUILD/build.log)"

@@ -2,7 +2,7 @@
 
 helper() {
 echo "*******************************************************"
-echo "Usage for firmware [-a -b app -d disk -f -F -h -k -l nb -r -p -q -z]"
+echo "Usage for firmware [-a -b app -d disk -f -F -h -k -l nb -p -q -Q -r -z]"
 echo "a:	Clean all downloads"
 echo "b app:	Clean app image in download"
 echo "d disk:	set /dev/disk[1-2] (sda or mmcblk0p)"
@@ -13,6 +13,7 @@ echo "k:	Use 16k-page kernel"
 echo "l nb:	Set loop number"
 echo "p:	Do production"
 echo "q:	Create full image but not all modules"
+echo "Q:	Create qcow2 full image"
 echo "r:	Compress to the maximum"
 echo "z:	Force if disk size is not the usual"
 exit 0
@@ -28,7 +29,8 @@ FULL=0
 PRODUCTION=0
 KERNELPAGE=4
 QUICK=0
-while getopts ab:d:fFhkl:pqrz opt; do
+QCOW=0
+while getopts ab:d:fFhkl:pqQrz opt; do
 	case "$opt" in
 		a) CLEAN=1;;
 		b) CLEAN=${OPTARG};;
@@ -40,6 +42,7 @@ while getopts ab:d:fFhkl:pqrz opt; do
 		l) LOSETUP=/dev/loop${OPTARG};;
 		p) PRODUCTION=1;;
 		q) FULL=2;QUICK=1;;
+		Q) QCOW=1;;
 		r) COMPRESSION=22;;
 		z) FORCE=1;;
 	esac
@@ -283,6 +286,16 @@ EOF
 		sed -i -e "s/^kernel=/#kernel=/" ${ROOTBOOT}/config.txt
 		sed -i -e "s/^initramfs /#initramfs/" ${ROOTBOOT}/config.txt
 	fi
+	#UEFI boot (cloud), ignored by the Pi: BOOTAA64.EFI is systemd-bootaa64.efi of the Debian package systemd-boot-efi
+	mkdir -p ${ROOTBOOT}/EFI/BOOT ${ROOTBOOT}/loader/entries
+	cp ${IMG}/BOOTAA64.EFI ${ROOTBOOT}/EFI/BOOT/
+	printf 'default maxi.conf\ntimeout 0\n' > ${ROOTBOOT}/loader/loader.conf
+	cat > ${ROOTBOOT}/loader/entries/maxi.conf << EOF
+title mAxI
+linux /kernel8va48.img
+initrd /initramfs8va48
+options root=LABEL=rootfs rootfstype=ext4 fsck.repair=yes rootwait console=tty0 console=ttyAMA0 net.ifnames=0
+EOF
 	mount ${LOSETUP}p2 ${ROOTLOOP}
 	mkdir -p ${ROOTLOOP}/fs/upper/ ${ROOTLOOP}/fs/lower/ ${ROOTLOOP}/fs/overlay/ ${ROOTLOOP}/fs/work/ ${ROOTLOOP}/fs/img/
 	if [ $FULL = 2 ]; then
@@ -370,6 +383,9 @@ else
 fi
 if [ $FULL = 2 ]; then
 	list
+fi
+if [ $QCOW = 1 ]; then
+	qemu-img convert -p -f raw -O qcow2 ${IMGF} ${IMGF%.img}.qcow2
 fi
 
 DATEFINISH=`date +%s`
