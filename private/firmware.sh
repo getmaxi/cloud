@@ -304,11 +304,40 @@ EOF
 	echo "################################"
 }
 
+list() {
+	OFFSET=138412032
+	TXT=${IMG}/maxi-full-arm64-${VERSION}.txt
+	rm -f ${TXT} ${TXT}.new
+	debugfs -R "ls -l /fs/img" "${IMGF}?offset=${OFFSET}" 2>/dev/null | awk '$NF ~ /.img$/ {print $NF, $6}' | sort > ${TXT}.files
+	while read -r F SIZE; do
+		MD5=$(debugfs -R "cat /fs/img/${F}" "${IMGF}?offset=${OFFSET}" 2>/dev/null < /dev/null | md5sum | cut -d ' ' -f 1)
+		#Leaf extents only (level = depth). %.0f: mawk cannot print big integers otherwise
+        debugfs -R "ex /fs/img/${F}" "${IMGF}?offset=${OFFSET}" 2>/dev/null < /dev/null | awk -F '[ /-]+' -v name="${F}" -v md5="${MD5}" -v size=${SIZE} -v offset=${OFFSET} '
+            function flush() { if (len) printf " %.0f:%.0f", start, len }
+            BEGIN { printf "%s %s", name, md5 }
+			$1 == "" && $2 == $3 {
+				if ($6 * 4096 != done || $11 != "") exit bad = 1
+				s = offset + $8 * 4096
+				n = $10 * 4096
+				if (done + n > size) n = size - done
+				if (len && s == start + len) len += n
+				else { flush(); start = s; len = n }
+				done += n
+			}
+			END { flush(); print ""; exit bad || !size || done != size }' >> ${TXT}.new || { echo "ERROR extents of ${F}"; exit 1; }
+	done < ${TXT}.files
+	rm -f ${TXT}.files
+	mv ${TXT}.new ${TXT}
+}
+
 mount ${DISK}2 ${ROOTFS}
 if [ $FULL != 2 ]; then
 	build
 fi
 image
+if [ $FULL = 2 ]; then
+	list
+fi
 umount ${DISK}* || umount ${DISK}*
 sync
 
