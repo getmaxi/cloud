@@ -1,12 +1,21 @@
 #!/usr/bin/env php
 <?php
-if ($argc != 2) {
-	printf("Need the log path\n");
+if ($argc != 2 || $argv[1] == "-h") {
+	printf("Usage: log_split.php path_to_log.txt\n");
 	exit;
 }
 $logPath = $argv[1];
+$dir = "/tmp/_out";
+if (is_dir($dir)) {
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, RecursiveDirectoryIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+    foreach ($files as $fileinfo) {
+        $todo = ($fileinfo->isDir() ? 'rmdir' : 'unlink');
+        $todo($fileinfo->getRealPath());
+    }
+    rmdir($dir);
+}
+mkdir($dir, 0755, true);
 $in = fopen($logPath, "r");
-system("rm -rf /tmp/_out; mkdir /tmp/_out");
 $outMain = fopen("/tmp/_out/aall", "w");
 $flag = false;
 $outModule = null;
@@ -19,6 +28,8 @@ while (($line = fgets($in)) !== false) {
 	} else if (str_starts_with($line, "Install: ") && $outModule === null) {
 		$matches = array();
 		preg_match('/^Install\: ([^ ]*) .*/', $line, $matches);
+		if (count($matches) < 2)
+			continue;
 		$outModule = fopen("/tmp/_out/" . $matches[1], "w");
 		fwrite($outMain, $line);
 		fwrite($outModule, $prevLine);
