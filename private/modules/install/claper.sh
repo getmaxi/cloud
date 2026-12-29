@@ -17,6 +17,7 @@ grep -q backoff_type lib/claper/application.ex || exit 1
 mix local.hex --force && mix local.rebar --force || exit 1
 mix deps.get --only prod && mix deps.compile || exit 1
 (cd assets && npm install) || exit 1
+TAILWIND || exit 1
 mix compile && mix assets.deploy && mix release --overwrite || exit 1
 rm -rf $DIR
 cp -a _build/prod/rel/claper $DIR

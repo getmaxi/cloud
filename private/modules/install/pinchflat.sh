@@ -6,13 +6,13 @@ apt-get -y install elixir erlang-dev erlang-nox
 cd /home/ai/build/cache/clone/pinchflat
 export MIX_ENV=prod
 # Non-interactive: without them mix deps.get asks "Shall I install Hex? [Yn]" and waits forever
-mix local.hex --force
-mix local.rebar --force
-mix deps.get
+mix local.hex --force && mix local.rebar --force || exit 1
+mix deps.get || exit 1
 yes | yarn --cwd assets install
-mix assets.deploy
-mix compile
-mix release --overwrite
+TAILWIND || exit 1
+mix assets.deploy || exit 1
+mix compile || exit 1
+mix release --overwrite || exit 1
 # The release only
 rm -rf $DIR
 cp -a _build/prod/rel/pinchflat $DIR

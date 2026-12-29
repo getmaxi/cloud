@@ -20,6 +20,7 @@ mix local.hex --force && mix local.rebar --force || exit 1
 mix deps.get && mix deps.compile || exit 1
 npm ci --prefix ./assets || exit 1
 mix deps.clean mime --build
+TAILWIND || exit 1
 mix assets.deploy && mix release --overwrite || exit 1
 rm -rf $DIR
 cp -a _build/prod/rel/keila $DIR

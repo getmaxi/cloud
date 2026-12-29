@@ -45,4 +45,19 @@ CLONE() {
 	echo "$1 $REV" > "$C/.clone"
 }
 
+# TAILWIND: the binary wanted by the tailwind package of mix, at the version of config/config.exs, put in _build under both of the
+# names it can look for. Its own download refuses the certificates of github (depth: 2)
+TAILWIND() {
+	V=$(sed -n '/^config :tailwind/,/version:/s/.*version: "\([^"]*\)".*/\1/p' config/config.exs)
+	[ -n "$V" ] || return 1
+	F=tailwind-$V-linux-arm64
+	WGET "https://github.com/tailwindlabs/tailwindcss/releases/download/v$V/tailwindcss-linux-arm64" "$F"
+	[ -s "$F" ] || return 1
+	mkdir -p _build
+	for N in tailwind-linux-arm64 "tailwind-linux-arm64-$V"; do
+		cp -L "$F" "_build/$N" && chmod 755 "_build/$N" || return 1
+	done
+	rm -f "$F"
+}
+
 echo "Installing $MODULE $VERSION"
