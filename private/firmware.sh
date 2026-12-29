@@ -2,7 +2,7 @@
 
 helper() {
 echo "*******************************************************"
-echo "Usage for firmware [-a -b app -d disk -f -F -h -k -l nb -r -p -z]"
+echo "Usage for firmware [-a -b app -d disk -f -F -h -k -l nb -r -p -q -z]"
 echo "a:	Clean all downloads"
 echo "b app:	Clean app image in download"
 echo "d disk:	set /dev/disk[1-2] (sda or mmcblk0p)"
@@ -12,6 +12,7 @@ echo "h:	Print this usage and exit"
 echo "k:	Use 16k-page kernel"
 echo "l nb:	Set loop number"
 echo "p:	Do production"
+echo "q:	Create full image but not all modules"
 echo "r:	Compress to the maximum"
 echo "z:	Force if disk size is not the usual"
 exit 0
@@ -26,7 +27,8 @@ COMPRESSION=3
 FULL=0
 PRODUCTION=0
 KERNELPAGE=4
-while getopts ab:d:fFhkl:prz opt; do
+QUICK=0
+while getopts ab:d:fFhkl:pqrz opt; do
 	case "$opt" in
 		a) CLEAN=1;;
 		b) CLEAN=${OPTARG};;
@@ -37,6 +39,7 @@ while getopts ab:d:fFhkl:prz opt; do
 		k) KERNELPAGE=16;;
 		l) LOSETUP=/dev/loop${OPTARG};;
 		p) PRODUCTION=1;;
+		q) FULL=2;QUICK=1;;
 		r) COMPRESSION=22;;
 		z) FORCE=1;;
 	esac
@@ -53,21 +56,10 @@ echo "Current directory is now `pwd`"
 PP=`pwd`/..
 IMG=${PP}/build/img
 DOWNLOADS=${IMG}/downloads
+ROOTBOOT=/tmp/1
 ROOTFS=/tmp/2
 ROOTLOOP=/tmp/3
 VERSION=`jq -r .version ${PP}/private/modules/_core_.json`
-
-umount ${DISK}* || umount ${DISK}*
-sync
-if [ ! -b ${DISK}1 ]; then
-	echo "No /dev${DISK}1..."
-	exit 0
-fi
-
-if [ $FORCE = 0 -a "m`blockdev --getsize64 ${DISK}`" != "m1024209543168" ]; then
-	echo "Disk doesn't have the usual size. Are you sure? You can force with option -z"
-	exit 0
-fi
 
 mkdir -p ${IMG}
 if [ $FULL = 2 ]; then
@@ -83,14 +75,25 @@ elif [ "$CLEAN" != "0" ]; then
 fi
 mkdir -p ${DOWNLOADS}
 
-rm -f ${IMG}/partition1.zip
-mount ${DISK}1 /tmp/1
-cd /tmp/1
-zip -q -r ${IMG}/partition1.zip ./bcm2712-rpi-5-b.dtb ./bcm2712-rpi-cm5-cm5io.dtb ./cmdline.txt ./config.txt ./kernel_2712.img ./kernel8va48.img ./overlays/overlay_map.dtb ./overlays/bcm2712d0.dtbo ./overlays/dwc2.dtbo ./overlays/dongle.dtbo ./overlays/st7735s.dtbo ./overlays/buttons.dtbo ./overlays/leds.dtbo ./overlays/uart0-pi5.dtbo ./overlays/uart2-pi5.dtbo ./Image ./mydonglecd.dtb
-cd ${PP}
-umount /tmp/1
-
 build() {
+	umount ${DISK}* || umount ${DISK}*
+	if [ ! -b ${DISK}1 ]; then
+		echo "No /dev${DISK}1..."
+		exit 0
+	fi
+	if [ $FORCE = 0 -a "m`blockdev --getsize64 ${DISK}`" != "m1024209543168" ]; then
+		echo "Disk doesn't have the usual size. Are you sure? You can force with option -z"
+		exit 0
+	fi
+
+	rm -f ${IMG}/partition1.zip
+	mount ${DISK}1 ${ROOTBOOT}
+	cd ${ROOTBOOT}
+	zip -q -r ${IMG}/partition1.zip ./bcm2712-rpi-5-b.dtb ./bcm2712-rpi-cm5-cm5io.dtb ./cmdline.txt ./config.txt ./kernel_2712.img ./kernel8va48.img ./overlays/overlay_map.dtb ./overlays/bcm2712d0.dtbo ./overlays/dwc2.dtbo ./overlays/dongle.dtbo ./overlays/st7735s.dtbo ./overlays/buttons.dtbo ./overlays/leds.dtbo ./overlays/uart0-pi5.dtbo ./overlays/uart2-pi5.dtbo ./Image ./mydonglecd.dtb
+	cd ${PP}
+	umount ${ROOTBOOT}
+
+	mount ${DISK}2 ${ROOTFS}
 	if [ ! -f ${PP}/client/src/assets/modulesmeta.json -o $(find ${PP}/private/modules -type f -printf '%T@ %p\n' | sort -n | tail -1 | cut -d " " -f2-) -nt ${PP}/client/src/assets/modulesmeta.json -o ${PP}/private/modules-update.php -nt ${PP}/client/src/assets/modulesmeta.json ]; then
 		php ${PP}/private/modules-update.php
 	else
@@ -163,9 +166,13 @@ build() {
 	fi
 	rm -rf ${ROOTFS}/home/admin.default
 	cp -a ${ROOTFS}/disk/admin ${ROOTFS}/home/admin.default
+	sync
+	umount ${ROOTFS}
+	umount ${DISK}* || umount ${DISK}*
 }
 
-create() {
+create_os() {
+	mount ${DISK}2 ${ROOTFS}
 	grep -v -e '^#' -e '^$' ${PP}/private/squashfs-exclude.txt > /tmp/squashfs-exclude.txt
 	if [ $PRODUCTION = 1 ]; then
 		sed -i -e '/home\/ai/d' /tmp/squashfs-exclude.txt
@@ -176,7 +183,6 @@ create() {
 		sed -i -e '/etc\/netplan\//d' /tmp/squashfs-exclude.txt
 	fi
 	LIST=""
-	#FULL is never 2 in this function
 	if [ $FULL != 2 ]; then
 		for MODULEJSON in `ls ${PP}/private/modules | grep .json`; do
 			if jq -e '.default.separateSquashfs' "${PP}/private/modules/${MODULEJSON}" 2>&1 > /dev/null; then
@@ -199,30 +205,41 @@ create() {
 	DATEFINISHS=`date +%s`
 	DELTAS=$((DATEFINISHS - DATESTARTS))
 	echo "Squashfs done in $((DELTAS / 60))m $((DELTAS % 60))s"
-	if [ $FULL = 1 ]; then
-		for MODULE in ${LIST}; do
-			NAME=${MODULE}-$(jq -r --arg m ${MODULE} '.[$m].version' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesmeta.json)
-			#Remove older versions of modules images
-			for F in ${DOWNLOADS}/${MODULE}-*.img; do
-				[ -f "$F" ] && [ "$F" != ${DOWNLOADS}/${NAME}.img ] && rm -f "$F"
-			done
-			if [ ! -f ${DOWNLOADS}/${NAME}.img ] || [ ${ROOTFS}/usr/local/modules/${MODULE} -nt ${DOWNLOADS}/${NAME}.img ]; then
-				mkdir -p /tmp/_stage/usr/local/modules/${MODULE}
-				mount --bind ${ROOTFS}/usr/local/modules/${MODULE} /tmp/_stage/usr/local/modules/${MODULE}
-				mksquashfs /tmp/_stage ${DOWNLOADS}/${NAME}.img -comp zstd -Xcompression-level $COMPRESSION -b 256K -small-readers 32 -block-readers 16 -noappend
-				umount /tmp/_stage/usr/local/modules/${MODULE}
-				rmdir /tmp/_stage/usr/local/modules/${MODULE}
-			fi
+	sync
+	umount ${ROOTFS}
+	umount ${DISK}* || umount ${DISK}*
+}
+
+create_modules() {
+	mount ${DISK}2 ${ROOTFS}
+	DATESTARTS=`date +%s`
+	for MODULE in ${LIST}; do
+		NAME=${MODULE}-$(jq -r --arg m ${MODULE} '.[$m].version' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesmeta.json)
+		#Remove older versions of modules images
+		for F in ${DOWNLOADS}/${MODULE}-*.img; do
+			[ -f "$F" ] && [ "$F" != ${DOWNLOADS}/${NAME}.img ] && rm -f "$F"
 		done
-	fi
-	cd ${PP}
+		if [ ! -f ${DOWNLOADS}/${NAME}.img ] || [ ${ROOTFS}/usr/local/modules/${MODULE} -nt ${DOWNLOADS}/${NAME}.img ]; then
+			mkdir -p /tmp/_stage/usr/local/modules/${MODULE}
+			mount --bind ${ROOTFS}/usr/local/modules/${MODULE} /tmp/_stage/usr/local/modules/${MODULE}
+			mksquashfs /tmp/_stage ${DOWNLOADS}/${NAME}.img -comp zstd -Xcompression-level $COMPRESSION -b 256K -small-readers 32 -block-readers 16 -noappend
+			umount /tmp/_stage/usr/local/modules/${MODULE}
+			rmdir /tmp/_stage/usr/local/modules/${MODULE}
+		fi
+	done
+	DATEFINISHS=`date +%s`
+	DELTAS=$((DATEFINISHS - DATESTARTS))
+	echo "Squashfses of modules done in $((DELTAS / 60))m $((DELTAS % 60))s"
+	sync
+	umount ${ROOTFS}
+	umount ${DISK}* || umount ${DISK}*
 }
 
 image() {
-	if [ $FULL = 2 ]; then
-		SIZE=$((45 * 1024 * 1024 * 1024))
+	if [ $FULL = 2 -a $QUICK = 0 ]; then
+		SIZE=$((60 * 1024 * 1024 * 1024))
 	else
-		SIZE=$((20 * 1024 * 1024 * 1024))
+		SIZE=$((15 * 1024 * 1024 * 1024))
 	fi
 	IMGF=${IMG}/maxi$([ $FULL = 2 ] && echo '-full')-arm64-$VERSION.img
 	echo "Max img size: $((SIZE / 1024 / 1024 / 1024)) GiB"
@@ -249,15 +266,14 @@ EOF
 	mkfs.ext4 -m 0.5 -E lazy_itable_init=0,lazy_journal_init=0 ${LOSETUP}p2
 	e2label ${LOSETUP}p2 rootfs
 	sync
-	umount ${LOSETUP}*
-	umount ${LOSETUP}*
-	mount ${LOSETUP}p1 /tmp/1
-	unzip -q -d /tmp/1/ ${IMG}/partition1.zip
-	cp ${IMG}/initramfs_2712 /tmp/1
-	cp ${IMG}/initramfs8va48 /tmp/1
+	umount ${LOSETUP}* || umount ${LOSETUP}*
+	mount ${LOSETUP}p1 ${ROOTBOOT}
+	unzip -q -d ${ROOTBOOT}/ ${IMG}/partition1.zip
+	cp ${IMG}/initramfs_2712 ${ROOTBOOT}
+	cp ${IMG}/initramfs8va48 ${ROOTBOOT}
 	if [ $KERNELPAGE = 16 ]; then
-		sed -i -e "s/^kernel=/#kernel=/" /tmp/1/config.txt
-		sed -i -e "s/^initramfs /#initramfs/" /tmp/1/config.txt
+		sed -i -e "s/^kernel=/#kernel=/" ${ROOTBOOT}/config.txt
+		sed -i -e "s/^initramfs /#initramfs/" ${ROOTBOOT}/config.txt
 	fi
 	mount ${LOSETUP}p2 ${ROOTLOOP}
 	mkdir -p ${ROOTLOOP}/fs/upper/ ${ROOTLOOP}/fs/lower/ ${ROOTLOOP}/fs/overlay/ ${ROOTLOOP}/fs/work/ ${ROOTLOOP}/fs/img/
@@ -268,15 +284,21 @@ EOF
 		dd if=/tmp/_mnt_os/fs/img/_os_-${VERSION}.img of=${ROOTLOOP}/fs/img/_os_-${VERSION}.img bs=16M oflag=direct,sync
 		umount /tmp/_mnt_os
 		rmdir /tmp/_mnt_os
-		for F in `ls ${DOWNLOADS}/*.img`; do
+		if [ $QUICK = 1 ]; then
+			LIST=`ls ${DOWNLOADS}/limesurvey*.img ${DOWNLOADS}/openwebui*.img ${DOWNLOADS}/searxng*.img ${DOWNLOADS}/stirlingpdf*.img`
+		else
+			LIST="`ls ${DOWNLOADS}/*.img`"
+		fi
+		for F in $LIST; do
 			echo "Copying ${F}"
 			dd if=${F} of=${ROOTLOOP}/fs/img/`basename ${F}` bs=16M oflag=direct,sync
 		done;
 	else
-		create $FULL
-		#for F in `ls ${DOWNLOADS}/openwebui*.img ${DOWNLOADS}/stirlingpdf*.img`; do dd if=${F} of=${ROOTLOOP}/fs/img/`basename ${F}` bs=16M oflag=direct,sync; done
+		create_os
 	fi
 	sync
+	umount ${ROOTBOOT}
+	umount ${ROOTLOOP}
 	umount ${LOSETUP}* || umount ${LOSETUP}*
 	#Resize until small (free blocks < 5120, free space < 20 MiB)
 	while :; do
@@ -330,16 +352,17 @@ list() {
 	mv ${TXT}.new ${TXT}
 }
 
-mount ${DISK}2 ${ROOTFS}
-if [ $FULL != 2 ]; then
+if [ $FULL = 0 ]; then
 	build
 fi
-image
+if [ $FULL = 1 ]; then
+	create_modules
+else
+	image
+fi
 if [ $FULL = 2 ]; then
 	list
 fi
-umount ${DISK}* || umount ${DISK}*
-sync
 
 DATEFINISH=`date +%s`
 DELTA=$((DATEFINISH - DATESTART))
