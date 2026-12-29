@@ -15,7 +15,11 @@ export MIX_ENV=prod HEX_HOME=/home/ai/build/cache/hex MIX_HOME=/home/ai/build/ca
 sed -i 's/%{issuer: oidc_config\[:issuer\], name: Claper.OidcProviderConfig}/%{issuer: oidc_config[:issuer], name: Claper.OidcProviderConfig, backoff_type: :random_exponential}/' lib/claper/application.ex
 grep -q backoff_type lib/claper/application.ex || exit 1
 mix local.hex --force && mix local.rebar --force || exit 1
-mix deps.get --only prod && mix deps.compile || exit 1
+mix deps.get --only prod || exit 1
+# Its download of dart-sass refuses the certificates of github, whose chain is longer now
+sed -i 's/depth: 2,/depth: 4,/' deps/dart_sass/lib/dart_sass.ex
+grep -q "depth: 4," deps/dart_sass/lib/dart_sass.ex || exit 1
+mix deps.compile || exit 1
 (cd assets && npm install) || exit 1
 TAILWIND || exit 1
 mix compile && mix assets.deploy && mix release --overwrite || exit 1
