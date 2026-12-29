@@ -55,7 +55,8 @@
 		"dependencies": [
 			"postgresql",
 			"redis",
-			"postfix"
+			"postfix",
+			"bun"
 		],
 		"enabled": true,
 		"homepage": "/sign-in",
