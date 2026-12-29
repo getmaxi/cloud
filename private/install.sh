@@ -414,8 +414,6 @@ EOF
 echo "################################"
 echo "Cleanup"
 echo "################################"
-swapoff $SWAPFILE
-rm -f $SWAPFILE
 apt-get -y purge python3-rpi-lgpio rpicam-apps-core rpicam-apps-lite
 # Its work (user, hostname, ssh, keyboard) is done once at the first boot of Raspberry Pi OS. After that it only writes /etc/hosts again at each boot
 apt-get -y purge cloud-init rpi-cloud-init-mods
@@ -440,6 +438,9 @@ journalctl --vacuum-time=1s
 
 #End first install specific
 fi
+
+swapoff $SWAPFILE
+rm -f $SWAPFILE
 
 echo "################################"
 echo "Install: Finish"
