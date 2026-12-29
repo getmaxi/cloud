@@ -52,4 +52,4 @@ mysql --defaults-file=/disk/admin/modules/mysql/conf.txt -e "UPDATE ${dbname}.us
 echo "{\"email\":\"${EMAIL}\", \"username\":\"${CLOUDNAME}\", \"password\":\"${PASSWD}\", \"dbname\":\"${dbname}\", \"dbuser\":\"${dbuser}\", \"dbpass\":\"${DBPASSM}\"}" > /disk/admin/modules/_config_/bookstack.json
 chown admin:admin /disk/admin/modules/_config_/bookstack.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

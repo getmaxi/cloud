@@ -63,4 +63,4 @@ sudo -u www-data php artisan projectsend:admin --name="${CLOUDNAME}" --email="${
 echo "{\"email\":\"${EMAIL}\", \"username\":\"${CLOUDNAME}\", \"password\":\"${PASSWD}\", \"dbname\":\"${dbname}\", \"dbuser\":\"${dbuser}\", \"dbpass\":\"${DBPASSM}\"}" > /disk/admin/modules/_config_/projectsend.json
 chown admin:admin /disk/admin/modules/_config_/projectsend.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

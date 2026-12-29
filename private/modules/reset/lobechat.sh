@@ -118,4 +118,4 @@ curl -s -X POST http://127.0.0.1:3210/api/auth/sign-up/email -H "Content-Type: a
 echo "{\"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"dbname\":\"lobechatdb\", \"dbuser\":\"lobechatuser\", \"dbpass\":\"${DBPASSP}\", \"s3user\":\"lobechat\", \"s3secret\":\"${S3SECRET}\", \"aiToken\":\"${AITOKEN}\"}" > /disk/admin/modules/_config_/lobechat.json
 chown admin:admin /disk/admin/modules/_config_/lobechat.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

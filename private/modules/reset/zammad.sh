@@ -90,4 +90,4 @@ systemctl enable zammadws.service zammadworker.service
 echo "{\"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"dbname\":\"zammaddb\", \"dbuser\":\"zammaduser\", \"dbpass\":\"${DBPASS}\", \"aiToken\":\"${AITOKEN}\"}" > /disk/admin/modules/_config_/zammad.json
 chown admin:admin /disk/admin/modules/_config_/zammad.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

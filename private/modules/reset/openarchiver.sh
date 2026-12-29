@@ -80,4 +80,4 @@ jq -n --arg n "${CLOUDNAME}" --arg e "${EMAIL}" --arg p "${PASSWD}" '{first_name
 echo "{\"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"dbname\":\"openarchiverdb\", \"dbuser\":\"openarchiveruser\", \"dbpass\":\"${DBPASS}\"}" > /disk/admin/modules/_config_/openarchiver.json
 chown admin:admin /disk/admin/modules/_config_/openarchiver.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

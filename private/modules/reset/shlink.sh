@@ -50,4 +50,4 @@ sudo -u www-data php vendor/bin/shlink-installer init --initial-api-key="${APIKE
 echo "{\"apikey\":\"${APIKEY}\", \"dbname\":\"shlinkDB\", \"dbuser\":\"shlinkUser\", \"dbpass\":\"${DBPASS}\"}" > /disk/admin/modules/_config_/shlink.json
 chown admin:admin /disk/admin/modules/_config_/shlink.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

@@ -38,4 +38,4 @@ chown admin:admin /disk/admin/modules/_config_/paperlessngx.json
 systemctl start paperlessngx.service paperlessngx-consumer.service paperlessngx-worker.service
 systemctl enable paperlessngx.service paperlessngx-consumer.service paperlessngx-worker.service
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

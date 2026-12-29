@@ -23,4 +23,4 @@ curl -s -X POST -H "Content-Type: application/json" -d "{\"password\":\"${PASSWD
 echo "{\"password\":\"${PASSWD}\"}" > /disk/admin/modules/_config_/actualbudget.json
 chown admin:admin /disk/admin/modules/_config_/actualbudget.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

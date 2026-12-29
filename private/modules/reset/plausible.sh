@@ -85,4 +85,4 @@ su -s /bin/sh admin -c "$RUN $B rpc 'Plausible.Auth.User.new(%{name: \"Admin\", 
 echo "{\"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"dbname\":\"plausibledb\", \"dbuser\":\"plausibleuser\", \"dbpass\":\"${DBPASSP}\", \"clickhousepass\":\"${DBPASSC}\"}" > /disk/admin/modules/_config_/plausible.json
 chown admin:admin /disk/admin/modules/_config_/plausible.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

@@ -60,4 +60,4 @@ systemctl enable nocobase.service
 echo "{\"email\":\"${EMAIL}\", \"username\":\"admin\", \"password\":\"${PASSWD}\", \"dbname\":\"nocobasedb\", \"dbuser\":\"nocobaseuser\", \"dbpass\":\"${DBPASSP}\"}" > /disk/admin/modules/_config_/nocobase.json
 chown admin:admin /disk/admin/modules/_config_/nocobase.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

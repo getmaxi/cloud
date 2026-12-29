@@ -57,4 +57,4 @@ sudo -u www-data php artisan setup:production --force --email="${EMAIL}" --passw
 echo "{\"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"dbname\":\"monicaDB\", \"dbuser\":\"monicaUser\", \"dbpass\":\"${DBPASSM}\"}" > /disk/admin/modules/_config_/monica.json
 chown admin:admin /disk/admin/modules/_config_/monica.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

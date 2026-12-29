@@ -28,4 +28,4 @@ KEY=$(cat $D/id_ed25519.pub)
 jq -n --arg k "${KEY}" '{key:$k}' > /disk/admin/modules/_config_/rustdesk.json
 chown admin:admin /disk/admin/modules/_config_/rustdesk.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

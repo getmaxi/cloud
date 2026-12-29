@@ -69,4 +69,4 @@ done
 curl -s -o /dev/null -w "signoz register %{http_code}\n" -X POST -H "Content-Type: application/json" -d "{\"name\":\"${CLOUDNAME}\",\"orgDisplayName\":\"${CLOUDNAME}\",\"email\":\"${EMAIL}\",\"password\":\"${PASSWD}\"}" http://127.0.0.1:8113/api/v1/register
 echo "{\"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\"}" > /disk/admin/modules/_config_/signoz.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

@@ -53,4 +53,4 @@ systemctl start surfsenseingest.service surfsensestudio.service surfsenseplugins
 systemctl enable surfsense.service surfsenseingest.service surfsensestudio.service surfsenseplugins.service
 chown admin:admin /disk/admin/modules/_config_/surfsense.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

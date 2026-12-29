@@ -35,4 +35,4 @@ sudo -u www-data php agendavcli migrations:migrate --no-interaction > /tmp/reset
 jq -n --arg u "${RUSER}" --arg p "${RPASSWD}" '{username:$u, password:$p}' > /disk/admin/modules/_config_/agendav.json
 chown admin:admin /disk/admin/modules/_config_/agendav.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

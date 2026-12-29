@@ -80,4 +80,4 @@ systemctl enable --now inventreeworker.service
 echo "{\"email\":\"${EMAIL}\", \"username\":\"${CLOUDNAME}\", \"password\":\"${PASSWD}\", \"dbname\":\"inventreedb\", \"dbuser\":\"inventreeuser\", \"dbpass\":\"${DBPASS}\"}" > /disk/admin/modules/_config_/inventree.json
 chown admin:admin /disk/admin/modules/_config_/inventree.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

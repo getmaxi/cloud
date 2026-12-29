@@ -38,4 +38,4 @@ systemctl reload apache2.service
 systemctl start gotify.service
 systemctl enable gotify.service
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

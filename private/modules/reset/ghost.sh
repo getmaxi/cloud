@@ -56,4 +56,4 @@ jq -n --arg n "${CLOUDNAME}" --arg e "${EMAIL}" --arg p "${PASSWD}" '{setup:[{na
 echo "{\"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"dbname\":\"ghostDB\", \"dbuser\":\"ghostUser\", \"dbpass\":\"${DBPASS}\"}" > /disk/admin/modules/_config_/ghost.json
 chown admin:admin /disk/admin/modules/_config_/ghost.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

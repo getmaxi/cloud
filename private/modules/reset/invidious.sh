@@ -63,4 +63,4 @@ curl -s -o /dev/null --data-urlencode "email=${CLOUDNAME}" --data-urlencode "pas
 sed -i -e "s/^registration_enabled:.*/registration_enabled: false/" /disk/admin/modules/invidious/config.yml
 systemctl restart invidious.service
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

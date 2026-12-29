@@ -12,7 +12,7 @@ TIMEOUT=20
 while [ $TIMEOUT -gt 0 ]; do
 	sleep 3
 	TIMEOUT=$((TIMEOUT - 1))
-	[ $TIMEOUT -eq 0 ] && echo "Timeout port waiting for immich" && exit
+	[ $TIMEOUT -eq 0 ] && echo "Timeout port waiting for immich" && exit 1
 	nc -z localhost $PORT 2> /dev/null
 	if [ $? = 0 ]; then
 		break
@@ -22,7 +22,7 @@ TIMEOUT=20
 while [ $TIMEOUT -gt 0 ]; do
 	sleep 3
 	TIMEOUT=$((TIMEOUT - 1))
-	[ $TIMEOUT -eq 0 ] && echo "Timeout api waiting for immich" && exit
+	[ $TIMEOUT -eq 0 ] && echo "Timeout api waiting for immich" && exit 1
 	STATUS=`curl -s -o /dev/null -w "%{http_code}" "$URL/api/server/ping"`
 	if [ $STATUS = 200 ]; then
 		break
@@ -43,4 +43,4 @@ curl -sS -o /dev/null -X PUT $URL/api/users/me/onboarding -H "Authorization: Bea
 
 sed -i -e "s/}/, \"name\":\"${CLOUDNAME}\", \"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\"}/" /disk/admin/modules/_config_/immich.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 -user.sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

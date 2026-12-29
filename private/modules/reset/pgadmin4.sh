@@ -38,4 +38,4 @@ chown admin:admin /disk/admin/modules/_config_/pgadmin4.json
 systemctl start pgadmin4.service
 systemctl enable pgadmin4.service
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

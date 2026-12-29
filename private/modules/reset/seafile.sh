@@ -102,4 +102,4 @@ if ccnet_api.add_emailuser(os.environ["ADMINEMAIL"], os.environ["ADMINPASS"], 1,
 echo "{\"username\":\"${EMAIL}\", \"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"dbname\":\"seafile_seafile\", \"dbuser\":\"seafileUser\", \"dbpass\":\"${DBPASS}\"}" > /disk/admin/modules/_config_/seafile.json
 chown admin:admin /disk/admin/modules/_config_/seafile.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

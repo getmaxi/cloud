@@ -107,4 +107,4 @@ systemctl enable --now dolibarrcron.timer
 echo "{\"email\":\"${EMAIL}\", \"username\":\"${CLOUDNAME}\", \"password\":\"${PASSWD}\", \"dbname\":\"dolibarrDB\", \"dbuser\":\"dolibarrUser\", \"dbpass\":\"${DBPASS}\", \"aiToken\":\"${AITOKEN}\"}" > /disk/admin/modules/_config_/dolibarr.json
 chown admin:admin /disk/admin/modules/_config_/dolibarr.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

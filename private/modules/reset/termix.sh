@@ -41,4 +41,4 @@ jq -n --arg n "${CLOUDNAME}" --arg p "${PASSWD}" '{username:$n, password:$p}' | 
 echo "{\"username\":\"${CLOUDNAME}\", \"password\":\"${PASSWD}\"}" > /disk/admin/modules/_config_/termix.json
 chown admin:admin /disk/admin/modules/_config_/termix.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

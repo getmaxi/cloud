@@ -107,4 +107,4 @@ jq -n --arg t "${AITOKEN}" '{name:"mAxI.Cloud", provider:"openai", credentials:{
 echo "ENABLE_SIGNUP=false" >> $D/env
 startDograh
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

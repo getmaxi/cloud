@@ -12,7 +12,7 @@ TIMEOUT=20
 while [ $TIMEOUT -gt 0 ]; do
 	sleep 3
 	TIMEOUT=$((TIMEOUT - 1))
-	[ $TIMEOUT -eq 0 ] && echo "Timeout port waiting for prowlarr" && exit
+	[ $TIMEOUT -eq 0 ] && echo "Timeout port waiting for prowlarr" && exit 1
 	nc -z localhost $PORT 2> /dev/null
 	if [ $? = 0 ]; then
 		break
@@ -22,7 +22,7 @@ TIMEOUT=20
 while [ $TIMEOUT -gt 0 ]; do
 	sleep 3
 	TIMEOUT=$((TIMEOUT - 1))
-	[ $TIMEOUT -eq 0 ] && echo "Timeout api waiting for prowlarr" && exit
+	[ $TIMEOUT -eq 0 ] && echo "Timeout api waiting for prowlarr" && exit 1
 	STATUS=`curl -s -o /dev/null -w "%{http_code}" "$URL"`
 	if [ $STATUS = 200 ]; then
 		break
@@ -83,4 +83,4 @@ jq -n --arg url "$FS/" --argjson tag "$TAG" '{name: "FlareSolverr", implementati
 	| curl -s -o /dev/null -w "%{http_code}" -X POST -H "X-Api-Key: $APIKEY" -H "Content-Type: application/json" -d @- $URL/api/v1/indexerProxy | grep -q "^20" \
 	|| echo "prowlarr: flaresolverr proxy not added"
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 -user.sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

@@ -12,7 +12,7 @@ TIMEOUT=20
 while [ $TIMEOUT -gt 0 ]; do
 	sleep 3
 	TIMEOUT=$((TIMEOUT - 1))
-	[ $TIMEOUT -eq 0 ] && echo "Timeout port waiting for portainer" && exit
+	[ $TIMEOUT -eq 0 ] && echo "Timeout port waiting for portainer" && exit 1
 	nc -z localhost $PORT 2> /dev/null
 	if [ $? = 0 ]; then
 		break
@@ -22,7 +22,7 @@ TIMEOUT=20
 while [ $TIMEOUT -gt 0 ]; do
 	sleep 3
 	TIMEOUT=$((TIMEOUT - 1))
-	[ $TIMEOUT -eq 0 ] && echo "Timeout api waiting for portainer" && exit
+	[ $TIMEOUT -eq 0 ] && echo "Timeout api waiting for portainer" && exit 1
 	STATUS=`curl -s -o /dev/null -w "%{http_code}" "$URL/api/system/status"`
 	if [ $STATUS = 200 ]; then
 		break
@@ -40,4 +40,4 @@ curl -sS -o /dev/null -X POST "${URL}/api/endpoints" -H "Authorization: Bearer $
 
 echo "{\"username\":\"${CLOUDNAME}\", \"password\":\"${PASSWD}\"}" > /disk/admin/modules/_config_/portainer.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 -user.sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

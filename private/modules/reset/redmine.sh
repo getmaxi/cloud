@@ -74,4 +74,4 @@ for I in $(seq 60); do
 	sleep 2
 done
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

@@ -105,4 +105,4 @@ chmod 644 $D/wjlogin.php
 echo "{\"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"site\":\"${SITE}\", \"strategy\":\"${STRATEGY}\", \"dbname\":\"wikijsdb\", \"dbuser\":\"wikijsuser\", \"dbpass\":\"${DBPASS}\"}" > /disk/admin/modules/_config_/wikijs.json
 chown admin:admin /disk/admin/modules/_config_/wikijs.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

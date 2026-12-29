@@ -46,4 +46,4 @@ su admin -c "sqlite3 /disk/admin/modules/palmr/prisma/palmr.db \"UPDATE app_conf
 echo "{\"email\":\"${EMAIL}\", \"username\":\"admin\", \"password\":\"${PASSWD}\"}" > /disk/admin/modules/_config_/palmr.json
 chown admin:admin /disk/admin/modules/_config_/palmr.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

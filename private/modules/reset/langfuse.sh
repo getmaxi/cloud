@@ -120,4 +120,4 @@ systemctl enable langfuse.service langfuseworker.service
 echo "{\"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"dbname\":\"langfusedb\", \"dbuser\":\"langfuseuser\", \"dbpass\":\"${DBPASSP}\", \"clickhousepass\":\"${DBPASSC}\", \"s3user\":\"langfuse\", \"s3secret\":\"${S3SECRET}\"}" > /disk/admin/modules/_config_/langfuse.json
 chown admin:admin /disk/admin/modules/_config_/langfuse.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

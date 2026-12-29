@@ -64,4 +64,4 @@ rm -f /tmp/reset-metabase-setup.json
 echo "{\"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"dbname\":\"metabaseDB\", \"dbuser\":\"metabaseUser\", \"dbpass\":\"${DBPASSM}\"}" > /disk/admin/modules/_config_/metabase.json
 chown admin:admin /disk/admin/modules/_config_/metabase.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

@@ -58,4 +58,4 @@ done
 echo "{\"username\":\"${CLOUDNAME}\", \"email\":\"${CLOUDNAME}@maxi.cloud\", \"aiToken\":\"${AITOKEN}\"}" > /disk/admin/modules/_config_/grist.json
 chown admin:admin /disk/admin/modules/_config_/grist.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

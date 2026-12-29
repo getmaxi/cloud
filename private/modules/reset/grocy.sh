@@ -32,4 +32,4 @@ exit($query->rowCount() == 1 ? 0 : 1);
 echo "{\"username\":\"${CLOUDNAME}\", \"password\":\"${PASSWD}\"}" > /disk/admin/modules/_config_/grocy.json
 chown admin:admin /disk/admin/modules/_config_/grocy.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

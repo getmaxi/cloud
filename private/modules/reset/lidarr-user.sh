@@ -12,7 +12,7 @@ TIMEOUT=20
 while [ $TIMEOUT -gt 0 ]; do
 	sleep 3
 	TIMEOUT=$((TIMEOUT - 1))
-	[ $TIMEOUT -eq 0 ] && echo "Timeout port waiting for lidarr" && exit
+	[ $TIMEOUT -eq 0 ] && echo "Timeout port waiting for lidarr" && exit 1
 	nc -z localhost $PORT 2> /dev/null
 	if [ $? = 0 ]; then
 		break
@@ -22,7 +22,7 @@ TIMEOUT=20
 while [ $TIMEOUT -gt 0 ]; do
 	sleep 3
 	TIMEOUT=$((TIMEOUT - 1))
-	[ $TIMEOUT -eq 0 ] && echo "Timeout api waiting for lidarr" && exit
+	[ $TIMEOUT -eq 0 ] && echo "Timeout api waiting for lidarr" && exit 1
 	STATUS=`curl -s -o /dev/null -w "%{http_code}" "$URL"`
 	if [ $STATUS = 200 ]; then
 		break
@@ -55,4 +55,4 @@ DATA="{ \"name\":\"Lidarr\", \"implementation\":\"Lidarr\", \"configContract\":\
 curl -s -o /dev/null -w "%{http_code}" -X POST "$PURL/api/v1/applications" -H "X-Api-Key: $PKEY" -H "Content-Type: application/json" -d "$DATA" | grep -q "^20" \
 	|| echo "lidarr: not added to prowlarr"
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 -user.sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

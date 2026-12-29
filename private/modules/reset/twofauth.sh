@@ -33,4 +33,4 @@ chmod 660 /usr/local/modules/twofauth/storage/oauth-private.key /usr/local/modul
 rm -rf /usr/local/modules/twofauth/storage/framework/cache/data/*
 echo "{\"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\"}" > /disk/admin/modules/_config_/twofauth.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

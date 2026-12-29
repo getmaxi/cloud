@@ -11,7 +11,7 @@ URL="http://127.0.0.1:$PORT"
 # Ready when the public info answers in JSON (before, the port answers HTML "server is starting" pages)
 for I in $(seq 120); do
 	curl -sf "$URL/System/Info/Public" 2> /dev/null | jq -e ".Version" > /dev/null 2>&1 && break
-	[ $I -eq 120 ] && echo "Timeout waiting for jellyfin" && exit
+	[ $I -eq 120 ] && echo "Timeout waiting for jellyfin" && exit 1
 	sleep 2
 done
 echo "Doing jellyfin user"
@@ -34,4 +34,4 @@ APIKEY=$(curl -sS "$URL/Auth/Keys" -H "Authorization: $AUTH, Token=\"$TOKEN\"" |
 jq -n --arg u "$CLOUDNAME" --arg p "$PASSWD" --arg k "$APIKEY" '{username: $u, password: $p, apikey: $k}' > /disk/admin/modules/_config_/jellyfin.json
 chown admin:admin /disk/admin/modules/_config_/jellyfin.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 -user.sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

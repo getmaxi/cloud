@@ -80,4 +80,4 @@ cat > /disk/admin/modules/swaggerui/openapi.json <<EOF
 }
 EOF
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

@@ -12,7 +12,7 @@ TIMEOUT=20
 while [ $TIMEOUT -gt 0 ]; do
 	sleep 3
 	TIMEOUT=$((TIMEOUT - 1))
-	[ $TIMEOUT -eq 0 ] && echo "Timeout port waiting for newapi" && exit
+	[ $TIMEOUT -eq 0 ] && echo "Timeout port waiting for newapi" && exit 1
 	nc -z localhost $PORT 2> /dev/null
 	if [ $? = 0 ]; then
 		break
@@ -27,4 +27,4 @@ response=`curl -sS -X POST $URL/api/setup -H "Content-Type: application/json" -d
 
 echo "{\"username\":\"admin\", \"password\":\"${PASSWD}\"}" > /disk/admin/modules/_config_/newapi.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 -user.sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

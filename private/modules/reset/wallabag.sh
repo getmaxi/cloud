@@ -44,4 +44,4 @@ sudo -u www-data php bin/console fos:user:change-password "${CLOUDNAME}" "${PASS
 echo "{\"email\":\"${EMAIL}\", \"username\":\"${CLOUDNAME}\", \"password\":\"${PASSWD}\", \"dbname\":\"wallabagDB\", \"dbuser\":\"wallabagUser\", \"dbpass\":\"${DBPASS}\"}" > /disk/admin/modules/_config_/wallabag.json
 chown admin:admin /disk/admin/modules/_config_/wallabag.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

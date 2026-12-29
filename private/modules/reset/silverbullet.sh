@@ -26,4 +26,4 @@ curl -s -X POST http://127.0.0.1:8121/.setup/api/complete -H "Content-Type: appl
 echo "{\"username\":\"${CLOUDNAME}\", \"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\"}" > /disk/admin/modules/_config_/silverbullet.json
 chown admin:admin /disk/admin/modules/_config_/silverbullet.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

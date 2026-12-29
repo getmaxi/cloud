@@ -63,4 +63,4 @@ jq -n --arg n "${CLOUDNAME}" --arg e "${EMAIL}" --arg p "${PASSWD}" '{name:$n, e
 echo "{\"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"dbname\":\"docmostdb\", \"dbuser\":\"docmostuser\", \"dbpass\":\"${DBPASS}\"}" > /disk/admin/modules/_config_/docmost.json
 chown admin:admin /disk/admin/modules/_config_/docmost.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

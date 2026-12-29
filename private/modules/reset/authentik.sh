@@ -144,4 +144,4 @@ systemctl reload apache2.service
 echo "{\"username\":\"akadmin\", \"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"dbname\":\"authentikdb\", \"dbuser\":\"authentikuser\", \"dbpass\":\"${DBPASSP}\"}" > /disk/admin/modules/_config_/authentik.json
 chown admin:admin /disk/admin/modules/_config_/authentik.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

@@ -132,4 +132,4 @@ systemctl enable $SERVICES
 echo "{\"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"dbname\":\"planedb\", \"dbuser\":\"planeuser\", \"dbpass\":\"${DBPASS}\", \"s3user\":\"plane\", \"s3secret\":\"${S3SECRET}\"}" > /disk/admin/modules/_config_/plane.json
 chown admin:admin /disk/admin/modules/_config_/plane.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

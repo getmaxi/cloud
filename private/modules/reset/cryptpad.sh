@@ -201,4 +201,4 @@ chmod 600 /disk/admin/modules/_config_/cryptpad.json
 systemctl start cryptpad.service
 systemctl enable cryptpad.service
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

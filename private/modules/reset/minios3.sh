@@ -20,4 +20,4 @@ $ready = curl_getinfo($ch, CURLINFO_RESPONSE_CODE) == 200;
 http_response_code($ready ? 200 : 503);
 echo json_encode(["service" => "MinIO S3 API", "endpoint" => "https://" . $_SERVER["HTTP_HOST"], "status" => $ready ? "ok" : "unavailable"], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), "\n";
 EOF
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

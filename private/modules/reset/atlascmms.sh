@@ -98,4 +98,4 @@ jq -n --arg n "${CLOUDNAME}" --arg e "${EMAIL}" --arg p "${PASSWD}" '{email:$e, 
 echo "{\"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"dbname\":\"atlascmmsdb\", \"dbuser\":\"atlascmmsuser\", \"dbpass\":\"${DBPASS}\"}" > /disk/admin/modules/_config_/atlascmms.json
 chown admin:admin /disk/admin/modules/_config_/atlascmms.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

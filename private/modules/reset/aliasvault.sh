@@ -72,4 +72,4 @@ systemctl enable $SERVICES
 echo "{\"adminusername\":\"admin\", \"adminpassword\":\"${PASSWD}\", \"dbname\":\"aliasvaultdb\", \"dbuser\":\"aliasvaultuser\", \"dbpass\":\"${DBPASSP}\"}" > /disk/admin/modules/_config_/aliasvault.json
 chown admin:admin /disk/admin/modules/_config_/aliasvault.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

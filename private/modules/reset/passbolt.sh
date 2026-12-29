@@ -96,4 +96,4 @@ LINK=$(sudo -u www-data env GNUPGHOME=/disk/admin/modules/passbolt/gnupg bin/cak
 echo "{\"email\":\"${EMAIL}\", \"setup\":\"${LINK}\", \"dbname\":\"passboltDB\", \"dbuser\":\"passboltUser\", \"dbpass\":\"${DBPASSM}\"}" > /disk/admin/modules/_config_/passbolt.json
 chown admin:admin /disk/admin/modules/_config_/passbolt.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0

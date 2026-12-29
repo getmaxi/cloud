@@ -81,4 +81,4 @@ jq -n '{providers:{customai:{resource_path:"f/ai/maxi", models:["_chat_"]}}, def
 echo "{\"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"dbname\":\"windmilldb\", \"dbuser\":\"windmilluser\", \"dbpass\":\"${DBPASS}\", \"aiToken\":\"${AITOKEN}\"}" > /disk/admin/modules/_config_/windmill.json
 chown admin:admin /disk/admin/modules/_config_/windmill.json
 
-echo "{ \"a\":\"status\", \"module\":\"$(basename $0 .sh)\", \"state\":\"finish\" }" | websocat -1 ws://localhost:8094
+exit 0
