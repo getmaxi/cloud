@@ -11,6 +11,9 @@ rm -rf "${BENCH:?}"/apps/hrms
 # The build of the assets needs a real sites folder: the one of the bench is a link to /disk
 rm -f sites
 mv sites.bak sites
+# So is config, and bench wants config/pids
+rm -rf config
+mkdir -p config/pids
 # bench refuses to run as root, see erpnext
 CACHE=/home/ai/build/cache/bench
 chown -R ai:ai $BENCH
@@ -20,6 +23,8 @@ RC=$?
 chown -R root:root $BENCH
 mv sites sites.bak
 ln -sf /disk/admin/modules/erpnext/sites sites
+rm -rf config
+ln -s /disk/admin/modules/erpnext/config config
 [ $RC = 0 ] || exit 1
 # A number isn't a condition for PostgreSQL
 sed -i -e "s/((advance.return_amount) &/((advance.return_amount > 0) \&/" -e "s/(advance.claimed_amount & advance.return_amount)/((advance.claimed_amount > 0) \& (advance.return_amount > 0))/" $BENCH/apps/hrms/hrms/patches/post_install/update_employee_advance_status.py
