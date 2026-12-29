@@ -8,6 +8,7 @@ echo "f:	Resize disk and copy modules images"
 echo "F:	Use full image"
 echo "h:	Print this usage and exit"
 echo "r:	Resize disk"
+echo "q:	Quick, resize disk and copy modules images but not all"
 echo "z:	Force if disk size is not the usual"
 exit 0
 }
@@ -17,12 +18,14 @@ FULL=0
 COPY_IMG=0
 FORCE=0
 RESIZE=0
-while getopts d:fFhrz opt; do
+QUICK=0
+while getopts d:fFhqrz opt; do
 	case "$opt" in
 		d) DISK="/dev/${OPTARG}";FORCE=1;;
 		f) RESIZE=1;FULL=1;;
 		F) FULL=2;;
 		h) helper;;
+		q) RESIZE=1;FULL=1;QUICK=1;;
 		r) RESIZE=1;;
 		z) FORCE=1;;
 	esac
@@ -31,6 +34,7 @@ cd `dirname $0`
 PP=`pwd`/..
 VERSION=`jq -r .version ${PP}/private/modules/_core_.json`
 IMG=${PP}/build/img/maxi$([ $FULL = 2 ] && echo '-full')-arm64-${VERSION}.img
+DOWNLOADS=${PP}/build/img/downloads
 
 if [ "m`id -u`" != "m0" ]; then
 	echo "You need to be root"
@@ -71,9 +75,14 @@ if [ $FULL = 1 -o $RESIZE = 1 ]; then
 fi
 if [ $FULL = 1 ]; then
 	mount ${DISK}2 /tmp/2
-	for F in `ls ${PP}/build/img/downloads/`; do
+	if [ $QUICK = 1 ]; then
+		LIST=`ls ${DOWNLOADS}/limesurvey*.img ${DOWNLOADS}/openwebui*.img ${DOWNLOADS}/searxng*.img ${DOWNLOADS}/stirlingpdf*.img`
+	else
+		LIST="`ls ${DOWNLOADS}/*.img`"
+	fi
+	for F in $LIST; do
 		echo "Copying $F"
-		dd if=${PP}/build/img/downloads/$F of=/tmp/2/fs/img/${F} bs=16M oflag=direct,sync
+		dd if=${F} of=/tmp/2/fs/img/`basename ${F}` bs=16M oflag=direct,sync
 	done
 	sync
 	umount ${DISK}* || umount ${DISK}*
