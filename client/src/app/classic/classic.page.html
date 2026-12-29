@@ -76,13 +76,13 @@
 							<span class="text-sm mr-2" *ngIf="showDetails">{{L("Nº")}}{{cc + 1}}</span>
 							<ion-icon [name]="card?.tag ? 'bookmarks-outline' : 'bookmark-outline'" class="w-5 h-5 mr-2 cursor-pointer" (click)="tag(card.module)" [class]="card?.tag ? '' : 'text-white/60'"></ion-icon>
 							<a [href]="moduleHref(card)" (click)="openModuleClick($event, card.module)" target="_blank" rel="noopener" class="flex" *ngIf="!card.web"><ion-icon name="terminal-outline" class="w-5 h-5 mr-2 cursor-pointer text-white/60 hover:text-white"></ion-icon></a>
-							<ion-icon name="cloud-offline-outline" class="w-5 h-5 text-red-600 mr-2" *ngIf="card.web && (!card.enabled || card.notReady != 0)"></ion-icon>
-							<a routerLink="/controls" [queryParams]="{ search:card.module }" class="flex cursor-pointer" *ngIf="card.web && (card.enabled && card.notReady == 0)"><ion-icon [name]="card.permissions[0] == '_public_' ? 'lock-open-outline' : 'lock-closed-outline'" class="w-5 h-5 mr-2" [class]="global.colorWord(card.permissions[0], false)"></ion-icon></a>
+							<ion-icon name="cloud-offline-outline" class="w-5 h-5 text-red-600 mr-2" *ngIf="card.web && (!card.enabled || card.state != 'ready')"></ion-icon>
+							<a routerLink="/controls" [queryParams]="{ search:card.module }" class="flex cursor-pointer" *ngIf="card.web && (card.enabled && card.state == 'ready')"><ion-icon [name]="card.permissions[0] == '_public_' ? 'lock-open-outline' : 'lock-closed-outline'" class="w-5 h-5 mr-2" [class]="global.colorWord(card.permissions[0], false)"></ion-icon></a>
 							<ion-icon name="settings-outline" (click)="settings(card.module)" class="w-6 h-6 mr-2 cursor-pointer" *ngIf="card.config || card.services || card.resetAllowed"></ion-icon>
 							<ion-icon name="information-circle-outline" (click)="info(card.module)" class="w-6 h-6 cursor-pointer"></ion-icon>
 						</div>
 						<div class="min-w-full flex items-center mt-2 mb-2 overflow-hidden">
-							<div><a class="text-3xl font-bold text-white hover:underline underline-offset-4 [text-shadow:_1px_1px_2px_rgb(0_0_0_/_0.8)]" [class]="card.notReady != 0 ? 'bg-[repeating-linear-gradient(-45deg,var(--color-red-700)_0,var(--color-red-700)_1px,transparent_1px,transparent_15px)]' : ''" [href]="moduleHref(card)" (click)="openModuleClick($event, card.module)" target="_blank" rel="noopener">{{LMT(card.title)}}</a> <ion-icon size="small" (click)="toggleSortDirection('title')" [name]="sortDirection['title'] == 'asc' ? 'caret-up-outline' : 'caret-down-outline'" class="ml-2 cursor-pointer" *ngIf="cc == 0 && filteredCards.length > 1"></ion-icon></div>
+							<div><a class="text-3xl font-bold text-white hover:underline underline-offset-4 [text-shadow:_1px_1px_2px_rgb(0_0_0_/_0.8)]" [class]="card.state != 'ready' ? 'bg-[repeating-linear-gradient(-45deg,var(--color-red-700)_0,var(--color-red-700)_1px,transparent_1px,transparent_15px)]' : ''" [href]="moduleHref(card)" (click)="openModuleClick($event, card.module)" target="_blank" rel="noopener">{{LMT(card.title)}}</a> <ion-icon size="small" (click)="toggleSortDirection('title')" [name]="sortDirection['title'] == 'asc' ? 'caret-up-outline' : 'caret-down-outline'" class="ml-2 cursor-pointer" *ngIf="cc == 0 && filteredCards.length > 1"></ion-icon></div>
 							<div class="flex-1"></div>
 							<div class="ml-3 flex flex-col items-end">
 								<a class="w-16 h-16 rounded-xl flex items-center justify-center bg-slate-950/60 border-1 border-white/10" [href]="moduleHref(card)" (click)="openModuleClick($event, card.module)" target="_blank" rel="noopener">
@@ -285,9 +285,9 @@
 					<span *ngIf="!card.enabled" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" [class]="global.colorWord('_disabled_')">{{L("Disabled")}}</span>
 					<a *ngIf="card.enabled" routerLink="/controls" [queryParams]="{ search:card.module }" (click)="closeModuleSettings()" class="flex flex-wrap gap-1 cursor-pointer"><span *ngFor="let pm of card.permissions" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" [class]="global.colorWord(pm)">{{L(global.permissions(pm))}}</span></a>
 				</div>
-				<div *ngIf="card.notReady != 0">
+				<div *ngIf="card.state != 'ready'">
 					<div class="mb-1 text-white/50">{{L("Setup")}}</div>
-					<button type="button" (click)="openModuleClick($event, card.module)" [disabled]="card.notReady != 2" class="inline-flex items-center gap-2 rounded-lg bg-green-700 hover:bg-green-600 px-4 py-2 text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default"><ion-icon name="cog-outline" class="w-5 h-5"></ion-icon>{{L("Setup")}}</button>
+					<button type="button" (click)="global.moduleSetup(cardIdCur)" [disabled]="card.state != 'setup'" class="inline-flex items-center gap-2 rounded-lg bg-green-700 hover:bg-green-600 px-4 py-2 text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default"><ion-icon name="cog-outline" class="w-5 h-5"></ion-icon>{{L("Setup")}}</button>
 				</div>
 				<div *ngIf="card.config && cardConfig">
 					<div class="mb-2 flex items-center justify-between gap-2">
@@ -311,11 +311,11 @@
 				</div>
 				<div *ngIf="card.services">
 					<div class="mb-1 text-white/50">{{L("Refresh")}}</div>
-					<button type="button" (click)="global.moduleRefresh(cardIdCur)" [disabled]="card.notReady != 0" class="inline-flex items-center gap-2 rounded-lg bg-yellow-600 hover:bg-yellow-700 px-4 py-2 text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default"><ion-icon name="refresh-outline" class="w-5 h-5"></ion-icon>{{L("Refresh")}}</button>
+					<button type="button" (click)="global.moduleRefresh(cardIdCur)" [disabled]="card.state != 'ready'" class="inline-flex items-center gap-2 rounded-lg bg-yellow-600 hover:bg-yellow-700 px-4 py-2 text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default"><ion-icon name="refresh-outline" class="w-5 h-5"></ion-icon>{{L("Refresh")}}</button>
 				</div>
 				<div *ngIf="card.resetAllowed">
 					<div class="mb-1 text-white/50">{{L("Reset")}}</div>
-					<button type="button" (click)="global.moduleReset(cardIdCur)" [disabled]="card.notReady != 0" class="inline-flex items-center gap-2 rounded-lg bg-red-700 hover:bg-red-600 px-4 py-2 text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default"><ion-icon name="alert-circle-outline" class="w-5 h-5"></ion-icon>{{L("Reset")}}</button>
+					<button type="button" (click)="global.moduleReset(cardIdCur)" [disabled]="card.state != 'ready'" class="inline-flex items-center gap-2 rounded-lg bg-red-700 hover:bg-red-600 px-4 py-2 text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default"><ion-icon name="alert-circle-outline" class="w-5 h-5"></ion-icon>{{L("Reset")}}</button>
 				</div>
 			</div>
 		</div>

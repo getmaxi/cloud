@@ -63,8 +63,8 @@
 						</td>
 						<td class="hidden sm:table-cell px-6 py-4 whitespace-nowrap text-center text-sm font-medium text-white">{{card.hits}}</td>
 						<td class="px-2 sm:px-6 py-3 sm:py-4" *ngIf="global.setupUIProgress != 0">
-							<div class="flex justify-center" *ngIf="card.notReady != 0">
-								<ion-icon name="cog-outline" class="w-4 h-4" [class]="card.notReady == 2 ? 'text-white' : 'text-red-400'"></ion-icon>
+							<div class="flex justify-center" *ngIf="card.state != 'ready'">
+								<ion-icon name="cog-outline" class="w-4 h-4" [class]="card.state == 'setup' ? 'text-white' : 'text-red-400'"></ion-icon>
 							</div>
 						</td>
 						<td class="px-3 sm:px-6 py-3 sm:py-4">

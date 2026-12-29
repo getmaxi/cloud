@@ -846,17 +846,13 @@ function extraEndpoints(): BetterAuthPlugin {
 					return Response.json({ status:"error" }, { status:200 });
 				let ret = false;
 				let output = "";
-				// Every browser and the app learn that the module is being reset, not only the caller
-				broadcast({ a:"status", module:ctx.body.module, state:"start" });
+				// reset.sh tells every browser its start and its end
 				try {
 					output = (await execFileAsync("sudo", [RESET, "-d", ctx.body.module], { maxBuffer:64 * 1024 * 1024 })).stdout;
 					ret = true;
 				} catch (e) {
 					output = (e as { stdout?: string }).stdout ?? "";
 				}
-				// finish is sent by the reset script itself, a failed script never sends it
-				if (!ret)
-					broadcast({ a:"status", module:ctx.body.module, state:"error" });
 				return Response.json({ status:ret ? "success" : "error", log:output }, { status:200 });
 			}),
 

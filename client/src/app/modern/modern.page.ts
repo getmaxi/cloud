@@ -78,7 +78,7 @@ paramInit(params) {
 
 async ngOnInit() {
 	if (this.global.session.user.role == "admin" && this.global.session._core_.info.setup == "done1" && await this.global.presentQuestion("First-time setup", "Do you want to do the first-time setup of all modules?", "This takes around 5 minutes during which the system will be extremelly busy. After that, you will be able to use all the modules instantaneously.\nAlternatively, you can disregard this setup. You can either launch it later, meanwhile each module will be automatically set up during first use.", "firsttimesetup"))
-		this.global.setup2Start(true);
+		this.global.setup2Start();
 	this.route.queryParams.subscribe((params) => { this.paramInit(params); } );
 }
 

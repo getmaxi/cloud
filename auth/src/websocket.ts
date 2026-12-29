@@ -3,6 +3,7 @@ import { createServer, Socket } from "net";
 import { existsSync, unlinkSync, chmodSync } from "fs";
 import { appSocketPath } from "./common";
 import { communicationReceive } from "./communication";
+import { modulesRunning } from "./modules";
 
 //Variables
 const websocketPort = 8094;
@@ -67,6 +68,7 @@ function appSocketInit() {
 function websocketConnection(ws, req) {
 	if (req.url === "/ws/") {
 		webClients.add(ws);
+		ws.send(JSON.stringify(modulesRunning()));
 		if (webClients.size == 1)
 			appSend({ a:"connection", v:1 });
 	}

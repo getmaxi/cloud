@@ -4,7 +4,6 @@ import { Global } from '../env';
 
 declare var appInit: any;
 declare var appButton: any;
-declare var appConnectToggle: any;
 declare var appRefreshScreen: any;
 declare var appShutdown: any;
 declare var appOtp: any;
@@ -36,15 +35,10 @@ async ngAfterViewInit() {
 	await appInit("assets/js/app.js", false, true, this.canvasE.nativeElement, this.global.session?._core_, this.global.settings?.lang);
 	if (this.global.connectedWS == 2)
 		appRefreshScreen();
-	else
-		appConnectToggle(true);
 }
 
 ngOnDestroy() {
 	this.eventSub.unsubscribe();
-	// Keep the socket while a first-time setup or a module reset still reports its status
-	if (this.global.setupUIProgress == 0 && !this.global.resetUIModules.length)
-		appConnectToggle(false);
 }
 
 button(k, l) {

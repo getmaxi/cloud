@@ -3,7 +3,6 @@ import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import { Global } from '../env';
 
-declare var appConnectToggle: any;
 declare var appLanguage: any;
 declare var appSend: any;
 
@@ -84,9 +83,6 @@ constructor(public global: Global, private cdr: ChangeDetectorRef, private httpC
 		if (event.msg == "communication")
 			this.communicationReceive(event.data);
 	});
-	// Not started by default any more: system language and Wi-Fi scan go through it
-	if (this.global.connectedWS == 0)
-		appConnectToggle(true);
 	this.securityLoad();
 	this.dSave = true;
 	this.global.getExternalIP().then((ip) => {
@@ -114,9 +110,6 @@ ngOnDestroy() {
 	clearTimeout(this.vpnTorrentTimer);
 	this.eventSub.unsubscribe();
 	this.refreshSub.unsubscribe();
-	// Keep the socket while a first-time setup or a module reset still reports its status
-	if (this.global.setupUIProgress == 0 && !this.global.resetUIModules.length)
-		appConnectToggle(false);
 }
 
 @HostListener("document:keydown", ["$event"]) handleKeyboardEvent(event: KeyboardEvent) {
@@ -252,7 +245,6 @@ async wifiGet() {
 wifiScan() {
 	if (this.global.connectedWS != 2) {
 		this.global.presentToast(this.L("Not connected to the system, please try again in a few seconds."), "warning");
-		appConnectToggle(true);
 		return;
 	}
 	this.wifiScanning = true;

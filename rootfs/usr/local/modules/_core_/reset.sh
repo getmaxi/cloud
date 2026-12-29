@@ -88,6 +88,30 @@ NAME=$1
 case "$NAME" in
 	""|*[!a-z0-9_-]*) echo "Invalid name"; exit 1;;
 esac
+
+# Tell better-auth (banner of the client app, setupDone) whoever starts the reset: client app, error.php, command line or the
+# dependency of another module (-d). The end is told on any exit below. A first-time setup (-S) tells it itself, with its progress
+status() {
+	echo "{ \"a\":\"status\", \"module\":\"$NAME\", \"state\":\"$1\" }" | timeout 5 websocat -1 ws://localhost:8094 2> /dev/null
+}
+
+statusEnd() {
+	RET=$?
+	trap - EXIT
+	if [ $RET = 0 ]; then
+		status finish
+	else
+		status error
+	fi
+	exit $RET
+}
+
+if [ $SETUP = 0 ] && [ -f "$PP/reset/$NAME.sh" ]; then
+	trap statusEnd EXIT
+	trap "exit 1" HUP INT TERM
+	status start
+fi
+
 # separateSquashfs module (or a dependency): its image is mounted here, not at boot. Without it (empty mount point) its reset
 # script would run without its files and succeed. The app downloads it first (img.sh -d), the setup skips it
 for M in "$NAME" $(jq -r --arg m "$NAME" '.[$m].dependencies // [] | .[]' "$PP/web/assets/modulesdefault.json"); do

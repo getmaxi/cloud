@@ -176,11 +176,7 @@
 <!-- Setup banner begin -->
 @if (global.setupUIProgress != 0 || global.resetUIModules.length) {
 <div class=" relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen bg-yellow-600 px-4 py-2 mb-2 text-center text-sm font-medium text-white">
-	@if (global.setupUIProgress != 0) {
-	<span>{{LG("First-time setup in progress")}} ({{global.setupUIProgress}}%) — {{global.setupUIDesc}}</span>
-	} @else {
-	<span>{{LG("App reset in progress")}}: {{global.resetUINames()}}</span>
-	}
+	<span>{{global.setupUIProgress != 0 ? LG("First-time setup in progress") + " (" + global.setupUIProgress + "%)" : LG("App reset in progress")}}{{global.resetUIModules.length ? ": " + global.resetUINames() : ""}}</span>
 </div>
 }
 <!-- Setup banner end -->

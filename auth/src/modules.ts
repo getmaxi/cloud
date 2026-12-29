@@ -24,8 +24,9 @@ const modulesMetaPath = webPath + "assets/modulesmeta.json";
 
 //Variables
 let inSetup = false;
-// Module whose reset.sh setupOne runs: its own finish status (sent by its reset script before the end of reset.sh) doesn't mark it done
-let setupCurrent = "";
+// Modules being reset and progress of the first-time setup (0: none), sent to a browser when it connects
+const resetRunning = new Set<string>();
+let setupProgress = 0;
 let ipExtern = "";
 let modulesLock: Promise<void> = Promise.resolve();
 const modulesWaking = new Set<string>();
@@ -258,11 +259,26 @@ export function modulesWatch() {
 	watch(modulesPath, { persistent:true }).on("change", () => { console.log("modulesWatch triggered"); modulesInitA2o(); } );
 }
 
-export function moduleSetupDone(moduleSt) {
-	if (typeof moduleSt !== "string" || moduleSt.length == 0)
-		return;
-	// setupOne marks it done once reset.sh returns: interrupted (reboot) before, the reset runs again
-	if (moduleSt === setupCurrent)
+// Start and end (finish or error) of a reset, from reset.sh or from the first-time setup (with its progress), to every browser
+export function moduleStatus(el: { module:string, state:string, progress?:number }) {
+	if (el.state === "start")
+		resetRunning.add(el.module);
+	else if (el.state === "finish" || el.state === "error")
+		resetRunning.delete(el.module);
+	if (el.module === "_setup_")
+		setupProgress = 0;
+	else if (el.progress)
+		setupProgress = el.progress;
+	broadcast({ ...el, a:"status" });
+}
+
+// What a browser missed before its connection (page reloaded, Apache2 restarted)
+export function modulesRunning() {
+	return { a:"status", state:"running", modules:[...resetRunning], progress:inSetup ? setupProgress : 0 };
+}
+
+export function moduleSetupDone(moduleSt: string) {
+	if (moduleSt.length == 0)
 		return;
 	withLock(async () => {
 		const modules = jsonRead(modulesPath) ?? {};
@@ -471,12 +487,9 @@ export async function moduleSetup(name, img, t) {
 		return;
 	modulesSettingUp.add(name);
 	console.log("Setup " + name + ": first request");
-	broadcast({ a:"status", module:name, state:"start" });
 	const ret = await run("sudo", [RESET, "-d", name]);
-	if (ret != 0) {
+	if (ret != 0)
 		console.log("Setup " + name + ": failed");
-		broadcast({ a:"status", module:name, state:"error" });
-	}
 	// Only a failure counted (setupAttempts of the first-time setup): a second attempt running isn't shown as failed
 	await withLock(async () => {
 		const modules = jsonRead(modulesPath) ?? {};
@@ -609,24 +622,23 @@ async function setupOne(i: number, total: number, name: string, root: number, mo
 	const start = Date.now();
 	const p = Math.min(99, Math.max(1, Math.floor(i * 100 / total)));
 	logicSetup(name, p);
-	broadcast({ a:"status", progress:p, module:name, state:"start" });
+	moduleStatus({ progress:p, module:name, state:"start" });
 	// Counted before the reset: a reset that failed or was interrupted (reboot, crash) is tried once more
 	modules[name] = { ...modules[name], setupAttempts:(modules[name]?.setupAttempts ?? 0) + 1 };
 	jsonWrite(modules, modulesPath);
 	// -S: called by the setup, reset.sh then stops a hibernating module so that a full setup doesn't exhaust the RAM
 	const args = [RESET, "-S", "-u", String(root), name];
 	// A failed reset is not done: tried again at the next setup, and not hidden behind a module that depends on it
-	setupCurrent = name;
 	const ret = await run("sudo", args);
-	setupCurrent = "";
 	if (ret != 0) {
 		console.log("Setup " + name + ": failed");
-		broadcast({ a:"status", module:name, state:"error" });
+		moduleStatus({ module:name, state:"error" });
 		return;
 	}
 	delete modules[name].setupAttempts;
 	modules[name].setupDone = true;
 	jsonWrite(modules, modulesPath);
+	moduleStatus({ module:name, state:"finish" });
 	if (PERFORMANCE)
 		console.log("Setup " + name + ": " + ((Date.now() - start) / 1000).toFixed(1) + "s");
 }
@@ -874,11 +886,12 @@ async function modulesSetup2_() {
 		logicSetup("Finalization", 100, true);
 		elCore.info.setup = "done2";
 		jsonWrite(elCore, corePath);
-		broadcast({ a:"status", progress:100, module:"_setup_", state:"finish" });
+		moduleStatus({ module:"_setup_", state:"finish" });
 		jingle();
 		logicMessage(1, 1);
 	} catch (e) {
 		console.error("modules.ts: modulesSetup2", e);
+		moduleStatus({ module:"_setup_", state:"error" });
 	}
 	inSetup = false;
 }

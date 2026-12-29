@@ -55,8 +55,8 @@ sidebarSearchTerm = "";
 statsIntervalId;
 statsPeriod = 30;
 statsData;
+// Banner of modernbar: percentage of the first-time setup (0: not running) and modules being reset
 setupUIProgress = 0;
-setupUIDesc = "";
 resetUIModules: string[] = [];
 showTerminal: boolean = true;
 // Websocket (appWrapper.js) 0:off 1:connecting 2:connected
@@ -168,6 +168,9 @@ async getSession() {
 		await this.translate.use(this.settings.lang);
 		await this.modulesDataPrepare();
 		this.statsStartPolling();
+		// Always connected: status of the resets, screen of the hardware, Wi-Fi. Not on /setup, which connects over BLE or by itself
+		if ((!this.demo || this.developer) && this.session.user.role == "admin" && window.location.pathname != "/setup")
+			appConnectToggle(true);
 	}
 }
 
@@ -177,6 +180,7 @@ async logout() {
 		const ret = await this.httpClient.post("/_app_/auth/revoke-session", JSON.stringify(data), {headers:{"content-type": "application/json"}}).toPromise();
 		this.consolelog(2, "Auth revoke-session: ", ret);
 	} catch(e) {}
+	appConnectToggle(false);
 	this.session = null;
 }
 
@@ -283,39 +287,45 @@ async openModuleClick(event, identifier:number|string) {
 		const subdomain = this.modulesData[id].alias[0] ?? module;
 		const page = this.modulesData[id].homepage ?? "";
 		this.router.navigate(["/launch"], { queryParams: { module, subdomain, page } });
-	} else if (this.modulesData[id].notReady != 0) {
+	} else if (this.modulesData[id].state != "ready") {
+		// Not an admin: error.php does the setup, or waits for its end
+		if (this.session.user.role != "admin")
+			return;
 		event.preventDefault();
-		if (this.session._core_.info.setup.startsWith("progress"))
-			this.presentToast("The setup of this module is under progress. It should be ready shortly...");
-		else if (this.session._core_.info.setup == "done1") {
-			if (this.modulesData[id].notReady == 3)
-				this.presentToast("The module is being set up. Please wait...", "warning");
-			else {
-				if (!await this.imgDownload(id))
-					return;
-				this.presentToast("The setup for the module '" + this.modulesData[id].name + "' has started. You will be notified of completion.", "info", {}, true);
-				this.modulesData[id].notReady = 3;
-				this.refreshUI.next("refresh");
-				this.moduleReset_(id);
-			}
-		}
+		this.moduleSetup(id);
 	}
 }
 
+// First setup of a module, or again after a failure
+async moduleSetup(id) {
+	const card = this.modulesData[id];
+	if (card.state == "resetting")
+		this.presentToast("The module is being set up. Please wait...", "warning");
+	else if (this.setupUIProgress != 0)
+		this.presentToast("The setup of this module is under progress. It should be ready shortly...");
+	else {
+		if (!await this.imgDownload(id))
+			return;
+		this.presentToast("The setup for the module '" + card.name + "' has started. You will be notified of completion.", "info", {}, true);
+		this.moduleReset_(id);
+	}
+}
+
+// The end of the reset comes from the websocket (statusRefresh), the answer is only used if it is not connected
 async moduleReset_(id) {
 	const module = this.modulesData[id].module;
-	const data = { module };
-	const ret = await this.httpClient.post("/_app_/auth/module/reset", JSON.stringify(data), { headers:{ "content-type": "application/json" } }).toPromise();
-	this.consolelog(2, "Auth module-reset: ", ret);
-	if (this.modulesData[id].notReady == 0)
+	this.statusRefresh({ module, state:"start" });
+	let ret;
+	try {
+		ret = await this.httpClient.post("/_app_/auth/module/reset", JSON.stringify({ module }), { headers:{ "content-type": "application/json" } }).toPromise();
+	} catch (e) {
+		// A long reset exceeds the timeout of the proxies, it still runs
+		this.consolelog(1, "Auth module-reset: no answer", e);
 		return;
-	if (ret?.["status"] == "success")
-		this.statusRefresh({ module, state:"finish" });
-	else if (ret?.["status"] == "error") {
-		this.modulesData[id].notReady = 2;
-		this.presentToast("The setup of the module '" + this.modulesData[id].name + "' failed.", "error");
-		this.refreshUI.next("refresh");
 	}
+	this.consolelog(2, "Auth module-reset: ", ret);
+	if (this.resetUIModules.includes(module))
+		this.statusRefresh({ module, state:ret?.["status"] == "success" ? "finish" : "error" });
 }
 
 async moduleReset(id) {
@@ -324,7 +334,6 @@ async moduleReset(id) {
 			if (!await this.imgDownload(id))
 				return;
 			this.presentToast("The module '" + this.modulesData[id].name + "' is being resetted. You will be notified of completion.", "info", {}, true);
-			this.modulesData[id]["notReady"] = 1;
 			this.moduleReset_(id);
 		}
 }
@@ -592,7 +601,8 @@ async modulesDataPrepare() {
 		if (this.torrentDisabled() && this.modulesMeta[key]["category"] == "Torrent")
 			return;
 		value["enabled"] = modules[key]?.enabled ?? value["enabled"] ?? true;
-		value["notReady"] = modules[key]?.["setupDone"] !== true && value["setup"] === true && !this.demo ? 2 : 0;
+		// ready, setup (never set up, or failed: a click sets it up) or resetting
+		value["state"] = this.resetUIModules.includes(key) ? "resetting" : value["resetAllowed"] === true && modules[key]?.["setupDone"] !== true && !this.demo ? "setup" : "ready";
 		value["permissions"] = modules[key]?.permissions ?? value["permissions"];
 		value["noSuspend"] = modules[key]?.noSuspend === true;
 		if (this.session.user.role == "user" && !(value["permissions"].includes("public") || value["permissions"].includes("user")))
@@ -634,26 +644,21 @@ async modulesDataPrepare() {
 		this.modulesData.push(value);
 	});
 	this.refreshUI.next("modules");
-	if (this.session.user.role == "admin" && this.session._core_.info.setup.startsWith("progress"))
-		this.setup2Start(false);
 }
 
-async setup2Start(start) {
-	if (start) {
-		const ret = await this.httpClient.get("/_app_/auth/modules/setup2", {headers:{"content-type": "application/json"}}).toPromise();
-		this.consolelog(2, "Auth setup2: ", ret);
-		this.session._core_.info.setup = "progress2";
-	}
-	appConnectToggle(true);
+async setup2Start() {
+	this.session._core_.info.setup = "progress2";
 	this.presentToast("First-time setup is under progress...", "warning");
-	this.setupUIDesc = "initialization";
+	// Until the first module starts
 	this.setupUIProgress = 1;
 	this.refreshUI.next("refresh");
+	const ret = await this.httpClient.get("/_app_/auth/modules/setup2", {headers:{"content-type": "application/json"}}).toPromise();
+	this.consolelog(2, "Auth setup2: ", ret);
 }
 
 // Display names of the modules being reset, for the banner
 resetUINames() {
-	return this.resetUIModules.map(m => this.modulesData[this.modulesDataFindId(m)].name).join(", ");
+	return this.resetUIModules.map(m => this.modulesData.find(data => data.module == m)?.name ?? m).join(", ");
 }
 
 modulesDataFindId(m) {
@@ -676,33 +681,41 @@ communicationReceive(st) {
 		this.communicationEvent.next({ msg:"communication", data:data });
 }
 
+// Status of the resets, from reset.sh or from the first-time setup (with its progress), through better-auth
 async statusRefresh(data) {
-	if (!this.modulesData.length)
-		return;
-	if (data.progress)
+	if (data.state === "running") {
+		// Sent at each connection: what runs now. A reset ended while disconnected: its result is in modules/data
+		const ended = this.resetUIModules.some(m => !data.modules.includes(m)) || (this.setupUIProgress != 0 && !data.progress);
+		this.resetUIModules = data.modules;
 		this.setupUIProgress = data.progress;
-	if (data.module === "_setup_" && data.state === "finish") {
+		this.modulesData.forEach(card => { if (data.modules.includes(card.module)) card.state = "resetting"; });
+		if (ended)
+			await this.modulesDataPrepare();
+	} else if (data.module === "_setup_") {
 		this.setupUIProgress = 0;
-		this.setupUIDesc = "";
-		this.modulesData.forEach((data) => { data["notReady"] = 0; });
-		this.presentToast("First-time setup is now complete!", "success", { timeout:0 });
-	} else if (data.module && data.state === "start") {
-		if (this.session._core_.info.setup.startsWith("progress")) {
-			this.setupUIDesc = "module: " + data.module;
-			this.modulesData[this.modulesDataFindId(data.module)]["notReady"] = 1;
-		} else {
-			// Reset of a single module: 3 so that a click on it doesn't start another reset
-			if (!this.resetUIModules.includes(data.module))
-				this.resetUIModules.push(data.module);
-			this.modulesData[this.modulesDataFindId(data.module)]["notReady"] = 3;
+		if (data.state === "finish") {
+			this.session._core_.info.setup = "done2";
+			this.presentToast("First-time setup is now complete!", "success", { timeOut:0 });
+		} else
+			this.presentToast("The first-time setup failed.", "error");
+		await this.modulesDataPrepare();
+	} else if ([ "start", "finish", "error" ].includes(data.state)) {
+		// Not in the list: hidden to this user
+		const card = this.modulesData.find(card => card.module == data.module);
+		this.resetUIModules = this.resetUIModules.filter(m => m !== data.module);
+		if (data.state === "start")
+			this.resetUIModules.push(data.module);
+		if (data.progress)
+			this.setupUIProgress = data.progress;
+		if (card) {
+			const wasResetting = card.state === "resetting";
+			card.state = data.state === "start" ? "resetting" : data.state === "finish" ? "ready" : "setup";
+			// Told once: the end can come from the websocket and from the answer of the request
+			if (data.state === "finish" && wasResetting && this.setupUIProgress == 0)
+				this.presentToast("The module '" + card.name + "' is now ready.", "success");
+			else if (data.state === "error" && wasResetting)
+				this.presentToast("The setup of the module '" + card.name + "' failed.", "error");
 		}
-	} else if (data.module && data.state === "error") {
-		this.resetUIModules = this.resetUIModules.filter(m => m !== data.module);
-	} else if (data.module && data.state === "finish") {
-		this.resetUIModules = this.resetUIModules.filter(m => m !== data.module);
-		this.modulesData[this.modulesDataFindId(data.module)]["notReady"] = 0;
-		if (!this.session._core_.info.setup.startsWith("progress"))
-			this.presentToast("The module '" + this.modulesData[this.modulesDataFindId(data.module)].name + "' is now ready.", "success");
 	}
 	this.refreshUI.next("refresh");
 }
