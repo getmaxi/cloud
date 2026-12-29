@@ -164,6 +164,14 @@ build() {
 	else
 		echo "Nothing to update for login"
 	fi
+	# Clean-up in case the disk is not cleaned
+	echo "{}" > ${ROOTFS}/disk/admin/modules/_config_/_core_.json
+	echo "{}" > ${ROOTFS}/disk/admin/modules/_config_/_modules_.json
+	rm -rf ${ROOTFS}/disk/admin/modules/apache2
+	rm -rf ${ROOTFS}/disk/admin/modules/docker
+	rm -f ${ROOTFS}/disk/admin/modules/letsencrypt/*.pem
+	rm -f ${ROOTFS}/disk/admin/modules/betterauth/secret.txt ${ROOTFS}/disk/admin/modules/betterauth/jwk-pub.pem ${ROOTFS}/disk/admin/modules/betterauth/app.sock
+	chroot ${ROOTFS} sqlite3 /disk/admin/modules/betterauth/database.sqlite "DELETE FROM jwks; VACUUM;"
 	rm -rf ${ROOTFS}/home/admin.default
 	cp -a ${ROOTFS}/disk/admin ${ROOTFS}/home/admin.default
 	sync
