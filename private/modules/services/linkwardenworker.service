@@ -17,6 +17,8 @@ WorkingDirectory=/usr/local/modules/linkwarden/apps/worker
 EnvironmentFile=/disk/admin/modules/linkwarden/env
 ExecStart=/usr/local/bin/node /usr/local/modules/linkwarden/node_modules/.bin/tsx index.ts
 SuccessExitStatus=143
+# Its browser may stay after it: killed at once
+KillMode=mixed
 
 [Install]
 WantedBy=multi-user.target
