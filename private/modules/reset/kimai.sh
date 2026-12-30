@@ -27,6 +27,8 @@ EOF2
 rm -rf $D
 mkdir -p $D/var
 [ -d $M/var.bak ] && cp -a $M/var.bak/. $D/var/
+# Compiled at the installation, before var was a link: its relative paths to vendor/ are wrong here
+rm -rf $D/var/cache/prod
 DBVERSION=$(mysql --defaults-file=/disk/admin/modules/mysql/conf.txt -N -e "SELECT VERSION()" | cut -d- -f1)
 cat > $D/env.local << EOF2
 APP_ENV=prod
