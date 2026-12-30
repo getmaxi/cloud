@@ -119,6 +119,12 @@
 			"planebeat",
 			"planespace",
 			"planelive"
-		]
+		],
+		"container": {
+			"id": 43,
+			"ram": 2048,
+			"storage": 1024,
+			"run": "su admin -s /bin/sh -c 'cd /usr/local/modules/plane/api; export PYTHONDONTWRITEBYTECODE=1 MALLOC_ARENA_MAX=2; [ -f /disk/admin/modules/plane/env ] && set -a && . /disk/admin/modules/plane/env && set +a; exec /usr/local/modules/plane/api/venv/bin/gunicorn -w 1 -k uvicorn.workers.UvicornWorker plane.asgi:application --bind 0.0.0.0:8209 --max-requests 1200 --max-requests-jitter 1000' & su admin -s /bin/sh -c 'cd /usr/local/modules/plane/api; export PYTHONDONTWRITEBYTECODE=1 MALLOC_ARENA_MAX=2; [ -f /disk/admin/modules/plane/env ] && set -a && . /disk/admin/modules/plane/env && set +a; exec /usr/local/modules/plane/api/venv/bin/celery -A plane worker -l warning --concurrency 1' & su admin -s /bin/sh -c 'cd /usr/local/modules/plane/api; export PYTHONDONTWRITEBYTECODE=1 MALLOC_ARENA_MAX=2; [ -f /disk/admin/modules/plane/env ] && set -a && . /disk/admin/modules/plane/env && set +a; exec /usr/local/modules/plane/api/venv/bin/celery -A plane beat -l warning -s /disk/admin/modules/plane/celerybeat-schedule' & su admin -s /bin/sh -c 'cd /usr/local/modules/plane/space; export NODE_ENV=production HOST=0.0.0.0 PORT=8210; exec /usr/local/modules/plane/space/node_modules/.bin/react-router-serve ./build/server/index.js' & su admin -s /bin/sh -c 'cd /usr/local/modules/plane/live; export NODE_ENV=production PORT=8211; [ -f /disk/admin/modules/plane/env.live ] && set -a && . /disk/admin/modules/plane/env.live && set +a; exec /usr/local/bin/node .'"
+		}
 	}
 }
