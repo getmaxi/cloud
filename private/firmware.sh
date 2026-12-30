@@ -106,6 +106,9 @@ build() {
 	rm -rf ${ROOTFS}/usr/local/modules/_core_/reset
 	cp -a ${PP}/private/modules/reset ${ROOTFS}/usr/local/modules/_core_/
 	cp ${PP}/private/modules/services/* ${ROOTFS}/etc/systemd/system/
+	cp ${PP}/rootfs/usr/local/modules/_core_/*.* ${ROOTFS}/usr/local/modules/_core_/
+	cp ${PP}/rootfs/usr/local/modules/_core_/ai/*.* ${ROOTFS}/usr/local/modules/_core_/ai/
+	cp ${PP}/rootfs/usr/local/modules/apache2/pages/*.* ${ROOTFS}/usr/local/modules/apache2/pages/
 	if [ ! -f ${ROOTFS}/usr/local/modules/_core_/app -o $(find ${PP}/app -type f -printf '%T@ %p\n' | sort -n | tail -1 | cut -d " " -f2-) -nt ${ROOTFS}/usr/local/modules/_core_/app ]; then
 		rm -rf ${ROOTFS}/home/ai/app
 		cp -a ${PP}/app ${ROOTFS}/home/ai/
