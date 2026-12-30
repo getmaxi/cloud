@@ -10,7 +10,6 @@ private/password-*
 private/notes/
 rootfs/usr/local/modules/frp/token.txt
 rootfs/usr/local/modules/_core_/reset/
-rootfs/usr/local/modules/_core_/version.txt
 client/.angular/
 client/node_modules/
 client/web/
