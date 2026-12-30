@@ -58,7 +58,7 @@ patchInitramfs() {
 	mkdir -p /tmp/initramfs/usr/lib/modules/$KERNEL/kernel/fs/overlayfs
 	xzcat /tmp/2/lib/modules/$KERNEL/kernel/fs/squashfs/squashfs.ko.xz > /tmp/initramfs/usr/lib/modules/$KERNEL/kernel/fs/squashfs/squashfs.ko
 	xzcat /tmp/2/lib/modules/$KERNEL/kernel/fs/overlayfs/overlay.ko.xz > /tmp/initramfs/usr/lib/modules/$KERNEL/kernel/fs/overlayfs/overlay.ko
-	patch -p1 < ${PP}/initramfs.patch
+	patch -p1 < ${PP}/patch/initramfs.patch
 	find . | cpio -o -H newc > /tmp/initramfs_
 	cd ${PP}
 	rm -rf /tmp/initramfs
