@@ -59,14 +59,12 @@ static void *createConfig(apr_pool_t *p, server_rec *s) {
 		apr_pool_cleanup_register(p, confVH, cleanup, apr_pool_cleanup_null);
 		return confVH;
 	} else {
-		configS *confS = apr_pcalloc(p, sizeof(configS));
-		memset(confS, 0, sizeof(configS));
-		return confS;
+		return apr_pcalloc(p, sizeof(configVH));
 	}
 }
 
 static void *mergeConfig(apr_pool_t *p, void *basev, void *addv) {
-	configS *confS = (configS *)basev;
+	configVH *confS = (configVH *)basev;
 	configVH *confVH = (configVH *)addv;
 	confVH->cloudname = confS->cloudname;
 	confVH->jwkPem = confS->jwkPem;
@@ -95,7 +93,7 @@ char *getJwkPemContent(const char *arg) {
 
 static const char *cloudNameSet(cmd_parms *cmd, void *mconfig, const char *arg) {
 	server_rec *s = cmd->server;
-	configS *confS = (configS *)ap_get_module_config(s->module_config, &app_module);
+	configVH *confS = (configVH *)ap_get_module_config(s->module_config, &app_module);
 	confS->cloudname = arg;
 	PRINTF("APP: Cloud name %s", arg);
 	return NULL;
@@ -103,7 +101,7 @@ static const char *cloudNameSet(cmd_parms *cmd, void *mconfig, const char *arg) 
 
 static const char *moduleJwkPemFileSet(cmd_parms *cmd, void *mconfig, const char *arg) {
 	server_rec *s = cmd->server;
-	configS *confS = (configS *)ap_get_module_config(s->module_config, &app_module);
+	configVH *confS = (configVH *)ap_get_module_config(s->module_config, &app_module);
 	confS->jwkPem = getJwkPemContent(arg);
 	PRINTF("APP: Jwt %s", arg);
 	return NULL;
@@ -119,7 +117,7 @@ static const char *moduleNameSet(cmd_parms *cmd, void *mconfig, const char *arg)
 
 static const char *autoLoginSet(cmd_parms *cmd, void *mconfig, const char *arg) {
 	server_rec *s = cmd->server;
-	configS *confS = (configS *)ap_get_module_config(s->module_config, &app_module);
+	configVH *confS = (configVH *)ap_get_module_config(s->module_config, &app_module);
 	confS->autologin = strcmp(arg, "on") == 0 ? 1 : 0;
 	PRINTF("APP: AutoLogin: %s", arg);
 	return NULL;
@@ -290,6 +288,8 @@ static int statsCounter(request_rec *r) {
 #ifdef STATS
 	server_rec *s = r->server;
 	configVH *confVH = (configVH *)ap_get_module_config(s->module_config, &app_module);
+	if (!confVH->shm_hits)
+		return DECLINED;
 	int *global_hits = apr_shm_baseaddr_get(confVH->shm_hits);
 	time_t *global_lasttime = apr_shm_baseaddr_get(confVH->shm_lasttime);
 	apr_proc_mutex_lock(confVH->mutex);

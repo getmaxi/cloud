@@ -105,10 +105,17 @@ static apr_status_t html_filter(ap_filter_t *f, apr_bucket_brigade *bb) {
 	if (!ctx)
 		return ap_pass_brigade(f->next, bb);
 	//PRINTFc("APP: Html %lu %d", (long unsigned int)ctx, ctx->processedHtml);
+	// Html only: every address of a PHP app is /index.php, a script of it with "<html" inside would be broken
+	if (f->r->content_type && !ap_strcasestr(f->r->content_type, "html"))
+		return ap_pass_brigade(f->next, bb);
 	if (ctx->processedHtml || authorization2(f->r, "admin", 1) != AUTHZ_GRANTED)
 		return ap_pass_brigade(f->next, bb);
 	// The headers may leave before the html to modify arrives: Apache recomputes the length or sends chunks
 	apr_table_unset(f->r->headers_out, "Content-Length");
+	// The placeholder expires: the browser must not keep this page
+	apr_table_unset(f->r->headers_out, "ETag");
+	apr_table_unset(f->r->headers_out, "Last-Modified");
+	apr_table_setn(f->r->headers_out, "Cache-Control", "no-store");
 	if (ctx->saved_bb == NULL)
 		ctx->saved_bb = apr_brigade_create(f->r->pool, f->c->bucket_alloc);
 	APR_BRIGADE_CONCAT(ctx->saved_bb, bb);
@@ -283,7 +290,7 @@ int STRCMP(const char *a, const char *b) {
 static void insert_filter(request_rec *r) {
 	server_rec *s = r->server;
 	configVH *confVH = (configVH *)ap_get_module_config(s->module_config, &app_module);
-	if (confVH->autologin == 0)
+	if (confVH->autologin == 0 || !confVH->name)
 		return;
 	//PRINTFr("APP: Filtering? %s %s %s", r->hostname, r->uri, confVH->name);
 	filter_ctx *ctx = NULL;
@@ -297,6 +304,9 @@ static void insert_filter(request_rec *r) {
 		if (c == 0 && strcmp(r->uri, html[i][1]) == 0) {
 			if (!ctx)
 				ctx = apr_pcalloc(r->pool, sizeof(filter_ctx));
+			// Never a 304: the page kept by the browser has an expired placeholder
+			apr_table_unset(r->headers_in, "If-None-Match");
+			apr_table_unset(r->headers_in, "If-Modified-Since");
 			ctx->foundHtml = i;
 			ctx->processedHtml = 0;
 			//PRINTFr("APP: Output, inserting html for %s %s %s", r->hostname, r->uri, confVH->name);
