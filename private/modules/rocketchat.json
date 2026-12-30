@@ -31,8 +31,7 @@
 		"container": {
 			"id": 26,
 			"ram": 1280,
-			"storage": 1024,
-			"run": "mkdir -p /disk/admin/modules/rocketchat && chown admin: /disk/admin/modules/rocketchat; su admin -s /bin/sh -c 'cd /disk/admin/modules/rocketchat; [ -f /disk/admin/modules/rocketchat/env ] && set -a && . /disk/admin/modules/rocketchat/env && set +a; exec /usr/local/bin/node /usr/local/modules/rocketchat/main.js'"
+			"storage": 1024
 		},
 		"dependencies": [
 			"mongodb"

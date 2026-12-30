@@ -56,8 +56,7 @@
 		"container": {
 			"id": 33,
 			"ram": 2304,
-			"storage": 1024,
-			"run": "su admin -s /bin/sh -c 'cd /usr/local/modules/dograh; [ -f /disk/admin/modules/dograh/env ] && set -a && . /disk/admin/modules/dograh/env && set +a; exec /usr/local/modules/dograh/venv/bin/uvicorn api.app:app --host 0.0.0.0 --port 8393 --workers 1' & su admin -s /bin/sh -c 'cd /usr/local/modules/dograh; [ -f /disk/admin/modules/dograh/env ] && set -a && . /disk/admin/modules/dograh/env && set +a; exec /usr/local/modules/dograh/venv/bin/python -m arq api.tasks.arq.WorkerSettings' & su admin -s /bin/sh -c 'cd /usr/local/modules/dograh; [ -f /disk/admin/modules/dograh/env ] && set -a && . /disk/admin/modules/dograh/env && set +a; exec /usr/local/modules/dograh/venv/bin/python -m api.services.campaign.campaign_orchestrator' & su admin -s /bin/sh -c 'cd /usr/local/modules/dograh/ui; export NODE_ENV=production; [ -f /disk/admin/modules/dograh/env ] && set -a && . /disk/admin/modules/dograh/env && set +a; (for I in $(seq 240); do curl -s -o /dev/null http://127.0.0.1:8393/api/v1/health && exit 0; sleep 1; done; exit 1); exec /usr/local/bin/node node_modules/next/dist/bin/next start -H 0.0.0.0 -p 8394'"
+			"storage": 1024
 		},
 		"dependencies": [
 			"postgresql",

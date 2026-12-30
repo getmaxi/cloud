@@ -25,14 +25,14 @@
 		"NVIDIA NIM"
 	],
 	"default": {
+		"addConfigBegin": "# Listening on 127.0.0.1, ollama answers 403 to any Host other than localhost\n\tProxyPreserveHost Off",
 		"cmds": [
 			"/usr/local/modules2/ollama/ollama"
 		],
 		"container": {
 			"id": 15,
 			"ram": 1024,
-			"storage": 1024,
-			"run": "OLLAMA_HOST=0.0.0.0:11434 /usr/local/modules/ollama/bin/ollama serve"
+			"storage": 1024
 		},
 		"enabled": true,
 		"localPort": 9514,

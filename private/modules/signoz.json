@@ -55,8 +55,7 @@
 		"container": {
 			"id": 27,
 			"ram": 512,
-			"storage": 1024,
-			"run": "mkdir -p /disk/admin/modules/signoz && chown admin: /disk/admin/modules/signoz; su admin -s /bin/sh -c 'cd /disk/admin/modules/signoz; exec /usr/local/modules/signoz/bin/signoz server --config /disk/admin/modules/signoz/config.yaml'"
+			"storage": 1024
 		},
 		"dependencies": [
 			"postgresql"

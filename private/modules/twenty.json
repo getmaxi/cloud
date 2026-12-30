@@ -32,8 +32,7 @@
 		"container": {
 			"id": 39,
 			"ram": 2048,
-			"storage": 1024,
-			"run": "su admin -s /bin/sh -c 'cd /usr/local/modules/twenty/packages/twenty-server; [ -f /disk/admin/modules/twenty/env ] && set -a && . /disk/admin/modules/twenty/env && set +a; exec /usr/local/bin/node dist/main' & su admin -s /bin/sh -c 'cd /usr/local/modules/twenty/packages/twenty-server; [ -f /disk/admin/modules/twenty/env ] && set -a && . /disk/admin/modules/twenty/env && set +a; exec /usr/local/bin/node dist/queue-worker/queue-worker'"
+			"storage": 1024
 		},
 		"dependencies": [
 			"postgresql",

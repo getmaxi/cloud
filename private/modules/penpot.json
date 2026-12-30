@@ -57,8 +57,7 @@
 		"container": {
 			"id": 23,
 			"ram": 1024,
-			"storage": 1024,
-			"run": "su admin -s /bin/sh -c 'cd /usr/local/modules/penpot/backend; export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-arm64 MALLOC_ARENA_MAX=2; [ -f /disk/admin/modules/penpot/env ] && set -a && . /disk/admin/modules/penpot/env && set +a; exec /bin/bash run.sh'"
+			"storage": 1024
 		},
 		"dependencies": [
 			"postgresql",

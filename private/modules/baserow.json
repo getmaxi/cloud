@@ -53,8 +53,7 @@
 		"container": {
 			"id": 34,
 			"ram": 2560,
-			"storage": 1024,
-			"run": "su admin -s /bin/sh -c 'cd /usr/local/modules/baserow/backend; [ -f /disk/admin/modules/baserow/env ] && set -a && . /disk/admin/modules/baserow/env && set +a; exec /usr/local/modules/baserow/backend/.venv/bin/gunicorn --workers=1 --worker-tmp-dir /dev/shm --log-file=- --capture-output --forwarded-allow-ips=127.0.0.1 -b 0.0.0.0:8390 -k uvicorn.workers.UvicornWorker baserow.config.asgi:application' & su admin -s /bin/sh -c 'cd /usr/local/modules/baserow/backend; [ -f /disk/admin/modules/baserow/env ] && set -a && . /disk/admin/modules/baserow/env && set +a; exec /usr/local/modules/baserow/backend/.venv/bin/celery -A baserow worker -l WARNING --concurrency 1 -Q celery,export,automation_workflow,chat_run -n default-worker@baserow' & su admin -s /bin/sh -c 'cd /usr/local/modules/baserow/backend; [ -f /disk/admin/modules/baserow/env ] && set -a && . /disk/admin/modules/baserow/env && set +a; exec /usr/local/modules/baserow/backend/.venv/bin/celery -A baserow beat --pidfile= -l WARNING -S redbeat.RedBeatScheduler' & su admin -s /bin/sh -c 'cd /usr/local/modules/baserow/web-frontend; export HOST=0.0.0.0 PORT=8391; [ -f /disk/admin/modules/baserow/env ] && set -a && . /disk/admin/modules/baserow/env && set +a; (for I in $(seq 240); do curl -s -o /dev/null http://127.0.0.1:8390/api/_health/ && exit 0; sleep 1; done; exit 1); exec /usr/local/bin/node --import ./env-remap.mjs .output/server/index.mjs'"
+			"storage": 1024
 		},
 		"dependencies": [
 			"postgresql",

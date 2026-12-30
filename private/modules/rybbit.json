@@ -53,8 +53,7 @@
 		"container": {
 			"id": 41,
 			"ram": 1024,
-			"storage": 1024,
-			"run": "su admin -s /bin/sh -c 'cd /usr/local/modules/rybbit/server; export PORT=8381; [ -f /disk/admin/modules/rybbit/env ] && set -a && . /disk/admin/modules/rybbit/env && set +a; exec /usr/local/bin/node dist/index.js' & su admin -s /bin/sh -c 'cd /usr/local/modules/rybbit/client/.next/standalone/client; export PORT=8382 HOSTNAME=0.0.0.0; [ -f /disk/admin/modules/rybbit/env ] && set -a && . /disk/admin/modules/rybbit/env && set +a; (trap \"exit 0\" TERM; for I in $(seq 240); do curl -s -o /dev/null http://127.0.0.1:8381/api/health && exit 0; sleep 1; done; exit 1); exec /usr/local/bin/node server.js'"
+			"storage": 1024
 		},
 		"dependencies": [
 			"clickhouse",

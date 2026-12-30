@@ -55,8 +55,7 @@
 		"container": {
 			"id": 13,
 			"ram": 1536,
-			"storage": 1024,
-			"run": "mkdir -p /disk/admin/modules/metabase && chown admin: /disk/admin/modules/metabase; su admin -s /bin/sh -c 'cd /disk/admin/modules/metabase; [ -f /disk/admin/modules/metabase/env ] && set -a && . /disk/admin/modules/metabase/env && set +a; exec /usr/bin/java -Xmx768m -jar /usr/local/modules/metabase/metabase.jar'"
+			"storage": 1024
 		},
 		"dependencies": [
 			"mysql"
