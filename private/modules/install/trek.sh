@@ -21,6 +21,9 @@ rm -rf node_modules client
 npm ci --workspace=server --omit=dev || exit 1
 rm -rf server/public
 mv client.dist server/public
+# Its login page always from the server, not from the browser: the automatic login is added to it
+sed -i 's#denylist:\[/^\\/api/#denylist:[/^\\/login/,/^\\/api/#' server/public/sw.js
+grep -q 'denylist:\[/^\\/login/' server/public/sw.js || exit 1
 rm -rf $DIR
 mkdir -p $DIR
 rsync -a --exclude .git $B/ $DIR/
