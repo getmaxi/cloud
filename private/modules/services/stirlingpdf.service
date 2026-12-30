@@ -15,7 +15,8 @@ StandardOutput=inherit
 StandardError=inherit
 RestartSec=5s
 User=admin
-ExecStart=/usr/lib/jvm/java-25-openjdk-arm64/bin/java -jar /usr/local/modules/stirlingpdf/Stirling-PDF.jar
+# C1 compiler only: halves the start (73 s to 36 s in gVisor on 1 vCPU)
+ExecStart=/usr/lib/jvm/java-25-openjdk-arm64/bin/java -XX:TieredStopAtLevel=1 -jar /usr/local/modules/stirlingpdf/Stirling-PDF.jar
 WorkingDirectory=/disk/admin/modules/stirlingpdf
 Environment=DISABLE_ADDITIONAL_FEATURES=true
 Environment=ENDPOINTS_GROUPSTOREMOVE=LibreOffice,OCR
