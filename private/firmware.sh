@@ -67,7 +67,7 @@ VERSION=`jq -r .version ${PP}/private/modules/_core_.json`
 mkdir -p ${IMG}
 if [ $FULL = 2 ]; then
 	rm -f ${IMG}/maxi-full-arm64-$VERSION.img
-else
+elif [ $FULL = 0 ]; then
 	rm -f ${IMG}/maxi-arm64-$VERSION.img
 fi
 mkdir -p ${DOWNLOADS}
@@ -175,7 +175,6 @@ build() {
 	chroot ${ROOTFS} sqlite3 /disk/admin/modules/betterauth/database.sqlite "DELETE FROM jwks; VACUUM;"
 	rm -rf ${ROOTFS}/home/admin.default
 	cp -a ${ROOTFS}/disk/admin ${ROOTFS}/home/admin.default
-	sync
 	umount ${ROOTFS}
 	umount ${DISK}* || umount ${DISK}*
 }
@@ -192,14 +191,11 @@ create_os() {
 	fi
 	LIST=""
 	if [ $FULL != 2 ]; then
-		for MODULEJSON in `ls ${PP}/private/modules | grep .json`; do
-			if jq -e '.default.separateSquashfs' "${PP}/private/modules/${MODULEJSON}" 2>&1 > /dev/null; then
-				LIST="$LIST ${MODULEJSON%.json}"
-			fi
-		done
+		LIST=`jq -r 'to_entries[] | select(.value | has("separateSquashfs")) | .key' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesdefault.json`
 	fi
 	for MODULE in ${LIST}; do
-		echo usr/local/modules/${MODULE} >> /tmp/squashfs-exclude.txt
+		# Its folder stays, empty: without it Apache2 refuses the first visit before error.php can mount the image
+		printf 'usr/local/modules/%s/*\nusr/local/modules/%s/.*\n' ${MODULE} ${MODULE} >> /tmp/squashfs-exclude.txt
 	done
 	sed -i -e 's|#LABEL=rootfs  /disk|LABEL=rootfs  /disk|' ${ROOTFS}/etc/fstab
 	echo "######## WARNING ########"
@@ -213,7 +209,7 @@ create_os() {
 	DATEFINISHS=`date +%s`
 	DELTAS=$((DATEFINISHS - DATESTARTS))
 	echo "Squashfs done in $((DELTAS / 60))m $((DELTAS % 60))s"
-	sync
+	cd ${PP}
 	umount ${ROOTFS}
 	umount ${DISK}* || umount ${DISK}*
 }
@@ -221,6 +217,7 @@ create_os() {
 create_modules() {
 	mount ${DISK}2 ${ROOTFS}
 	DATESTARTS=`date +%s`
+	LIST=`jq -r 'to_entries[] | select(.value | has("separateSquashfs")) | .key' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesdefault.json`
 	for MODULE in ${LIST}; do
 		NAME=${MODULE}-$(jq -r --arg m ${MODULE} '.[$m].version' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesmeta.json)
 		#Remove older versions of modules images
@@ -237,8 +234,7 @@ create_modules() {
 	done
 	DATEFINISHS=`date +%s`
 	DELTAS=$((DATEFINISHS - DATESTARTS))
-	echo "Squashfses of modules done in $((DELTAS / 60))m $((DELTAS % 60))s"
-	sync
+	echo "Squashfs files of modules done in $((DELTAS / 60))m $((DELTAS % 60))s"
 	umount ${ROOTFS}
 	umount ${DISK}* || umount ${DISK}*
 }
@@ -273,7 +269,6 @@ EOF
 	fatlabel ${LOSETUP}p1 bootfs
 	mkfs.ext4 -m 0.5 -E lazy_itable_init=0,lazy_journal_init=0 ${LOSETUP}p2
 	e2label ${LOSETUP}p2 rootfs
-	sync
 	umount ${LOSETUP}* || umount ${LOSETUP}*
 	mount ${LOSETUP}p1 ${ROOTBOOT}
 	unzip -q -d ${ROOTBOOT}/ ${IMG}/partition1.zip
@@ -296,25 +291,27 @@ EOF
 	mount ${LOSETUP}p2 ${ROOTLOOP}
 	mkdir -p ${ROOTLOOP}/fs/upper/ ${ROOTLOOP}/fs/lower/ ${ROOTLOOP}/fs/overlay/ ${ROOTLOOP}/fs/work/ ${ROOTLOOP}/fs/img/
 	if [ $FULL = 2 ]; then
-		mkdir -p /tmp/_mnt_os
-		mount -o loop,offset=138412032 ${IMG}/maxi-arm64-${VERSION}.img /tmp/_mnt_os
+		mkdir -p /tmp/_mnt_img
+		mount -o loop,offset=138412032 ${IMG}/maxi-arm64-${VERSION}.img /tmp/_mnt_img
 		echo "Copying _os_"
-		dd if=/tmp/_mnt_os/fs/img/_os_-${VERSION}.img of=${ROOTLOOP}/fs/img/_os_-${VERSION}.img bs=16M oflag=direct,sync
-		umount /tmp/_mnt_os
-		rmdir /tmp/_mnt_os
+		dd if=/tmp/_mnt_img/fs/img/_os_-${VERSION}.img of=${ROOTLOOP}/fs/img/_os_-${VERSION}.img bs=16M oflag=direct,sync
+		mount -o loop /tmp/_mnt_img/fs/img/_os_-${VERSION}.img ${ROOTFS}
+		LIST=`jq -r 'to_entries[] | select(.value | has("separateSquashfs")) | .key' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesdefault.json`
 		if [ $QUICK = 1 ]; then
-			LIST=`ls ${DOWNLOADS}/limesurvey*.img ${DOWNLOADS}/openwebui*.img ${DOWNLOADS}/searxng*.img ${DOWNLOADS}/stirlingpdf*.img`
-		else
-			LIST="`ls ${DOWNLOADS}/*.img`"
+			LIST="limesurvey openwebui searxng stirlingpdf"
 		fi
-		for F in $LIST; do
-			echo "Copying ${F}"
-			dd if=${F} of=${ROOTLOOP}/fs/img/`basename ${F}` bs=16M oflag=direct,sync
+echo $LIST
+		for MODULE in ${LIST}; do
+			NAME=${MODULE}-$(jq -r --arg m ${MODULE} '.[$m].version' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesmeta.json)
+			echo "Copying ${NAME}"
+			dd if=${DOWNLOADS}/${NAME}.img of=${ROOTLOOP}/fs/img/${NAME}.img bs=16M oflag=direct,sync
 		done;
+		umount ${ROOTFS}
+		umount  /tmp/_mnt_img
+		rmdir /tmp/_mnt_img
 	else
 		create_os
 	fi
-	sync
 	umount ${ROOTBOOT}
 	umount ${ROOTLOOP}
 	umount ${LOSETUP}* || umount ${LOSETUP}*
