@@ -58,6 +58,12 @@
 			]
 		},
 		"config": true,
+		"container": {
+			"id": 32,
+			"ram": 1536,
+			"storage": 1024,
+			"run": "su admin -s /bin/sh -c 'cd /disk/admin/modules/atlascmms; [ -f /disk/admin/modules/atlascmms/env ] && set -a && . /disk/admin/modules/atlascmms/env && set +a; exec /usr/lib/jvm/java-21-openjdk-arm64/bin/java -Xmx768m -jar /usr/local/modules/atlascmms/app.jar'"
+		},
 		"dependencies": [
 			"postgresql",
 			"minio",
