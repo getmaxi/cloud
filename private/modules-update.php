@@ -209,7 +209,6 @@ if (!is_dir(__DIR__ . "/../build"))
 	mkdir(__DIR__ . "/../build");
 file_put_contents(__DIR__ . "/../build/README-modules.md", $modulesMarkdownHeader . implode("\n", $modulesMarkdown) . $modulesMarkdownFooter);
 store(__DIR__ . "/../build/modulessearch.json", $modulesSearch);
-system("cp " . __DIR__ . "/modules/reset/* " . __DIR__ . "/../rootfs/usr/local/modules/_core_/reset/");
 sort($errorMsg);	
 printf("%s\n", trim(implode("", $errorMsg)));
 ?>
