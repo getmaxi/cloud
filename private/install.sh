@@ -407,6 +407,8 @@ chown -R www-data:admin /usr/local/modules/limesurvey/tmp
 chown -R admin:www-data /usr/local/modules/twofauth/
 chown -R admin:admin /usr/local/modules/lobechat/.next/cache /usr/local/modules/lobechat/.next/server
 chown -R admin:admin /usr/local/modules/openwebui/lib/python3.11/site-packages/open_webui/static/
+# Home Assistant installs the library of an integration (Hue, Cast, HomeKit...) when it is added
+chown -R admin:admin /usr/local/modules/homeassistant/bin /usr/local/modules/homeassistant/lib
 mv /var/lib/mysql /disk/admin/modules
 chown mysql:mysql /disk/admin/modules/mysql
 ln -sf /disk/admin/modules/mysql /var/lib/mysql
