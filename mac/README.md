@@ -11,7 +11,7 @@ Think Netflix for Cloud & AI apps: **mAxI.cloud** is a curated catalog of **300+
 
 - `prepare.sh`: run it on a Linux machine. This needs to be Linux because it formats an empty ext4 disk. It compiles on a Mac through ssh and creates `build/img/maxi-macos.zip`, which contains `MaxiCloud.app`. It also writes the version of the app (`Info.plist`) and the sha256 of this zip in `maxi-cloud.rb`.
 - `build.sh`: the part run on the Mac by `prepare.sh`, with the Command Line Tools only.
-- `maxi-cloud.rb`: the Homebrew file (cask). For each release of the app, increase the version in `Info.plist`, run `prepare.sh`, upload the zip to `https://downloads.maxi.cloud/releases/mac/<version of the app>/`, then copy this file to `Casks/` of `getmaxi/homebrew-tap`. The zip must not change after that: Homebrew checks its sha256.
+- `maxi-cloud.rb`: the Homebrew file (cask). For each release of the app, increase the version in `Info.plist`, run `prepare.sh`, upload the zip to `https://downloads.maxi.cloud/mac/<version of the app>/`, then copy this file to `Casks/` of `getmaxi/homebrew-tap`. The zip must not change after that: Homebrew checks its sha256.
 
 With Homebrew: `brew install --cask getmaxi/tap/maxi-cloud`. It also adds the command `maxi-cloud` to the terminal. `brew uninstall --zap --cask maxi-cloud` deletes your data too.
 

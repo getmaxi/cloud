@@ -75,5 +75,5 @@ echo "Updating the Homebrew file"
 echo "################################"
 APPVERSION=`grep -A1 CFBundleShortVersionString Info.plist | sed -n 's/.*<string>\(.*\)<.*/\1/p'`
 SHA256=`sha256sum ${OUT} | cut -d ' ' -f 1`
-sed -i -e "s/^  version \".*\"/  version \"${APPVERSION}\"/" -e "s/^  sha256 \".*\"/  sha256 \"${SHA256}\"/" maxi-cloud.rb
-grep -E "^  (version|sha256) " maxi-cloud.rb
+sed -i -e "s/^\tversion \".*\"/\tversion \"${APPVERSION}\"/" -e "s/^\tsha256 \".*\"/\tsha256 \"${SHA256}\"/" maxi-cloud.rb
+grep -P "^\t(version|sha256) " maxi-cloud.rb

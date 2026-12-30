@@ -3,10 +3,10 @@ cask "maxi-cloud" do
 	version "1.0"
 	sha256 "2317f8475328c10ce4be0db61a1df0591d04ffc00743b666237d7efad668fe6d"
 
-	url "https://downloads.maxi.cloud/mac/#{version}/maxi-macos.zip"
+	url "https://downloads.maxi.cloud/mac/#{version}/maxi-macos-#{version}.zip"
 	name "mAxI.cloud"
-	desc "Personal cloud and AI platform in a virtual machine"
-	homepage "https://maxi.cloud/"
+	desc "Your cloud, your AI, your sovereignty 🚀"
+	homepage "https://maxi.cloud"
 
 	depends_on arch: :arm64
 	depends_on macos: :ventura
