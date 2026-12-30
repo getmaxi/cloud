@@ -217,7 +217,11 @@ cleanBuild() {
 beep() {
 	if [ ! -f /tmp/nobuzzer ]; then
 		if [ -d /sys/module/dongle ]; then
+			if [ "$1" = "loud" ]; then
 				echo 1 > /sys/devices/platform/dongle/buzzer
+			else
+				echo 10000 > /sys/devices/platform/dongle/buzzerClick
+			fi
 		else
 			PWM=/sys/bus/platform/devices/1f00098000.pwm/pwm
 			if [ ! -d $PWM ]; then
@@ -228,8 +232,13 @@ beep() {
 			[ -d "$PWM" ] || return
 			if [ ! -d $PWM/pwm0 ]; then
 				echo 0 > $PWM/export
+			fi
+			if [ "$1" = "loud" ]; then
 				echo 322580 > $PWM/pwm0/period
 				echo 161290 > $PWM/pwm0/duty_cycle
+			else
+				echo 75000 > $PWM/pwm0/period
+				echo 37500 > $PWM/pwm0/duty_cycle
 			fi
 			echo 1 > $PWM/pwm0/enable
 			sleep 0.1
@@ -447,6 +456,9 @@ fi
 swapoff $SWAPFILE
 rm -f $SWAPFILE
 
+beep "loud"
+beep "loud"
+beep "loud"
 echo "################################"
 echo "Install: Finish"
 echo "Install: `date`"
