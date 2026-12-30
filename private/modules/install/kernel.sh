@@ -33,4 +33,4 @@ dtparam=pciex1=1
 dtparam=nvme
 EOF
 
-$(dirname "$0")/../../kernel-4k-patched.sh
+/home/ai/kernel/kernel-4k-patched.sh
