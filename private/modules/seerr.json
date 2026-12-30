@@ -51,6 +51,12 @@
 			"^/login$"
 		],
 		"config": true,
+		"container": {
+			"id": 42,
+			"ram": 1024,
+			"storage": 1024,
+			"run": "su admin -s /bin/sh -c 'cd /usr/local/modules/seerr; export NODE_ENV=production HOST=0.0.0.0 PORT=8234 CONFIG_DIRECTORY=/disk/admin/modules/seerr; exec /usr/local/bin/node dist/index.js'"
+		},
 		"dependencies": [
 			"jellyfin",
 			"radarr",
