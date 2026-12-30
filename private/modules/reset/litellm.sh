@@ -33,6 +33,7 @@ cat > /disk/admin/modules/litellm/config.yaml << EOF
 general_settings:
 EOF
 
+# max_idle_connection_lifetime: woken from its checkpoint, its connections are closed and the login failed on them
 cat > /disk/admin/modules/litellm/env << EOF
 LITELLM_MASTER_KEY=sk-${KEY}
 UI_USERNAME=${CLOUDNAME}
@@ -42,7 +43,7 @@ ROOT_REDIRECT_URL=/ui
 PYTHONPATH=/usr/local/modules/litellm/lib/python3.12/site-packages
 PATH=/usr/local/modules/litellm/bin:/usr/bin:/bin
 DISABLE_SCHEMA_UPDATE=true
-DATABASE_URL=postgresql://litellmuser:${DBPASSP}@localhost:5432/litellmdb?sslmode=disable
+DATABASE_URL="postgresql://litellmuser:${DBPASSP}@localhost:5432/litellmdb?sslmode=disable&max_idle_connection_lifetime=1"
 STORE_MODEL_IN_DB=True
 TELEMETRY=False
 LITELLM_MODE=PRODUCTION
