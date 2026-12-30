@@ -71,6 +71,11 @@
 			{
 				"type": "http",
 				"port": 8151,
+				"path": "/api/health"
+			},
+			{
+				"type": "http",
+				"port": 8151,
 				"path": "/"
 			}
 		],
