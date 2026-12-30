@@ -16,6 +16,9 @@ User=admin
 WorkingDirectory=/usr/local/modules/activepieces
 EnvironmentFile=/disk/admin/modules/activepieces/env
 ExecStart=/usr/local/bin/node --enable-source-maps packages/server/api/dist/src/bootstrap.js
+# While it installs its pieces after a wake, it ignores the stop for 90 s, then counts as failed: killed, all is in its database
+KillSignal=SIGKILL
+SuccessExitStatus=SIGKILL
 
 [Install]
 WantedBy=multi-user.target
