@@ -60,6 +60,12 @@ hostRoot() {
 	[ "$ENGINE" = "gvisor" ] && [ -z "$CLOUD" ] && [ "$MODULE" != "_os_" ]
 }
 
+# App container of scenario server without /dev/kvm (-u): run by the host beside the gVisor _os_ of its cloud, with the /disk
+# of that _os_. Its root (images + storage.ext4), its network and its IP are its own
+cloudApp() {
+	[ "$ENGINE" = "gvisor" ] && [ -n "$CLOUD" ] && [ "$MODULE" != "_os_" ]
+}
+
 # IP: 10.<CLOUD_ID / 256>.<CLOUD_ID % 256>.<container.id> (.1 for _os_, 2...254 for modules)
 cloudNet() {
 	if [ -n "$CLOUD" ]; then
@@ -309,13 +315,24 @@ gvisorConfig() {
 			namespaces: [ { type: "pid" }, { type: "ipc" }, { type: "uts" }, { type: "mount" }, { type: "network", path: $netns } ]
 		}
 	}' > "$DIR/config.json"
-	# App on the root of the host: its own /tmp and /run, the /disk of the host (data written by its reset, _config_...)
-	if hostRoot; then
-		jq '.linux.namespaces |= map(select(.type != "network")) | .mounts += [
+	# App: its own /tmp and /run, the /disk of its OS (data written by its reset, _config_...)
+	# The name of its OS, the one /etc/hosts knows: metabase refuses to start when its own name has no address
+	if hostRoot || cloudApp; then
+		DISK=/disk
+		NAME=$(hostname)
+		if cloudApp; then
+			DISK=/var/virtualization/cloud/$CLOUD/mnt/storage
+			NAME=maxi
+		fi
+		jq --arg host "$NAME" --arg disk "$DISK" '.hostname = $host | .mounts += [
 			{ destination: "/tmp", type: "tmpfs", source: "tmpfs", options: ["nosuid", "nodev"] },
 			{ destination: "/run", type: "tmpfs", source: "tmpfs", options: ["nosuid", "nodev", "mode=755"] },
-			{ destination: "/disk", type: "bind", source: "/disk", options: ["rbind", "rw"] }
+			{ destination: "/disk", type: "bind", source: $disk, options: ["rbind", "rw"] }
 		]' "$DIR/config.json" > "$DIR/config.json.new" && mv "$DIR/config.json.new" "$DIR/config.json"
+	fi
+	# Scenario hardware: no namespace, the network of the host itself
+	if hostRoot; then
+		jq '.linux.namespaces |= map(select(.type != "network"))' "$DIR/config.json" > "$DIR/config.json.new" && mv "$DIR/config.json.new" "$DIR/config.json"
 	fi
 	[ "$MODULE" = "_os_" ] || return
 	# The _os_ container: root, setuid for sudo, storage on /disk
@@ -414,6 +431,8 @@ gvisor() {
 			fi
 			;;
 		down)
+			# The apps of a cloud use the /disk of its _os_: none can outlive it (crash, poweroff from inside)
+			[ "$MODULE" = "_os_" ] && systemctl stop "fc-$CLOUD-*" 2>/dev/null
 			"$RUNSC" --root /run/runsc delete --force "$CID" 2>/dev/null
 			umount "$DIR/mnt/rootfs" 2>/dev/null
 			for M in "$DIR"/mnt/*; do
@@ -480,6 +499,10 @@ motor() {
 			[ -f "$I" ] || { echo "No image $I"; exit 1; }
 		done
 		echo "$IMAGES" > "$DIR/images.txt"
+	fi
+	if cloudApp && ! systemctl -q is-active "fc-$CLOUD"; then
+		echo "The _os_ container of $CLOUD is not running"
+		exit 1
 	fi
 	# What a crash or a reboot left behind, then network, then engine
 	$ENGINE down
