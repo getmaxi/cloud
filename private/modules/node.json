@@ -5,7 +5,6 @@
 	"category": "Developer",
 	"version": "v24.22.3",
 	"installMethod": "download",
-	"web": false,
 	"database": "",
 	"github": "nodejs/node",
 	"description": "A JavaScript runtime for backend services, command-line applications, and web development.",

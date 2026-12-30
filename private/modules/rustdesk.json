@@ -6,7 +6,6 @@
 	"version": "1.1.16",
 	"installMethod": "download",
 	"ready": false,
-	"web": false,
 	"database": "SQLite",
 	"github": "rustdesk/rustdesk-server",
 	"description": "Remote desktop (TeamViewer alternative).",

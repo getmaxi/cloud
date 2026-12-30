@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "4.9.1",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "",
 	"description": "A terminal multiplexer that keeps shell sessions running after disconnect and splits them into windows.",

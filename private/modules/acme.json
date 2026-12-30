@@ -5,7 +5,6 @@
 	"category": "Server",
 	"version": "3.1.7",
 	"installMethod": "download",
-	"web": false,
 	"database": "",
 	"github": "acmesh-official/acme.sh",
 	"description": "A lightweight command-line ACME client for automated SSL/TLS certificate issuance and renewal.",

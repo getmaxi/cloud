@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "3.4.1",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "htop-dev/htop",
 	"description": "An interactive process viewer showing CPU, memory and processes in real time.",

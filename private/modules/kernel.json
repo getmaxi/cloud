@@ -5,7 +5,6 @@
 	"category": "Server",
 	"version": "6.18.50",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "torvalds/linux",
 	"description": "The core Linux operating system software for hardware control, processes, and device drivers.",

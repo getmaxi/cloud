@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "1.22",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "rofl0r/ncdu",
 	"description": "An interactive terminal disk usage analyzer for locating large files and directories.",

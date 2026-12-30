@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "0.18.0",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "restic/restic",
 	"description": "An encrypted backup tool with deduplication, snapshots, and support for local and remote storage.",

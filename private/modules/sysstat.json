@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "12.7.5",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "sysstat/sysstat",
 	"description": "A Linux performance monitoring suite for CPU, memory, disk, and network activity statistics.",

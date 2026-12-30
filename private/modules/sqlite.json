@@ -5,7 +5,6 @@
 	"category": "Database",
 	"version": "3.46.1",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "sqlite/sqlite",
 	"description": "A self-contained SQL database engine for embedded applications and local data storage.",

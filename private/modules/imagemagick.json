@@ -5,7 +5,6 @@
 	"category": "Media",
 	"version": "7.1.1.43",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "ImageMagick/ImageMagick",
 	"description": "An image processing suite for resizing, editing, converting, and composing graphics.",

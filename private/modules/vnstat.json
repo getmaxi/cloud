@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "2.13",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "vergoh/vnstat",
 	"description": "A console network traffic monitor that keeps hourly, daily and monthly bandwidth statistics per interface.",

@@ -5,7 +5,6 @@
 	"category": "Developer",
 	"version": "120",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "WebAssembly/binaryen",
 	"description": "A compiler toolchain for optimizing, generating, and transforming WebAssembly modules.",

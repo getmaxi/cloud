@@ -5,7 +5,6 @@
 	"category": "Media",
 	"version": "2025.11.12",
 	"installMethod": "download",
-	"web": false,
 	"database": "",
 	"github": "yt-dlp/yt-dlp",
 	"description": "A command-line downloader for videos, audio, and playlists from YouTube and other websites.",

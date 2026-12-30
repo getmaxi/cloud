@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "7.4",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "smartmontools/smartmontools",
 	"description": "S.M.A.R.T. tools to monitor the health and lifetime of SSDs, NVMe and hard drives.",

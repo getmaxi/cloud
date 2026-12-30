@@ -5,7 +5,6 @@
 	"category": "Server",
 	"version": "29.0.0",
 	"installMethod": "apt-source",
-	"web": false,
 	"database": "SQLite",
 	"github": "docker/compose",
 	"description": "A container platform for packaging, deploying, and running isolated applications and services.",

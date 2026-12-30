@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "7.5.2",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "",
 	"description": "A converter between DOS/Windows and Unix text file line endings and encodings.",

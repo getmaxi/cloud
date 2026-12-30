@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "7.95",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "",
 	"description": "A command-line networking utility for testing TCP/UDP connections and sending data between hosts.",

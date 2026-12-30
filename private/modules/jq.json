@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "1.7.1",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "jqlang/jq",
 	"description": "A command-line processor for filtering, querying, and transforming JSON data.",

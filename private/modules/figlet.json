@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "2.2.5",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "cmatsuoka/figlet",
 	"description": "A program that renders text as large ASCII-art letters for banners and terminal headers.",

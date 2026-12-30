@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "0.3",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "cacalabs/toilet",
 	"description": "A FIGlet-compatible text banner generator with colors, filters and Unicode fonts.",

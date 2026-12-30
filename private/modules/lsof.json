@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "4.99.4",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "lsof-org/lsof",
 	"description": "A tool that lists open files, sockets and ports along with the processes holding them.",

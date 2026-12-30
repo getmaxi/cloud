@@ -5,7 +5,6 @@
 	"category": "Developer",
 	"version": "v1.8.0",
 	"installMethod": "download",
-	"web": false,
 	"database": "",
 	"github": "projectdiscovery/katana",
 	"description": "A web crawling engine for discovering URLs, endpoints, and linked website content.",

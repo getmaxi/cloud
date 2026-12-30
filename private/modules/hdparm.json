@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "9.65",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "",
 	"description": "A tool to query and tune disk parameters and benchmark storage read speed.",

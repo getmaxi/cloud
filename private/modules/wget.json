@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "1.25.0",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "mirror/wget",
 	"description": "A command-line downloader for retrieving web pages, files, and remote resources over HTTP or FTP.",

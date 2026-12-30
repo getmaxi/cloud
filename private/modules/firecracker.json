@@ -5,7 +5,6 @@
 	"category": "Server",
 	"version": "v1.19.0",
 	"installMethod": "download",
-	"web": false,
 	"database": "",
 	"github": "firecracker-microvm/firecracker",
 	"description": "A lightweight microVM runtime for securely isolated workloads and serverless applications.",

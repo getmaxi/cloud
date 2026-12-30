@@ -5,7 +5,6 @@
 	"category": "Server",
 	"version": "v1.35.0+k3s1",
 	"installMethod": "download",
-	"web": false,
 	"database": "",
 	"github": "k3s-io/k3s",
 	"description": "A lightweight Kubernetes distribution for deploying containers on resource-constrained servers and devices.",

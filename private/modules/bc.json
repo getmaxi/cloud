@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "1.07.1",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "",
 	"description": "An arbitrary-precision calculator language for shell scripts and the terminal.",

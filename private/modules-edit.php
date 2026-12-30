@@ -25,6 +25,8 @@ foreach ($files as $file) {
 	$module["aiProxy"] = isset($module["default"]["aiProxy"]);
 	$module["reverseProxy"] = isset($module["default"]["reverseProxy"]) ? "1" : "";
 	$module["services"] = implode(",", $module["default"]["services"] ?? array());
+	$module["ready"] = $module["ready"] ?? true == true;
+	$module["web"] = $module["web"] ?? false == true;
 	$modulesDefault[$module["module"]] = $module["default"];
 	unset($module["default"]);
 	if (count($csv) == 0) {
@@ -34,7 +36,7 @@ foreach ($files as $file) {
 		array_push($csv, implode(";", $names));
 	}
 	if (count($module) != $nbCol) {
-		printf("\nProblem %s doesn't have the right number of columns (%d)\n", $file, $nbCol);
+		printf("\nProblem %s doesn't have the right number of columns (%d vs. %d)\n", $file, $nbCol, count($module));
 		exit;
 	}
 	array_push($csv, implode(";", array_values($module)));

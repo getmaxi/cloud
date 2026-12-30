@@ -5,7 +5,6 @@
 	"category": "Database",
 	"version": "17",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "postgres/postgres",
 	"description": "An extensible relational database server for SQL queries, structured data, and transactions.",

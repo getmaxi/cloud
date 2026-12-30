@@ -153,7 +153,7 @@ foreach ($files as $file) {
 		$modulesDefault[$name]["resetAllowed"] = true;
 	if ($noContainer && isset($modulesDefault[$name]["services"]) && isset($modulesDefault[$name]["container"]))
 		unset($modulesDefault[$name]["container"]);
-	if ($module["web"] == true)
+	if ($module["web"] ?? false == true)
 		$modulesDefault[$name]["web"] = true;
 	foreach($module["keywords"] as $k)
 		$modulesKeywords[$k] =  "";
@@ -161,7 +161,7 @@ foreach ($files as $file) {
 	unset($modulesMeta[$name]["default"]);
 	$modulesTranslationTitle[$module["title"]] = "";
 	$modulesTranslationDescription[$module["description"]] = "";
-	$modulesMarkdown[$count] = "|" . implode("|", array($module["github"] != "" ? ("[" . $module["name"] . "](https://github.com/" . $module["github"] . ")") : $module["name"], $module["title"], $module["description"], "" . number_format(intval($github["stargazers_count"] ?? 0) / 1000, 1) . "k", $module["web"] ? "web" : "terminal", $module["category"])) . "|";
+	$modulesMarkdown[$count] = "|" . implode("|", array($module["github"] != "" ? ("[" . $module["name"] . "](https://github.com/" . $module["github"] . ")") : $module["name"], $module["title"], $module["description"], "" . number_format(intval($github["stargazers_count"] ?? 0) / 1000, 1) . "k", ($module["web"] ?? false == true) ? "web" : "terminal", $module["category"])) . "|";
 	$modulesMarkdown[$count] = str_replace("0.0k", "", $modulesMarkdown[$count]);
 	$modulesSearch[$name] = "";
 	foreach(["name", "title", "github", "description", "keywords"] as $n)

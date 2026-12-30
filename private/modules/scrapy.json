@@ -5,7 +5,6 @@
 	"category": "Developer",
 	"version": "2.20.0",
 	"installMethod": "pip",
-	"web": false,
 	"database": "",
 	"github": "scrapy/scrapy",
 	"description": "A fast web crawling and scraping framework for extracting structured data from websites with Python spiders.",

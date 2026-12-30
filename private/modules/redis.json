@@ -5,7 +5,6 @@
 	"category": "Database",
 	"version": "6.2.0",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "redis/redis",
 	"description": "An in-memory data store for application caching, queues, and fast key-value access.",

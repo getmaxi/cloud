@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "3.4.1",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "RsyncProject/rsync",
 	"description": "A fast incremental file transfer tool for syncing and backing up files locally or over SSH.",

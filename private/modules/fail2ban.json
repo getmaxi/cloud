@@ -5,7 +5,6 @@
 	"category": "Server",
 	"version": "1.1.0",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "fail2ban/fail2ban",
 	"description": "A server protection service against repeated failed logins and malicious IP addresses.",

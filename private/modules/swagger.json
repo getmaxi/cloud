@@ -5,7 +5,6 @@
 	"category": "Developer",
 	"version": "3.0.86",
 	"installMethod": "download",
-	"web": false,
 	"database": "",
 	"github": "swagger-api/swagger-codegen",
 	"description": "An OpenAPI code generation tool for producing API clients, server stubs, and reference documentation.",

@@ -5,7 +5,6 @@
 	"category": "Developer",
 	"version": "",
 	"installMethod": "download",
-	"web": false,
 	"database": "",
 	"github": "",
 	"description": "A low-level tool for reading and writing physical memory addresses to debug hardware registers.",

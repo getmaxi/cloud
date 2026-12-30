@@ -5,7 +5,6 @@
 	"category": "Server",
 	"version": "974d9ebc",
 	"installMethod": "download",
-	"web": false,
 	"database": "",
 	"github": "janisadhi/Server_Performance_Stats",
 	"description": "A lightweight Linux script for live CPU, memory, disk, and server performance statistics.",

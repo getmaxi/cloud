@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "4.1.1",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "fukuchi/libqrencode",
 	"description": "A command-line encoder that generates QR codes as PNG, SVG or text in the terminal.",

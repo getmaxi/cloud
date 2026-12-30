@@ -5,7 +5,6 @@
 	"category": "Database",
 	"version": "8.2.1",
 	"installMethod": "apt-source",
-	"web": false,
 	"database": "",
 	"github": "mongodb/mongo",
 	"description": "A document-oriented NoSQL database for storing and querying flexible JSON-like records.",

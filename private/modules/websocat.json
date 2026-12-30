@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "v1.14.2",
 	"installMethod": "download",
-	"web": false,
 	"database": "",
 	"github": "vi/websocat",
 	"description": "A command-line WebSocket client for connecting to endpoints and relaying socket data.",

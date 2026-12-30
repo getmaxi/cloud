@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "7.95",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "nmap/nmap",
 	"description": "A network discovery and security scanner for identifying hosts, services, and open ports.",

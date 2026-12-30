@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "10.2.0",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "sharkdp/fd",
 	"description": "A fast command-line file and directory finder with intuitive search filters.",

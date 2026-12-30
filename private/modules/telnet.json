@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "2.6",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "",
 	"description": "A classic client for interactive text sessions and quick raw TCP port tests.",

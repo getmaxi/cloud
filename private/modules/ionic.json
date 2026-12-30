@@ -5,7 +5,6 @@
 	"category": "Developer",
 	"version": "7.2.1",
 	"installMethod": "npm",
-	"web": false,
 	"database": "",
 	"github": "ionic-team/ionic-framework",
 	"description": "A cross-platform interface toolkit for mobile applications and progressive web apps.",

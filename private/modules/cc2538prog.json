@@ -5,7 +5,6 @@
 	"category": "Developer",
 	"version": "aaa692e",
 	"installMethod": "clone",
-	"web": false,
 	"database": "",
 	"github": "1248/cc2538-prog",
 	"description": "A firmware programmer for flashing Texas Instruments CC2538 chips through their serial bootloader.",

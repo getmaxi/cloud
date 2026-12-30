@@ -5,7 +5,6 @@
 	"category": "Developer",
 	"version": "1.30",
 	"installMethod": "pip",
-	"web": false,
 	"database": "",
 	"github": "ned14/pcpp",
 	"description": "A C99 preprocessor written in pure Python, used to process C headers when building the cloud app.",

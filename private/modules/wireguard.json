@@ -5,7 +5,6 @@
 	"category": "Server",
 	"version": "1.0.20210914",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "WireGuard/wireguard-linux",
 	"description": "A modern encrypted VPN protocol and implementation for secure private network connections.",

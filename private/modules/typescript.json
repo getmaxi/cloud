@@ -5,7 +5,6 @@
 	"category": "Developer",
 	"version": "4.9.5",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "microsoft/TypeScript",
 	"description": "A statically typed JavaScript superset for developing maintainable web and server applications.",

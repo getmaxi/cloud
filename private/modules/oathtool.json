@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "2.6.12",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "",
 	"description": "A command-line tool to generate and validate HOTP and TOTP one-time passwords.",

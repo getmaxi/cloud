@@ -5,7 +5,6 @@
 	"category": "Server",
 	"version": "1.37.0",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "mirror/busybox",
 	"description": "A compact collection of essential Unix command-line utilities in a single executable.",

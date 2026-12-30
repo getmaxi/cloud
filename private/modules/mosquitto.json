@@ -5,7 +5,6 @@
 	"category": "Server",
 	"version": "2.0.21",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "eclipse-mosquitto/mosquitto",
 	"description": "A lightweight MQTT message broker for exchanging data between connected devices and services.",

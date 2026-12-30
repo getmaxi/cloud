@@ -5,7 +5,6 @@
 	"category": "Utils",
 	"version": "8.14.1",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "curl/curl",
 	"description": "A command-line HTTP and network client for transferring data, downloading files, and testing APIs.",

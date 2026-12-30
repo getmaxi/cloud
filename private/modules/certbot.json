@@ -5,7 +5,6 @@
 	"category": "Server",
 	"version": "4.0.0",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "certbot/certbot",
 	"description": "An automated certificate management client for enabling HTTPS with Let's Encrypt.",

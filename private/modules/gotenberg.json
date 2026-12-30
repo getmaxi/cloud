@@ -5,7 +5,6 @@
 	"category": "Developer",
 	"version": "v9.16.0",
 	"installMethod": "download",
-	"web": false,
 	"database": "",
 	"github": "gotenberg/gotenberg",
 	"description": "An API converting HTML, URLs and Markdown to PDF with Chromium, used by other apps to render documents such as invoices.",

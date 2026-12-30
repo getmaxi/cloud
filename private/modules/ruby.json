@@ -5,7 +5,6 @@
 	"category": "Developer",
 	"version": "3.3",
 	"installMethod": "apt",
-	"web": false,
 	"database": "",
 	"github": "ruby/ruby",
 	"description": "A dynamic, object-oriented programming language for scripting and web application development.",
