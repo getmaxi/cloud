@@ -14,6 +14,9 @@ cd $B
 # The port and address of the server are not settings
 sed -i 's/port: 3001, host: "0.0.0.0"/port: Number(process.env.PORT), host: "127.0.0.1"/' server/src/index.ts
 grep -q 'process.env.PORT' server/src/index.ts || exit 1
+# Its connections are closed when it wakes from its checkpoint: without this handler, the server exits
+sed -i '/database: new pg.Pool({/,/^  }),/s/^  }),/  }).on("error", (e) => console.error("postgresql: " + e.message)),/' server/src/lib/auth.ts
+grep -q '}).on("error"' server/src/lib/auth.ts || exit 1
 export NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=4096 CI=true
 pnpm install --frozen-lockfile || exit 1
 [ -d shared ] && (cd shared && pnpm run build)
