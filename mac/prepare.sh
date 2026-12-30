@@ -27,7 +27,7 @@ fi
 cd "`dirname "$0"`"
 PP=`pwd`
 TMP=/tmp/_maxi-compilation
-OUT=${PP}/../build/img/maxi-macos.zip
+OUT=${PP}/../build/img/maxi-macos-1.0.zip
 
 echo "################################"
 echo "Copying files"
@@ -69,3 +69,11 @@ rm -f ${OUT}
 $AS scp -q ${TARGET}:${TMP}/build/maxi-macos.zip ${OUT}
 echo "`basename ${OUT}`: `ls -lah ${OUT} | cut -d ' ' -f 5`"
 $AS scp -q ${OUT} ${TARGET}:/tmp
+
+echo "################################"
+echo "Updating the Homebrew file"
+echo "################################"
+APPVERSION=`grep -A1 CFBundleShortVersionString Info.plist | sed -n 's/.*<string>\(.*\)<.*/\1/p'`
+SHA256=`sha256sum ${OUT} | cut -d ' ' -f 1`
+sed -i -e "s/^  version \".*\"/  version \"${APPVERSION}\"/" -e "s/^  sha256 \".*\"/  sha256 \"${SHA256}\"/" maxi-cloud.rb
+grep -E "^  (version|sha256) " maxi-cloud.rb
