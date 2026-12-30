@@ -1,21 +1,6 @@
 disk/*
-# Build trees, sources and caches of the build (nothing at runtime uses /home/ai)
-home/ai/build
-home/ai/kernel
-home/ai/screenAvr
-home/ai/go
-home/ai/.bun
-home/ai/.bundle
-home/ai/.cache
-home/ai/.cargo
-home/ai/.config
-home/ai/.gradle
-home/ai/.hex
-home/ai/.local
-home/ai/.mix
-home/ai/.npm
-home/ai/.rustup
-home/ai/.yarn
+home/ai/*
+home/ai/.*
 home/gregoire
 etc/netplan/*.yaml
 root

@@ -184,8 +184,7 @@ create_os() {
 	mount ${DISK}2 ${ROOTFS}
 	grep -v -e '^#' -e '^$' ${PP}/private/squashfs-exclude.txt > /tmp/squashfs-exclude.txt
 	if [ $PRODUCTION = 1 ]; then
-		sed -i -e '/home\/ai/d' /tmp/squashfs-exclude.txt
-		echo "/home/ai" >> /tmp/squashfs-exclude.txt
+		:
 #		sed -i -e 's|ai:[^:]*:|ai:*:|' ${ROOTFS}/etc/shadow
 #		sed -i -e 's|ai:[^:]*:|ai:*:|' ${ROOTFS}/etc/shadow-
 	else
