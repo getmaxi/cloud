@@ -28,5 +28,6 @@ yarn --cwd apps/web workspace @calcom/web run build || exit 1
 rm -rf apps/web/.next/cache
 rm -rf $DIR
 mkdir -p $DIR
-rsync -a --exclude .git $B/ $DIR/
+# .yarn/cache: archives of the packages, already in node_modules
+rsync -a --exclude .git --exclude /.yarn/cache --exclude /docs --exclude /example-apps $B/ $DIR/
 [ -d $DIR/apps/web/.next ] || exit 1

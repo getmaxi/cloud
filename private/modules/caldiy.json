@@ -50,6 +50,12 @@
 			"^/auth/login$"
 		],
 		"config": true,
+		"container": {
+			"id": 35,
+			"ram": 1536,
+			"storage": 1024,
+			"run": "su admin -s /bin/sh -c 'cd /disk/admin/modules/caldiy/apps/web; [ -f /disk/admin/modules/caldiy/env ] && set -a && . /disk/admin/modules/caldiy/env && set +a; exec /usr/local/bin/node ../../node_modules/next/dist/bin/next start -H 0.0.0.0 -p 8392'"
+		},
 		"dependencies": [
 			"postgresql",
 			"postfix"
