@@ -1,7 +1,7 @@
 #!/bin/sh
 
 . "$(dirname "$0")/../../modules-install-helper.sh"
-PATCH="$(dirname "$0")/../../firecracker-gicv2.patch"
+PATCH="$(dirname "$0")/../../patch/firecracker-gicv2.patch"
 
 apt-get install -y flex bison bc git musl-tools libseccomp-dev
 
