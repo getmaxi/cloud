@@ -12,6 +12,9 @@ tar -xzf $FILE -C $B --strip-components=1 || exit 1
 cd $B
 cp install/package.json package.json
 npm install --omit=dev || exit 1
+# Its guard answers 503 to everybody above 100 ms of delay: always the case while it wakes on a Pi, and the page stays there
+sed -i 's/"eventLoopCheckEnabled": 1/"eventLoopCheckEnabled": 0/' $B/install/data/defaults.json
+grep -q '"eventLoopCheckEnabled": 0' $B/install/data/defaults.json || exit 1
 rm -rf $DIR
 mkdir -p $DIR
 rsync -a --exclude .git $B/ $DIR/
