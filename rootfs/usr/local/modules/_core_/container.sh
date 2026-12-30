@@ -457,9 +457,9 @@ motor() {
 		containerValue ram
 		MEM=$V
 		RUN=$(jq -r --arg m "$MODULE" '.[$m].container.run // empty' "$MODULES")
-		# App of scenario hardware: its own systemd units as natively (EnvironmentFile, User...), systemctl.py as PID 1
+		# App on gVisor, everywhere: its own systemd units as natively (EnvironmentFile, User...), systemctl.py as PID 1
 		# (logs in /var/log/journal/<unit>.service.log). container.run only for a module without services
-		if hostRoot; then
+		if [ "$ENGINE" = "gvisor" ]; then
 			SERVICES=$(jq -r --arg m "$MODULE" '.[$m].services // [] | join(" ")' "$MODULES")
 			[ -n "$SERVICES" ] && RUN="exec /usr/local/modules/gvisor/systemctl3.py init $SERVICES"
 		fi
