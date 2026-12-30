@@ -141,16 +141,20 @@ resetModule() {
 	fi
 }
 
-# Wait until the native http ports of the module answer (180 s at most) or one of its services failed
+# Wait until the native http ports of the module answer, on each path of its reverseProxy (180 s at most), or one of its
+# services failed. 404: no route yet for some apps while they start (nocodb), waited 30 s only, it is the normal answer of others
 portsWait() {
-	PORTS=$(jq -r --arg m "$NAME" '.[$m].reverseProxy // [] | map(select(.type == "http")) | .[].port' "$PP/web/assets/modulesdefault.json" | sort -u)
+	URLS=$(jq -r --arg m "$NAME" '.[$m].reverseProxy // [] | map(select(.type == "http")) | .[] | "\(.port)\(.path2 // .path)"' "$PP/web/assets/modulesdefault.json" | cut -d " " -f 1 | sort -u)
 	I=0
 	while [ $I -lt 180 ]; do
 		OK=1
-		for P in $PORTS; do
-			C=$(curl -s -o /dev/null -w "%{http_code}" --max-time 3 "http://localhost:$P/")
-			[ "$C" = 000 ] && C=$(curl -sk -o /dev/null -w "%{http_code}" --max-time 3 "https://localhost:$P/")
-			case "$C" in 000|502|503|504) OK=0;; esac
+		for U in $URLS; do
+			C=$(curl -s -o /dev/null -w "%{http_code}" --max-time 3 "http://localhost:$U")
+			[ "$C" = 000 ] && C=$(curl -sk -o /dev/null -w "%{http_code}" --max-time 3 "https://localhost:$U")
+			case "$C" in
+				000|502|503|504) OK=0;;
+				404) [ $I -lt 30 ] && OK=0;;
+			esac
 		done
 		for SV in $(jq -r --arg m "$NAME" '.[$m].services // [] | .[]' "$PP/web/assets/modulesdefault.json"); do
 			systemctl is-failed -q "$SV.service" && OK=1
