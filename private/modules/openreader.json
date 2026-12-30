@@ -51,6 +51,12 @@
 			"^/signin$"
 		],
 		"config": true,
+		"container": {
+			"id": 37,
+			"ram": 1024,
+			"storage": 1024,
+			"run": "su admin -s /bin/sh -c 'cd /usr/local/modules/openreader; [ -f /disk/admin/modules/openreader/env ] && set -a && . /disk/admin/modules/openreader/env && set +a; exec /usr/local/bin/node packages/bootstrap/src/cli.mjs -- /usr/local/bin/node .next/standalone/server.js'"
+		},
 		"dependencies": [
 			"minio"
 		],
