@@ -1,5 +1,5 @@
 import { mkdirSync, renameSync, writeFileSync } from "fs";
-import { adminPath, has, num, children, printArray, suspendable, suspendClosure, osContainerized, resetExists } from "./common";
+import { adminPath, has, num, children, printArray, dependencies, suspendable, suspendClosure, osContainerized, resetExists } from "./common";
 
 //Variables
 const apache2Path = adminPath + "apache2/";
@@ -92,6 +92,10 @@ function header(_core_): string {
 		"\tRequestHeader set \"X-Forwarded-Proto\" expr=%{REQUEST_SCHEME}",
 		"\tProxyVia On",
 		"\tProxyPass /_app_/auth/ http://localhost:8091/auth/",
+		// Chrome keeps 180 cookies for a domain, all its modules together: above, ours were removed and the user signed out
+		"\t<Location /_app_/auth/>",
+		"\t\tHeader edit Set-Cookie \"$\" \"; Priority=High\"",
+		"\t</Location>",
 		"\tAliasMatch /_app_/disabled.php /usr/local/modules/apache2/pages/disabled.php",
 		"\tAliasMatch /_app_/error.php /usr/local/modules/apache2/pages/error.php",
 		"\tAliasMatch /_app_/starting.php /usr/local/modules/apache2/pages/error.php",
@@ -129,7 +133,7 @@ function header(_core_): string {
 	].join("\n");
 }
 
-function macroModule(name: string, _core_, elModule, elModule2, grantLocal: boolean, elLocalRanges, fqdn: string[], wakeable: boolean): string {
+function macroModule(name: string, _core_, elModule, elModule2, grantLocal: boolean, elLocalRanges, fqdn: string[], wakeable: boolean, units: string[]): string {
 	const path = has(elModule, "path") ? elModule.path : "/usr/local/modules/" + name;
 	let m = "<Macro Macro_" + name + ">\n\tAppModuleName " + name + "\n\tUse Macro_Redirect " + name + "\n";
 	const elEnabled = has(elModule2, "enabled") ? elModule2.enabled : elModule.enabled;
@@ -179,6 +183,13 @@ function macroModule(name: string, _core_, elModule, elModule2, grantLocal: bool
 			// A page kept by the browser would be shown while the module sleeps, without asking Apache2
 			m += "\tHeader setifempty Cache-Control no-store \"expr=%{CONTENT_TYPE} =~ m#^text/html#\"\n";
 			m += "\tDocumentRoot " + path + "\n\t<Directory " + path + ">\n";
+			// Files outside of the image of the module (gone while it sleeps): the page would come at once and its first requests fail. The
+			// 503 of a stopped server instead, error.php wakes it and waits. This link of systemd exists while the unit runs
+			if (units.length > 0 && !(elModule.separateSquashfs === true && (path + "/").startsWith(root + "/"))) {
+				m += "\t\tRewriteEngine On\n";
+				m += units.map((unit) => "\t\tRewriteCond /run/systemd/units/invocation:" + unit + ".service !-l").join(" [OR]\n") + "\n";
+				m += "\t\tRewriteRule ^ - [E=APP_GRANTED:" + name + ",R=503,L]\n";
+			}
 			if (has(elModule, "addLineInDirectory"))
 				m += "\t\t" + elModule.addLineInDirectory + "\n";
 			if (has(elModule2, "addLineInDirectory"))
@@ -255,7 +266,10 @@ export function buildApache2Conf(_core_, modulesDefault, modules, fqdn: string[]
 			continue;
 		const elModule2 = modules?.[name];
 		const wakeable = suspendable(elModule) || suspendClosure(modulesDefault, name).some((dep) => suspendable(modulesDefault[dep]));
-		m += macroModule(name, _core_, elModule, elModule2, grantLocal, elLocalRanges, fqdn, wakeable);
+		// What a static page needs behind it: its servers, or those of its dependencies (elementweb: tuwunel)
+		const servers = children(elModule.reverseProxy).length == 0 || elModule.suspendNever === true ? [] : suspendable(elModule) ? [name] : dependencies(elModule).filter((dep) => suspendable(modulesDefault[dep]));
+		const units = servers.flatMap((n) => has(modulesDefault[n], "container") ? ["fc-" + n] : children(modulesDefault[n].services));
+		m += macroModule(name, _core_, elModule, elModule2, grantLocal, elLocalRanges, fqdn, wakeable, units);
 
 		const localPort = num(elModule.localPort);
 		p += "Listen " + localPort + "\n";
@@ -263,14 +277,15 @@ export function buildApache2Conf(_core_, modulesDefault, modules, fqdn: string[]
 		m += "<VirtualHost *:80>\n" + fillServer(1, name, elModule, elModule2, fqdn) + "\tUse Macro_" + name + "\n</VirtualHost>\n";
 		m += "<IfModule mod_ssl.c>\n\t<VirtualHost *:443>\n" + fillServer(2, name, elModule, elModule2, fqdn);
 		m += "\t\tUse Macro_" + name + "\n\t\tUse Macro_SSL\n\t</VirtualHost>\n</IfModule>\n";
-		// internalPort: {port, path, addConfig}, plain site on 127.0.0.1 only (PHP by mod_php), for the box's own processes
+		// internalPort: {port, path, addConfig}, plain site on 127.0.0.1 (PHP by mod_php), for the box's own processes
 		// AppModuleName is required: mod_app (autologin filter) crashes the child on a vhost without a name
 		const internal = elModule.internalPort;
 		if (has(internal, "port") && has(internal, "path")) {
 			const internalPort = num(internal.port);
-			p += "Listen 127.0.0.1:" + internalPort + "\n";
-			m += "<VirtualHost 127.0.0.1:" + internalPort + ">\n\tAppModuleName " + name + "\n\tDocumentRoot " + internal.path + "\n\t<Directory " + internal.path + ">\n";
-			m += "\t\tOptions -Indexes\n\t\tRequire local\n\t</Directory>\n";
+			// And on the address of docker0, for the apps in Docker (agentzero); freebind: Docker may start after Apache2, or never
+			p += "Listen 127.0.0.1:" + internalPort + "\nListen 172.17.0.1:" + internalPort + " options=freebind\n";
+			m += "<VirtualHost 127.0.0.1:" + internalPort + " 172.17.0.1:" + internalPort + ">\n\tAppModuleName " + name + "\n\tDocumentRoot " + internal.path + "\n\t<Directory " + internal.path + ">\n";
+			m += "\t\tOptions -Indexes\n\t\tRequire local\n\t\tRequire ip 172.17.0.0/16\n\t</Directory>\n";
 			if (has(internal, "addConfig"))
 				m += "\t" + internal.addConfig + "\n";
 			// error_log() of its PHP pages (mylog of the AI proxy) goes to the ErrorLog, kept in the same file as the requests
