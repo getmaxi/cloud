@@ -165,7 +165,7 @@ Prompt
 ################################
 */
 // $prompt of the backends: a text, or the messages of an OpenAI chat request ([["role" => ..., "content" => ...], ...]).
-// Returns [system texts, messages user/assistant with text content]
+// Returns [system texts, messages user/assistant with text content and "images" (data: or https: urls) when there are some]
 function promptMessages($prompt) {
 	if (!is_array($prompt))
 		return [[], [["role" => "user", "content" => (string)$prompt]]];
@@ -173,14 +173,21 @@ function promptMessages($prompt) {
 	$messages = [];
 	foreach ($prompt as $message) {
 		$content = $message["content"] ?? "";
-		// Content parts: only the text ones
-		if (is_array($content))
-			$content = implode("\n", array_map(fn($part) => is_array($part) ? (string)($part["text"] ?? "") : (string)$part, $content));
+		// Content parts: the texts together, the pictures apart
+		$images = [];
+		if (is_array($content)) {
+			foreach ($content as $part) {
+				$url = is_array($part) && ($part["type"] ?? "") === "image_url" ? ($part["image_url"]["url"] ?? $part["image_url"] ?? "") : "";
+				if (is_string($url) && $url !== "")
+					$images[] = $url;
+			}
+			$content = implode("\n", array_filter(array_map(fn($part) => is_array($part) ? (string)($part["text"] ?? "") : (string)$part, $content), "strlen"));
+		}
 		$role = $message["role"] ?? "user";
 		if ($role == "system" || $role == "developer")
 			$system[] = (string)$content;
 		else
-			$messages[] = ["role" => $role == "assistant" ? "assistant" : "user", "content" => (string)$content];
+			$messages[] = ["role" => $role == "assistant" ? "assistant" : "user", "content" => (string)$content] + ($images ? ["images" => $images] : []);
 	}
 	if (!$messages)
 		$messages[] = ["role" => "user", "content" => ""];
@@ -192,6 +199,31 @@ function promptText($messages) {
 	if (count($messages) == 1 && $messages[0]["role"] == "user")
 		return $messages[0]["content"];
 	return implode("\n\n", array_map(fn($message) => ($message["role"] == "assistant" ? "Assistant: " : "User: ") . $message["content"], $messages));
+}
+
+// Content of a message in the format of the API of $backend: its text, or a list of parts when it has pictures
+function promptContent($text, $images, $backend) {
+	if (!$images)
+		return $text;
+	$parts = [];
+	foreach ($images as $url) {
+		if ($backend === "openai")
+			$parts[] = ["type" => "input_image", "image_url" => $url];
+		else if ($backend !== "anthropic")
+			$parts[] = ["type" => "image_url", "image_url" => ["url" => $url]];
+		else if (preg_match("#^data:(image/[a-z+.-]+);base64,#", $url, $match))
+			$parts[] = ["type" => "image", "source" => ["type" => "base64", "media_type" => $match[1], "data" => substr($url, strlen($match[0]))]];
+		else
+			$parts[] = ["type" => "image", "source" => ["type" => "url", "url" => $url]];
+	}
+	if ($text !== "")
+		$parts[] = ["type" => $backend === "openai" ? "input_text" : "text", "text" => $text];
+	return $parts;
+}
+
+// Pictures of a conversation, for the CLIs
+function promptImages($messages) {
+	return array_merge(...array_map(fn($message) => $message["images"] ?? [], $messages));
 }
 
 /*
@@ -229,6 +261,13 @@ function claudeRun($prompt, $modelType, $schema = null, $onEvent = null) {
 		[$system, $messages] = promptMessages($prompt);
 		if ($system)
 			array_push($command, "--append-system-prompt", implode("\n\n", $system));
+		// Pictures: only the JSON input takes them
+		$data = promptText($messages);
+		$images = promptImages($messages);
+		if ($images) {
+			array_push($command, "--input-format", "stream-json");
+			$data = json_encode(["type" => "user", "message" => ["role" => "user", "content" => promptContent($data, $images, "anthropic")]], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
+		}
 		$deltaType = $schema !== null ? "input_json_delta" : "text_delta";
 		$deltaKey = $schema !== null ? "partial_json" : "text";
 		$descriptors = [0 => ["pipe", "r"], 1 => ["pipe", "w"], 2 => ["pipe", "w"]];
@@ -236,7 +275,6 @@ function claudeRun($prompt, $modelType, $schema = null, $onEvent = null) {
 		if (!is_resource($process))
 			throw new RuntimeException("Failed to start Claude");
 		// Claude reads the whole prompt before writing anything, so a blocking write cannot deadlock
-		$data = promptText($messages);
 		while ($data !== "") {
 			$n = fwrite($pipes[0], $data);
 			if ($n === false || $n === 0)
@@ -477,6 +515,8 @@ function codexRun($prompt, $modelType, $schema = null, $onEvent = null) {
 								["type" => "text", "text" => promptText($messages)]
 							]
 						];
+						foreach (promptImages($messages) as $url)
+							$turn["input"][] = ["type" => "image", "url" => $url];
 						if ($schema !== null)
 							$turn["outputSchema"] = $schema;
 						rpc($pipes[0], [
@@ -584,6 +624,7 @@ function apiRun($backend, $prompt, $modelType, $schema = null, $onEvent = null) 
 	$maxTokens = null;
 	$effort = "medium";
 	[$system, $messages] = promptMessages($prompt);
+	$messages = array_map(fn($message) => ["role" => $message["role"], "content" => promptContent($message["content"], $message["images"] ?? [], $backend)], $messages);
 	if ($backend === "anthropic") {
 		$url .= "/messages";
 		$headers = ["x-api-key: " . $key, "anthropic-version: 2026-10-21"];
