@@ -23,4 +23,7 @@ rsync -a --exclude .git $B/ $DIR/
 cp -a $B/server/lute.min.js $B/server/vditor $DIR/dist/
 # The web app is looked for in server/public
 ln -sfn ../dist/public $DIR/server/public
+# Its login page always from the server, not from the browser: the automatic login is added to it
+sed -i 's#denylist:\[/^\\/api#denylist:[/^\\/signin/,/^\\/api#' $DIR/dist/public/sw.js
+grep -q 'denylist:\[/^\\/signin/' $DIR/dist/public/sw.js || exit 1
 [ -d $DIR/dist ] || exit 1
