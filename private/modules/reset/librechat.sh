@@ -43,7 +43,6 @@ interface:
   modelSelect: true
   parameters: true
   endpointsMenu: true
-  defaultEndpoint: "Internal System"
 
 endpoints:
   custom:
@@ -55,6 +54,8 @@ endpoints:
         fetch: false
       summarize: false
 EOF
+# The first one is used by a new chat: ours, the others ask for a key of the user
+sed -i -e "s|^# *ENDPOINTS=.*|ENDPOINTS=custom,agents,openAI,anthropic,google,assistants|" /disk/admin/modules/librechat/.env
 sed -i -e "s|^MEILI_HOST=.*|MEILI_HOST=http://127.0.0.1:7700|" /disk/admin/modules/librechat/.env
 sed -i -e "s|^MEILI_MASTER_KEY=.*|MEILI_MASTER_KEY=$MEILISEARCH_KEY|" /disk/admin/modules/librechat/.env
 sed -i -e "s|^MONGO_URI=.*|MONGO_URI=mongodb://librechatUser:${DBPASSMO}@127.0.0.1:27017/librechatDB|" /disk/admin/modules/librechat/.env
