@@ -40,6 +40,8 @@ mv admin-dev admin-maxi
 sed -i "s/define('_PS_MODE_DEV_', true)/define('_PS_MODE_DEV_', false)/" config/defines.inc.php
 rm -rf var/cache/*
 chown -R www-data:www-data $D
+# The first page of the administration compiles it: 20 s and more than the 128 MB of PHP
+sudo -u www-data php -d memory_limit=512M bin/console cache:warmup --env=prod --app-id=admin >> ${LOG} 2>&1 || echo "prestashop: cache failed, see ${LOG}"
 echo "{\"email\":\"${EMAIL}\", \"password\":\"${PASSWD}\", \"dbname\":\"prestashopDB\", \"dbuser\":\"prestashopUser\", \"dbpass\":\"${DBPASS}\"}" > /disk/admin/modules/_config_/prestashop.json
 chown admin:admin /disk/admin/modules/_config_/prestashop.json
 

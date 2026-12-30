@@ -25,6 +25,7 @@
 	],
 	"default": {
 		"addLineInDirectory": "AllowOverride All",
+		"addConfigEnd": "php_value memory_limit 512M",
 		"autoLogin": {
 			"inject": [
 				{
