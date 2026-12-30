@@ -370,7 +370,7 @@ async function waitReady() {
 		}
 		if (Date.now() - started > 180000)
 			say("The app <?=htmlspecialchars($module);?> takes longer than usual to start. Still trying. If it doesn't open, contact the administrator.");
-		await sleep(state == "wake" ? 2000 : 5000);
+		await sleep(state == "wake" ? 1000 : 5000);
 	}
 	await waitDrawn();
 	openApp();
@@ -394,7 +394,8 @@ async function waitDrawn() {
 		try {
 			doc = frame.contentDocument;
 		} catch (e) {}
-		if (doc == null && loaded)
+		// Refused, or loaded and without script: nothing more will appear (ente: its / is an empty 404)
+		if (loaded && (doc == null || (doc.URL != "about:blank" && !doc.querySelector("script"))))
 			return;
 		if (doc?.body && doc.URL != "about:blank" && (doc.body.innerText.trim() != "" || doc.body.querySelector("input, button, img, svg, canvas")))
 			return;
