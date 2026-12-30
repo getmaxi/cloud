@@ -55,6 +55,12 @@
 			"^/auth/login$"
 		],
 		"config": true,
+		"container": {
+			"id": 38,
+			"ram": 3072,
+			"storage": 1024,
+			"run": "su admin -s /bin/sh -c 'cd /disk/admin/modules/postiz/temporal; [ -f /disk/admin/modules/postiz/env ] && set -a && . /disk/admin/modules/postiz/env && set +a; exec /usr/local/modules/postiz/temporal/temporal-server --config-file /disk/admin/modules/postiz/temporal/config/box.yaml --allow-no-auth start' & su admin -s /bin/sh -c 'cd /usr/local/modules/postiz/apps/backend; [ -f /disk/admin/modules/postiz/env ] && set -a && . /disk/admin/modules/postiz/env && set +a; exec /usr/local/bin/node --experimental-require-module ./dist/apps/backend/src/main.js' & su admin -s /bin/sh -c 'cd /usr/local/modules/postiz/apps/orchestrator; [ -f /disk/admin/modules/postiz/env ] && set -a && . /disk/admin/modules/postiz/env && set +a; exec /usr/local/bin/node --experimental-require-module ./dist/apps/orchestrator/src/main.js' & su admin -s /bin/sh -c 'cd /usr/local/modules/postiz/apps/frontend; [ -f /disk/admin/modules/postiz/env ] && set -a && . /disk/admin/modules/postiz/env && set +a; (for I in $(seq 240); do curl -s -o /dev/null http://127.0.0.1:8404/ && exit 0; sleep 1; done; exit 1); exec /usr/local/bin/node ../../node_modules/next/dist/bin/next start -H 0.0.0.0 -p 8405'"
+		},
 		"dependencies": [
 			"postgresql",
 			"redis"
