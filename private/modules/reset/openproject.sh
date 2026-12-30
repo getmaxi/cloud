@@ -27,6 +27,7 @@ EOF
 rm -rf $D
 mkdir -p $D/tmp/pids $D/tmp/cache $D/log $D/files
 # The seed makes the admin (login "admin") with our password and mail, without the forced reset of the default admin/admin
+# WEB_WORKERS 0, a single process: with workers, the main one kills them after each wake (silent for more than 60 s)
 cat > $D/env << EOF
 RAILS_ENV=production
 SECRET_KEY_BASE=$(openssl rand -hex 64)
@@ -36,7 +37,7 @@ OPENPROJECT_HTTPS=true
 OPENPROJECT_ENABLE__INTERNAL__ASSETS__SERVER=true
 OPENPROJECT_RAILS__CACHE__STORE=file_store
 OPENPROJECT_ATTACHMENTS__STORAGE__PATH=${D}/files
-OPENPROJECT_WEB_WORKERS=1
+OPENPROJECT_WEB_WORKERS=0
 OPENPROJECT_DEFAULT__LANGUAGE=en
 OPENPROJECT_EMAIL__DELIVERY__METHOD=smtp
 OPENPROJECT_SMTP__ADDRESS=127.0.0.1
