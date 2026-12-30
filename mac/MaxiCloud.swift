@@ -486,7 +486,8 @@ final class Maxi: NSObject, ObservableObject, VZVirtualMachineDelegate {
 		guard let content = String(data: data, encoding: .utf8) else {
 			throw Failure("invalid UTF-8 response from \(url.absoluteString)")
 		}
-		return content
+		// A line break would end up in the URL of the image
+		return content.trimmingCharacters(in: .whitespacesAndNewlines)
 	}
 
 	// Size of the file on the server, after the redirections
