@@ -1,7 +1,7 @@
 #!/bin/sh
 
 . "$(dirname "$0")/../../modules-install-helper.sh"
-PATCH="$(dirname "$0")/../../gvisor-systemctl3.patch"
+PATCH="$(dirname "$0")/../../patch/gvisor-systemctl3.patch"
 
 cd /home/ai/build
 WGET https://github.com/gvisor/gvisor/releases/download/release-$VERSION/gvisor-aarch64.tar.bz2
