@@ -14,8 +14,8 @@ StandardError=inherit
 RestartSec=5s
 User=admin
 ExecStart=/usr/local/modules/ollama/bin/ollama serve
-# The models and the key go to $HOME/.ollama. No WorkingDirectory: no reset creates this folder, ollama does
-Environment=HOME=/disk/admin/modules/ollama OLLAMA_HOST=127.0.0.1:11434
+# No WorkingDirectory: no reset creates this folder, ollama does
+Environment=HOME=/disk/admin/modules/ollama OLLAMA_MODELS=/disk/admin/modules/ollama/models OLLAMA_HOST=127.0.0.1:11434
 
 [Install]
 WantedBy=multi-user.target
