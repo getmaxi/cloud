@@ -350,11 +350,11 @@ list() {
 	rm -f ${TXT} ${TXT}.new
 	debugfs -R "ls -l /fs/img" "${IMGF}?offset=${OFFSET}" 2>/dev/null | awk '$NF ~ /.img$/ {print $NF, $6}' | sort > ${TXT}.files
 	while read -r F SIZE; do
-		MD5=$(debugfs -R "cat /fs/img/${F}" "${IMGF}?offset=${OFFSET}" 2>/dev/null < /dev/null | md5sum | cut -d ' ' -f 1)
+		SHA256=$(debugfs -R "cat /fs/img/${F}" "${IMGF}?offset=${OFFSET}" 2>/dev/null < /dev/null | sha256sum | cut -d ' ' -f 1)
 		#Leaf extents only (level = depth). %.0f: mawk cannot print big integers otherwise
-        debugfs -R "ex /fs/img/${F}" "${IMGF}?offset=${OFFSET}" 2>/dev/null < /dev/null | awk -F '[ /-]+' -v name="${F}" -v md5="${MD5}" -v size=${SIZE} -v offset=${OFFSET} '
+        debugfs -R "ex /fs/img/${F}" "${IMGF}?offset=${OFFSET}" 2>/dev/null < /dev/null | awk -F '[ /-]+' -v name="${F}" -v sha256="${SHA256}" -v size=${SIZE} -v offset=${OFFSET} '
             function flush() { if (len) printf " %.0f:%.0f", start, len }
-            BEGIN { printf "%s %s", name, md5 }
+            BEGIN { printf "%s %s", name, sha256 }
 			$1 == "" && $2 == $3 {
 				if ($6 * 4096 != done || $11 != "") exit bad = 1
 				s = offset + $8 * 4096
