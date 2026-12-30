@@ -2,5 +2,5 @@
 
 . "$(dirname "$0")/../../modules-install-helper.sh"
 
-cat $PP/preseed_wireshark.cfg | debconf-set-selections
+debconf-set-selections < $PP/preseed/wireshark.cfg
 apt-get -y install tshark

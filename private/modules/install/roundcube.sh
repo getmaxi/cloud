@@ -2,7 +2,7 @@
 
 . "$(dirname "$0")/../../modules-install-helper.sh"
 
-cat $PP/preseed_roundcube.cfg | debconf-set-selections
+debconf-set-selections < $PP/preseed/roundcube.cfg
 apt-get -y install roundcube
 cp /etc/roundcube/config.inc.php /etc/roundcube/config.inc.php.template
 chmod 666 /etc/roundcube/config.inc.php
