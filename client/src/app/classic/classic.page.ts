@@ -1,7 +1,6 @@
 import { Component, ViewChild, ElementRef, ChangeDetectorRef, ChangeDetectionStrategy, HostListener } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IonModal } from '@ionic/angular';
-import { JoyrideService } from 'ngx-joyride';
 import { HttpClient } from '@angular/common/http';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Global } from '../env';
@@ -46,7 +45,7 @@ showWeb: boolean = true;
 showTerminal: boolean = false;
 CategoriesBar = CategoriesBar;
 
-constructor(public global: Global, private cdr: ChangeDetectorRef, private httpClient: HttpClient, private joyrideService: JoyrideService, private route: ActivatedRoute, private router: Router, private sanitizer: DomSanitizer) {
+constructor(public global: Global, private cdr: ChangeDetectorRef, private httpClient: HttpClient, private route: ActivatedRoute, private router: Router, private sanitizer: DomSanitizer) {
 	global.refreshUI.subscribe(event => {
 		if (event === "refresh")
 			this.cdr.detectChanges();
@@ -373,27 +372,6 @@ hoverInfo(event:Event, card) {
 leaveInfo() {
 	if (this.hoverDevice)
 		this.closeInfo();
-}
-
-ngOnInit() {
-	if (!this.global.settings.welcomeTourShown && !this.global.developer) {
-		setTimeout(() => {
-			if (!this.global.settings.welcomeTourShown) {
-				const steps = ["anchor1", "anchor2", "anchor3", "anchor4", "anchor5", "anchor6", "anchor7", "anchor8", "anchor9", "anchor10"];
-				this.joyrideService.startTour({ steps }).subscribe( (step) => {}, (error) => {}, () => { setTimeout(() => {
-					this.veryReady();
-					this.global.settings.welcomeTourShown = true;
-					this.global.settingsSave();
-				}, 1000) } );
-			}
-		}, 1000);
-	} else
-		this.veryReady();
-}
-
-async veryReady() {
-	if (this.global.session.user.role == "admin" && this.global.session._core_.info.setup == "done1" && await this.global.presentQuestion("First-time setup", "Do you want to do the first-time setup of all modules?", "This takes around 5 minutes during which the system will be extremelly busy. After that, you will be able to use all the modules instantaneously.\nAlternatively, you can disregard this setup. You can either launch it later, meanwhile each module will be automatically set up during first use.", "firsttimesetup"))
-		this.global.setup2Start();
 }
 
 }
