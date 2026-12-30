@@ -35,6 +35,8 @@ hostname=https://keycloak.${CLOUDNAME}.maxi.cloud
 proxy-headers=xforwarded
 cache=local
 EOF
+# Woken from its checkpoint, its connections were closed by MySQL long ago (wait_timeout): tested before use
+echo "quarkus.datasource.jdbc.validate-on-borrow=true" > /disk/admin/modules/keycloak/conf/quarkus.properties
 # The bootstrap admin is only created at the first start, when the database is empty
 cat > /disk/admin/modules/keycloak/env << EOF
 KC_BOOTSTRAP_ADMIN_USERNAME=${CLOUDNAME}
