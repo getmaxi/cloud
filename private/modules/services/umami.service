@@ -14,7 +14,8 @@ StandardOutput=inherit
 StandardError=inherit
 RestartSec=5s
 User=admin
-ExecStart=/bin/sh -c 'pnpm run check:db && exec node_modules/.bin/next start -H 127.0.0.1 -p 8160'
+# check-db.js runs prisma from node_modules/.bin. Not through pnpm: it tries to reinstall node_modules (root's) at each start
+ExecStart=/bin/sh -c 'PATH=/usr/local/modules/umami/node_modules/.bin:$$PATH node scripts/check-db.js && exec node_modules/.bin/next start -H 127.0.0.1 -p 8160'
 WorkingDirectory=/usr/local/modules/umami
 Environment=NODE_ENV=production
 Environment=NEXT_TELEMETRY_DISABLED=1
