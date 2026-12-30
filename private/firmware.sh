@@ -103,10 +103,8 @@ build() {
 		echo "Nothing to update for modules"
 	fi
 	${PP}/auth/prepare.sh -c
-	rm -rf ${PP}/rootfs/usr/local/modules/_core_/reset
-	cp -a ${PP}/private/modules/reset/ ${PP}/rootfs/usr/local/modules/_core_/
 	rm -rf ${ROOTFS}/usr/local/modules/_core_/reset
-	cp -a ${PP}/rootfs/usr/local/modules/_core_/reset ${ROOTFS}/usr/local/modules/_core_/
+	cp -a ${PP}/private/modules/reset ${ROOTFS}/usr/local/modules/_core_/
 	cp ${PP}/private/modules/services/* ${ROOTFS}/etc/systemd/system/
 	if [ ! -f ${ROOTFS}/usr/local/modules/_core_/app -o $(find ${PP}/app -type f -printf '%T@ %p\n' | sort -n | tail -1 | cut -d " " -f2-) -nt ${ROOTFS}/usr/local/modules/_core_/app ]; then
 		rm -rf ${ROOTFS}/home/ai/app
