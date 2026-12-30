@@ -19,6 +19,8 @@ var/lib/docker
 # Go toolchain (modules are built before), test suites of the compiled pythons
 usr/local/go
 usr/local/lib/python3.*/test
+# Static libraries of llvm-dev (1 GB), only to compile against llvm
+usr/lib/llvm-*/lib/*.a
 # Logs and temporary files of the build
 var/log/*.gz
 var/log/*.[0-9]
