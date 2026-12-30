@@ -10,7 +10,17 @@
          newcmd: List[str] = []
          for part in shlex.split(cmd3):
              part2 = self.expand_special(part, conf)
-@@ -6746,6 +6747,9 @@
+@@ -4525,7 +4526,8 @@
+             logg.error("(%s): bad workingdir: '%s'", shell_cmd(cmd), badpath)
+             sys.exit(1)
+         env = self.extend_exec_env(env)
+-        env.update(envs) # set $HOME to ~$USER
++        # systemd: HOME... of Environment= win over the ones of the user. Those only inherited from this process do not
++        env.update({name: value for name, value in envs.items() if env.get(name) == os.environ.get(name)})
+         try:
+             if EXEC_SPAWN:
+                 cmd_args = [arg for arg in cmd] # satisfy mypy
+@@ -6746,6 +6748,9 @@
                  logg.log(DEBUG_INITLOOP, "[init] reap zombies - check current processes")
                  running = self.reap_zombies()
                  logg.log(DEBUG_INITLOOP, "[init] reap zombies - init-loop found %s running procs", running)
@@ -20,7 +30,7 @@
                  if self.exit_mode & EXIT_NO_SERVICES_LEFT:
                      active = []
                      for unit in units:
-@@ -6763,8 +6767,6 @@
+@@ -6763,8 +6768,6 @@
                      if not running:
                          logg.info("[init] no more procs - exit init-loop")
                          break
