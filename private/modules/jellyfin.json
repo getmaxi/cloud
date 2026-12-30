@@ -61,6 +61,11 @@
 			{
 				"type": "http",
 				"port": 8096,
+				"path": "/System/Ping"
+			},
+			{
+				"type": "http",
+				"port": 8096,
 				"path": "/"
 			}
 		],
