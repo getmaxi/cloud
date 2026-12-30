@@ -76,7 +76,7 @@ fi
 if [ $FULL = 1 ]; then
 	mount ${DISK}2 /tmp/2
 	if [ $QUICK = 1 ]; then
-		LIST=`ls ${DOWNLOADS}/limesurvey*.img ${DOWNLOADS}/openwebui*.img ${DOWNLOADS}/searxng*.img ${DOWNLOADS}/stirlingpdf*.img`
+		LIST=`ls ${DOWNLOADS}/limesurvey*.img ${DOWNLOADS}/umami*.img ${DOWNLOADS}/ollama*.img ${DOWNLOADS}/openwebui*.img ${DOWNLOADS}/searxng*.img ${DOWNLOADS}/stirlingpdf*.img`
 	else
 		LIST="`ls ${DOWNLOADS}/*.img`"
 	fi
