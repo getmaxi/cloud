@@ -57,9 +57,7 @@ elif [ ! -b ${DISK} -a ${DISK} = "/dev/mmcblk0p" ]; then
 else
 	OFF=${DISK}
 fi
-echo 3 > /proc/sys/vm/drop_caches
 dd if=${IMG} of=${OFF} bs=16M oflag=direct,sync status=progress
-sync
 umount ${DISK}* || umount ${DISK}*
 if [ $FULL = 1 -o $RESIZE = 1 ]; then
 	echo "Resizing"
