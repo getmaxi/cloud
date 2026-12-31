@@ -58,7 +58,6 @@ statsData;
 // Banner of modernbar: percentage of the first-time setup (0: not running) and modules being reset
 setupUIProgress = 0;
 resetUIModules: string[] = [];
-showTerminal: boolean = true;
 // Websocket (appWrapper.js) 0:off 1:connecting 2:connected
 connectedWS: number = 0;
 // connection (websocket or BLE) and communication (received messages) events
