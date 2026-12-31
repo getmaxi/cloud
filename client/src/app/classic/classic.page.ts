@@ -21,8 +21,8 @@ LMD(st) { return this.global.mytranslateMD(st); }
 @ViewChild("modalModuleInfo") modalModuleInfo: IonModal;
 @ViewChild("modalModuleSettings") modalModuleSettings: IonModal;
 @ViewChild("modalTerminal") modalTerminal: IonModal;
-@ViewChild("searchTermE") searchTermE: ElementRef;
-searchTerm: string = "";
+@ViewChild("filterTermE") filterTermE: ElementRef;
+filterTerm: string = "";
 cardIdCur = 0;
 cardConfig = null;
 cardConfigFields: any[] = []; // [{ key, value, secret }]
@@ -84,10 +84,10 @@ private lastCtrlFPressTimestamp: number = 0;
 		const currentTime = Date.now();
 		if (currentTime - this.lastCtrlFPressTimestamp < 5000) {
 			this.lastCtrlFPressTimestamp = 0;
-			setTimeout(() => this.searchTermE?.nativeElement.blur(), 0);
+			setTimeout(() => this.filterTermE?.nativeElement.blur(), 0);
 		} else {
 			this.lastCtrlFPressTimestamp = currentTime;
-			setTimeout(() => this.searchTermE?.nativeElement.focus(), 0);
+			setTimeout(() => this.filterTermE?.nativeElement.focus(), 0);
 		}
 		return;
 	}
@@ -121,7 +121,7 @@ categoryMatch(card) {
 
 // Search, web/terminal and category filters combined; while typing, a filter hiding all matches is relaxed
 filterCards(typing = false) {
-	const input = this.searchTerm.toLowerCase();
+	const input = this.filterTerm.toLowerCase();
 	const isFinalized = input.endsWith(" ");
 	const tokens = [...input.matchAll(/"([^"]+)"|(\S+)/g)].map(m => m[1] || m[2]);
 	let hiddenWeb = false, hiddenTerminal = false, hiddenCategory = false;

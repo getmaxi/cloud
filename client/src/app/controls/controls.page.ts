@@ -13,12 +13,12 @@ export class Controls {
 L(st) { return this.global.mytranslate(st); }
 LMT(st) { return this.global.mytranslateMT(st); }
 LMD(st) { return this.global.mytranslateMD(st); }
-@ViewChild("searchTermE") searchTermE: ElementRef;
+@ViewChild("filterTermE") filterTermE: ElementRef;
 modules;
 cards;
 cardsOrig;
 filteredCards;
-searchTerm: string = "";
+filterTerm: string = "";
 sortProperty: string = "title";
 sortDirection = { title:"asc", name:"asc", hits:"asc", access:"asc", bNoSuspend:"asc" };
 // Access levels, from the narrowest: each one also lets in the ones above (admin always has access to an enabled module)
@@ -41,7 +41,7 @@ hoverDevice = window.matchMedia("(hover: hover)").matches;
 constructor(public global: Global, private cdr: ChangeDetectorRef, private httpClient: HttpClient, private route: ActivatedRoute) {
 	this.route.queryParams.subscribe((params) => {
 		if (params["search"]) {
-			this.searchTerm = params?.["search"];
+			this.filterTerm = params?.["search"];
 			setTimeout(() => {
 				this.getData();
 			}, 1);
@@ -70,12 +70,12 @@ private lastCtrlFPressTimestamp: number = 0;
 		const timeDifference = currentTime - this.lastCtrlFPressTimestamp;
 		if (timeDifference < 5000) {
 			this.lastCtrlFPressTimestamp = 0;
-			this.searchTermE.nativeElement.blur();
+			this.filterTermE.nativeElement.blur();
 			return;
 		} else {
 			this.lastCtrlFPressTimestamp = currentTime;
 			event.preventDefault();
-			this.searchTermE.nativeElement.focus();
+			this.filterTermE.nativeElement.focus();
 			this.global.presentToast("Type Ctrl-F a second time for the browser search");
 		}
 	}
@@ -221,32 +221,8 @@ async getData(force = false) {
 	this.filterCards();
 }
 
-validation(input, isFinalized, tokens, keywords) {
-	return tokens.every((token, index) => {
-		const isLastToken = index === tokens.length - 1;
-		const isQuoted = input.includes(`"${token}"`);
-		return keywords.some(kw => {
-			if (isQuoted || !isLastToken || isFinalized)
-				return kw === token || kw.split(" ").some(word => word === token);
-			return kw.split(" ").some(word => word.startsWith(token));
-		});
-	});
-}
-
-filterCards(typing = false) {
-	const input = this.searchTerm.toLowerCase();
-	if (!input.trim())
-		this.filteredCards = this.cards;
-	else {
-		const isFinalized = input.endsWith(" ");
-		const tokens = [...input.toLowerCase().matchAll(/"([^"]+)"|(\S+)/g)].map(m => m[1] || m[2]);
-		this.filteredCards = this.cards.filter(card => {
-			return this.validation(input, isFinalized, tokens, card.hayStack);
-		});
-	}
-	this.sortCards();
-	if (this.searchTerm != "" && this.searchTermE)
-		this.searchTermE.nativeElement.focus();
+filterCards() {
+	this.filteredCards = this.global.searchCards(this.cards, this.filterTerm, false);
 }
 
 async updateHits() {

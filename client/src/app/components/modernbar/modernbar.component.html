@@ -267,7 +267,7 @@
 	</div>
 <!-- Search -->
 	<div class="relative order-last w-full lg:order-none lg:min-w-0 lg:flex-4 lg:max-w-md">
-		<input type="text" [(ngModel)]="searchTerm" #searchTermE (input)="searchCards(true)" (window:keydown.enter)="searchEnter()" (keydown.escape)="searchTerm = ''; searchCards();" autocomplete="off" placeholder="{{LG('Search app...')}}" class="w-full h-11 pl-10 pr-9 rounded-xl border-1 border-white/25 bg-modernsecond text-white placeholder-white/50 transition-colors focus:bg-modernthird focus:border-white focus:outline-none hover:bg-modernthird hover:border-white">
+		<input type="text" [(ngModel)]="searchTerm" #searchTermE (input)="searchCards()" (window:keydown.enter)="searchEnter()" (keydown.escape)="searchTerm = ''; searchCards();" autocomplete="off" placeholder="{{LG('Search app...')}}" class="w-full h-11 pl-10 pr-9 rounded-xl border-1 border-white/25 bg-modernsecond text-white placeholder-white/50 transition-colors focus:bg-modernthird focus:border-white focus:outline-none hover:bg-modernthird hover:border-white">
 		<button type="button" (click)="searchTerm = ''; searchCards()" *ngIf="searchTerm != ''" class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-modernsecond cursor-pointer">
 			<ion-icon name="close-outline" class="w-4 h-4"></ion-icon>
 		</button>

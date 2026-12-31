@@ -770,4 +770,72 @@ canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
 	return this.splashDone ? true : this.router.createUrlTree(["/splash"]);
 }
 
+
+
+
+
+
+
+
+
+
+
+// Lowercase words of a text, also split on camel case: "WebSSH2" gives web, ssh2
+private searchWords(st): string[] {
+	return (st ?? "").replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2").replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, "$1 $2").toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+}
+
+// Score of a token against some texts: exact for a full text or a full word, partial for the beginning of one
+private searchField(token, quoted, texts, exact, partial) {
+	let score = 0;
+	for (const text of texts) {
+		const words = this.searchWords(text);
+		// Without separators, "home-assistant" and "homeassistant" both find "Home Assistant"
+		const full = words.join("");
+		if (full === token || words.includes(token))
+			return exact;
+		if (!quoted && (full.startsWith(token) || words.some(word => word.startsWith(token))))
+			score = partial;
+	}
+	return score;
+}
+
+// Relevance of a card, 0 if one of the tokens is not found. Each token counts for its best field: name, title, then keywords
+validation(tokens, card, extended) {
+	const names = [card.name, card.module, ...(card.alias ?? [])];
+	const query = tokens.map(({ token }) => token).join("");
+	// The whole search is the name of the app: always first, even before an app with this alias
+	let total = [card.name, card.module].some(name => this.searchWords(name).join("") === query) ? 1000 : 0;
+	for (const { token, quoted } of tokens) {
+		const score = Math.max(
+			this.searchField(token, quoted, names, 100, 80),
+			this.searchField(token, quoted, [card.title, this.mytranslateMT(card.title)], 60, 50),
+			extended ? this.searchField(token, quoted, [...(card.keywords ?? []), ...(card.proprietary ?? [])], 30, 20) : 0,
+			extended ? this.searchField(token, quoted, [card.category], 10, 10) : 0,
+			// Middle of a name, last because of accidental matches: "ssh" is in "RSSHub"
+			!quoted && token.length > 2 && names.some(name => this.searchWords(name).join("").includes(token)) ? 5 : 0
+		);
+		if (score == 0)
+			return 0;
+		total += score;
+	}
+	return total;
+}
+
+searchCards(cards, searchTerm, extended) {
+	// "quoted text" must match full words
+	const tokens = [...searchTerm.matchAll(/"([^"]+)"|(\S+)/g)].map(m => ({
+		token: (m[1] ?? m[2]).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ""),
+		quoted: m[1] !== undefined
+	})).filter(({ token }) => token != "");
+	if (!tokens.length)
+		return cards;
+	else {
+		return cards.map(card => ({ card, score: this.validation(tokens, card, extended) }))
+			.filter(({ score }) => score > 0)
+			.sort((a, b) => b.score - a.score || (b.card.githubStars ?? 0) - (a.card.githubStars ?? 0))
+			.map(({ card }) => card);
+	}
+}
+
 }

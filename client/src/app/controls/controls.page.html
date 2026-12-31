@@ -4,8 +4,8 @@
 <!-- Toolbar begin -->
 		<div class="flex flex-wrap items-center gap-3 mx-4 mt-4 sm:mx-6 lg:mx-8">
 			<div class="relative w-full sm:w-80">
-				<input type="text" [(ngModel)]="searchTerm" #searchTermE (input)="filterCards(true)" (keydown.escape)="searchTerm = ''; filterCards()" autocomplete="off" placeholder="{{L('Filter by name...')}}" class="w-full h-11 pl-10 pr-9 rounded-xl border-1 border-white/25 bg-modernsecond text-white placeholder-white/50 transition-colors focus:outline-none focus:border-white">
-				<button type="button" (click)="searchTerm = ''; filterCards()" *ngIf="searchTerm != ''" class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-modernsecond cursor-pointer">
+				<input type="text" [(ngModel)]="filterTerm" #filterTermE (input)="filterCards()" (keydown.escape)="filterTerm = ''; filterCards();" autocomplete="off" placeholder="{{L('Filter by name...')}}" class="w-full h-11 pl-10 pr-9 rounded-xl border-1 border-white/25 bg-modernsecond text-white placeholder-white/50 transition-colors focus:bg-modernthird focus:border-white focus:outline-none hover:bg-modernthird hover:border-white">
+				<button type="button" (click)="filterTerm = ''; filterCards()" *ngIf="filterTerm != ''" class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-modernsecond cursor-pointer">
 					<ion-icon name="close-outline" class="w-4 h-4"></ion-icon>
 				</button>
 				<ion-icon name="filter-outline" class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white pointer-events-none"></ion-icon>

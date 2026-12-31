@@ -25,7 +25,6 @@ category: string = "All";
 showUserMenu = false;
 showDemoMenu = false;
 searchedCards = [];
-searchedGithubStars;
 CategoriesOrgO = Object.values(CategoriesOrg);
 showMenuCategories = false;
 searchTerm: string = "";
@@ -36,7 +35,6 @@ showRss = false;
 rssList = null;
 
 constructor(public global: Global, private cdr: ChangeDetectorRef, private route: ActivatedRoute, private router: Router) {
-	this.searchCards();
 	this.showMenuCategories = false;
 	this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
 		if (event instanceof NavigationEnd) {
@@ -45,7 +43,6 @@ constructor(public global: Global, private cdr: ChangeDetectorRef, private route
 			this.showMenuCategories = false;
 			this.showUserMenu = false;
 			this.showDemoMenu = false;
-			this.searchCards();
 			this.cdr.markForCheck();
 		}
 	});
@@ -87,18 +84,6 @@ refresh() {
 	this.cdr.detectChanges();
 }
 
-validation(input, isFinalized, tokens, keywords) {
-	return tokens.every((token, index) => {
-		const isLastToken = index === tokens.length - 1;
-		const isQuoted = input.includes(`"${token}"`);
-		return keywords.some(kw => {
-			if (isQuoted || !isLastToken || isFinalized)
-				return kw === token || kw.split(" ").some(word => word === token);
-			return kw.split(" ").some(word => word.startsWith(token));
-		});
-	});
-}
-
 toggleUserMenu() {
 	this.showUserMenu = !this.showUserMenu;
 }
@@ -130,57 +115,8 @@ private lastCtrlFPressTimestamp: number = 0;
 	}
 }
 
-searchCards(typing = false) {
-	const input = this.searchTerm.toLowerCase();
-	if (!input.trim()) {
-		this.searchedCards = this.cards.filter(card => {
-			if (this.global.showTerminal == false && card.web == false)
-				return false;
-			if (this.category == "All")
-				return true;
-			else if (this.category == "Recommended")
-				return card.recommended;
-			else if (this.category == "Tag")
-				return this.global.settings.tags.includes(card.module);
-			else
-				return card.category.includes(this.category);
-		});
-	} else {
-		const isFinalized = input.endsWith(" ");
-		const tokens = [...input.toLowerCase().matchAll(/"([^"]+)"|(\S+)/g)].map(m => m[1] || m[2]);
-		let retAtLeastOnceTerminal = false;
-		let retAtLeastOnceCategory = false;
-		this.searchedCards = this.cards.filter(card => {
-			const ret = this.validation(input, isFinalized, tokens, card.hayStack);
-			if (ret) {
-				if (this.global.showTerminal == false && card.web == false)
-					retAtLeastOnceTerminal = true;
-				if (this.category != "All")
-					retAtLeastOnceCategory = true;
-			}
-			if (this.global.showTerminal == false && card.web == false)
-				return false;
-			if (this.category == "All")
-				return ret;
-			else if (this.category == "Recommended")
-				return ret && card.recommended;
-			else if (this.category == "Tag")
-				return ret && this.global.settings.tags.includes(card.module);
-			else
-				return ret && card.category.includes(this.category);
-		});
-		if (typing && this.searchedCards.length == 0 && (retAtLeastOnceTerminal || retAtLeastOnceCategory)) {
-			if (retAtLeastOnceTerminal)
-				this.global.showTerminal = true;
-			if (retAtLeastOnceCategory)
-				this.category = "All";
-			this.searchCards();
-			return;
-		}
-	}
-	this.searchedGithubStars = Object.values(this.searchedCards).reduce((sum, card) => { return sum + (card["githubStars"] ?? 0); }, 0);
-	if (this.searchTerm != "" && this.searchTermE)
-		this.searchTermE.nativeElement.focus();
+searchCards() {
+	this.searchedCards = this.global.searchCards(this.cards, this.searchTerm, true);
 }
 
 // RSS per module, fetched only when the list is opened
@@ -211,8 +147,6 @@ tag(m) {
 	this.cards[this.global.modulesDataFindId(m)]["tag"] = !this.cards[this.global.modulesDataFindId(m)]["tag"];
 	this.global.settings.tags = this.cards.filter(card => card.tag === true).map(card => card.module);//.join("|");
 	this.global.settingsSave();
-	if (this.category == "Tag")
-		this.searchCards();
-	}
+}
 
 }
