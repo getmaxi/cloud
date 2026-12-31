@@ -16,6 +16,8 @@ LG(st) { return this.global.mytranslateG(st); }
 LMT(st) { return this.global.mytranslateMT(st); }
 @Input() PreBuyExperience = false;
 showSidebar: boolean = false;
+// List of the tagged apps in the sidebar, each page has its own modernbar
+showTags = localStorage.getItem("showTags") !== "0";
 @ViewChild("searchTermE") searchTermE: ElementRef;
 private documentClickListener: (() => void) | null = null;
 cards = this.global.modulesData;
@@ -198,6 +200,11 @@ rssName(m) {
 searchEnter() {
 	if (this.searchedCards.length == 1)
 		this.router.navigate(["/app"], { queryParams: { name: this.searchedCards[0].module } });
+}
+
+tagsToggle() {
+	this.showTags = !this.showTags;
+	localStorage.setItem("showTags", this.showTags ? "1" : "0");
 }
 
 tag(m) {

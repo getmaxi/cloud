@@ -108,9 +108,9 @@
 							<button type="button" *ngFor="let s of [L('Create an AI agent'), L('Chat with an AI assistant'), L('Merge some PDF files')]" class="px-3 py-1 text-sm rounded-xl border-1 border-transparent bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="helperSend(L(s))">{{s}}</button>
 						</div>
 					</div>
-					<div class="flex items-end gap-2 px-4 py-2 rounded-xl border-1 border-white/25 bg-modernthird text-white transition-colors focus-within:border-white">
-						<textarea #hq rows="2" maxlength="300" class="min-w-0 flex-1 resize-none bg-transparent text-sm text-white placeholder-white/50 focus:outline-none" [placeholder]="L('I want to...')" (keydown.shift.enter)="helperKey($event, hq)" (keydown.control.enter)="helperKey($event, hq)"></textarea>
-						<button type="button" class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center border-1 border-white/50 text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="helperSend(hq.value); hq.value = ''"><ion-icon name="send-outline" class="w-5 h-5"></ion-icon></button>
+					<div class="flex items-center gap-2 px-4 py-2 rounded-xl border-1 border-white/25 bg-modernsecond text-white transition-colors hover:bg-modernthird hover:border-white focus-within:bg-modernthird focus-within:border-white">
+						<textarea #hq rows="2" maxlength="300" class="min-w-0 flex-1 resize-none bg-transparent text-sm text-white border-0 placeholder-white/50 focus:outline-none" [placeholder]="L('I want to...')" (keydown.shift.enter)="helperKey($event, hq)" (keydown.control.enter)="helperKey($event, hq)"></textarea>
+						<button type="button" class="w-9 h-9 rounded-xl flex items-center justify-center border-1 border-white/50 text-white transition-colors cursor-pointer hover:border-white bg-modernthird" (click)="helperSend(hq.value); hq.value = ''"><ion-icon name="send-outline" class="w-5 h-5"></ion-icon></button>
 					</div>
 				</div>
 			</aside>
@@ -118,7 +118,10 @@
 <!-- Recommended -->
 		<section *ngIf="CategoriesVisibleAll" class="mt-4 px-4 sm:px-6 lg:px-8 mb-20">
 			<div class="flex flex-wrap items-center justify-between gap-3">
-				<h2 class="text-xl md:text-2xl font-bold text-white mb-4">{{L("Recommended")}}</h2>
+				<div class="text-xl md:text-2xl flex items-center gap-2 font-bold text-white mb-4">
+					<ion-icon name="thumbs-up-outline" class="w-5 h-5 text-white"></ion-icon>
+					{{L("Recommended")}}
+				</div>
 				<div class="flex max-w-full flex-wrap items-center gap-2">
 					<button type="button" class="w-9 h-9 rounded-full flex items-center justify-center border-1 border-transparent bg-modernsecond hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="recommendedStep(-1)"><ion-icon name="chevron-back-outline" class="w-5 h-5 text-white"></ion-icon></button>
 					<button *ngFor="let dummy of [].constructor(ceil(recommendedCards.length / recommendedNbPerScreen)); let i = index" type="button" class="h-2 rounded-full transition-all cursor-pointer focus:outline-none focus-visible:border-2 focus-visible:border-white" [class]="i == floor(recommendedIdx / recommendedNbPerScreen) ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white'" (click)="recommendedIdx = i * recommendedNbPerScreen; recommendedStep(0)"></button>
@@ -141,7 +144,9 @@
 					<input #sortMode type="hidden" value="azn">
 					<ng-container *ngIf="(cards | filterByCategories:$any(supercat.value).categories:sortMode.value) as visibleCards">
 						<div class="mb-4 flex flex-wrap items-start justify-between gap-3">
-							<a routerLink="/" [queryParams]="{ category:supercat.key }" class="flex min-w-0 flex-wrap gap-x-2 gap-y-1">
+							<a routerLink="/" [queryParams]="{ category:supercat.key }" class="flex items-center min-w-0 flex-wrap gap-x-2 gap-y-1">
+								<ion-icon *ngIf="CategoriesVisibleAllJoined" name="apps-outline" class="w-6 h-6"></ion-icon>
+								<div *ngIf="!CategoriesVisibleAllJoined" class="w-6 h-6" [class]="global.colorWord3(supercat.key)" [style]="'mask:url(assets/images/category-' + supercat.key.toLowerCase().replace(' ', '_') + '.png) center / contain no-repeat'"></div>
 								<h2 *ngIf="CategoriesVisibleAllJoined" class="text-xl md:text-2xl font-bold text-white">{{L("All apps")}}</h2>
 								<h2 *ngIf="CategoriesVisibleAll" class="text-xl md:text-2xl font-bold" [class]="global.colorWord(supercat.key, false)">{{LG(supercat.key)}}:</h2>
 								<ng-container *ngIf="!CategoriesVisibleAllJoined">
@@ -149,7 +154,7 @@
 								</ng-container>
 							</a>
 							<div class="flex items-center gap-6">
-								<label class="flex h-8 min-w-0 items-center gap-2 rounded-xl border-1 border-white/25 bg-modernthird px-2 text-sm transition-colors cursor-pointer focus-within:border-white hover:border-white">
+								<label class="flex h-8 min-w-0 items-center gap-2 rounded-xl border-1 border-white/25 bg-modernsecond hover:bg-modernthird px-2 text-sm transition-colors cursor-pointer hover:border-white">
 									<ion-icon name="funnel-outline" class="h-5 w-5 shrink-0"></ion-icon>
 									<select #sort_Mode (change)="sortMode.value = sort_Mode.value" [class]="sortMode.value == 'azt' || sortMode.value == 'zat' ? 'text-red-600' : 'text-white'" class="cursor-pointer bg-transparent focus:outline-none">
 										<option value="azn" class="bg-modernsecond text-white">A↓</option>
@@ -169,7 +174,7 @@
 									<ng-container *ngTemplateOutlet="cardTemplate; context:{ card:card, imageType:'poster', aspectClass:'aspect-[3/4]' }"></ng-container>
 								</ng-container>
 								<a *ngIf="CategoriesVisibleAll && visibleCards.length > 20" routerLink="/" [queryParams]="{ category:supercat.key }" class="min-w-0 flex-1 text-white">
-									<div class="group relative aspect-[3/4] rounded-xl overflow-hidden border-1 border-white/25 shadow-lg transition duration-300 hover:border-white focus-within:border-2 focus-within:border-white text-center flex items-center justify-center cursor-pointer">
+									<div class="group relative aspect-[3/4] rounded-xl overflow-hidden border-0 shadow-lg hover:border-1 hover:border-white bg-modernsecond hover:bg-modernthird text-center flex items-center justify-center cursor-pointer">
 										<span>more</span>
 										<ion-icon name="ellipsis-horizontal-outline" class="pl-2 block w-5 h-5 mt-2"></ion-icon>
 									</div>
@@ -181,9 +186,12 @@
 			</div>
 			<aside *ngIf="!CategoriesVisibleAllJoined" class="xl:relative mb-12">
 				<div class="relative xl:absolute xl:inset-x-0 xl:top-0 xl:max-h-full flex flex-col">
-					<a routerLink="/" [queryParams]="{ category:'all' }" class="shrink-0 self-end mr-2 mb-4 xl:mb-6 text-xl md:text-2xl font-bold text-white hover:underline underline-offset-4">{{L("All apps")}}</a>
+					<a routerLink="/" [queryParams]="{ category:'all' }" class="mb-8 h-11 min-w-11 rounded-xl flex items-center justify-center gap-2 border-1 border-transparent bg-modernsecond hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white">
+						<ion-icon name="apps-outline" class="h-6 w-6"></ion-icon>
+						<span class="hidden md:inline text-sm font-medium">{{L("All apps")}}</span>
+					</a>
 					<div class="min-h-0 flex flex-col rounded-2xl border-1 border-white/25 bg-modernsecond p-4 text-white">
-						<h2 class="text-xl md:text-2xl font-bold ml-2 mb-3 shrink-0">{{L("Trending Now")}}</h2>
+						<h2 class="text-xl md:text-2xl text-center font-bold ml-2 mb-3 shrink-0">{{L("Trending Now")}}</h2>
 						<ol class="flex-1 min-h-0 flex flex-col overflow-y-auto [scrollbar-width:none]">
 							<li *ngFor="let card of trendingCards; let i = index" class="w-full shrink-0">
 								<a class="group flex items-center gap-3 rounded-xl p-2 hover:bg-modernthird focus-visible:bg-modernthird transition-colors cursor-pointer" routerLink="/app" [queryParams]="{ name:card.module }">
@@ -208,16 +216,16 @@
 </div>
 <ng-template #cardTemplate let-card="card" let-imageType="imageType" let-aspectClass="aspectClass">
 	<div class="min-w-0">
-		<div class="group relative rounded-xl overflow-hidden bg-modernsecond border-1 border-white/25 shadow-lg transition duration-300 hover:border-white focus-within:border-2 focus-within:border-white" [ngClass]="aspectClass">
+		<div class="group relative rounded-xl overflow-hidden bg-modernsecond border-1 border-white/25 shadow-lg hover:border-white" [ngClass]="aspectClass">
 			<a class="absolute inset-0 cursor-pointer" routerLink="/app" [queryParams]="{ name:card.module }"><img [src]="'assets/modulesimages/' + card.module + '.' + imageType + '.jpg'" loading="lazy" class="w-full h-full object-cover" (error)="$any($event.target).style.display = 'none'"></a>
-			<button type="button" *ngIf="card.web" class="absolute top-1 right-1 z-10 flex h-10 w-10 items-center justify-center rounded-xl border-1 border-transparent bg-modernsecond/80 hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="modernbar.tag(card.module)"><ion-icon class="h-5 w-5" [name]="card?.tag ? 'bookmarks' : 'bookmark-outline'"></ion-icon></button>
-			<div class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col items-center justify-center opacity-0 overflow-hidden transition-opacity duration-300 group-hover:opacity-100 w-full pointer-events-none">
+			<button type="button" *ngIf="card.web" class="absolute top-1 right-1 z-10 flex h-10 w-10 items-center justify-center rounded-xl border-1 border-transparent bg-black/20 hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="modernbar.tag(card.module)"><ion-icon class="h-5 w-5" [name]="card?.tag ? 'bookmarks' : 'bookmark-outline'"></ion-icon></button>
+			<div class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col items-center justify-center opacity-0 overflow-hidden transition-opacity duration-250 group-hover:opacity-100 w-full pointer-events-none">
 				<ion-icon name="open-outline" class="w-10 h-10 shrink-0 rounded-xl bg-black/50 p-2 text-white mb-4"></ion-icon>
 				<p class="text-sm w-full text-center bg-black/50 p-2 text-white [text-shadow:_1px_1px_0px_rgba(0,0,0,1)]">{{LMD(card.description)}}</p>
 			</div>
 			<span class="absolute top-1 left-1 inline-flex items-center gap-1 rounded-full bg-black/20 px-2 py-0.5 text-xs font-semibold pointer-events-none text-white" *ngIf="card.github != ''">{{global.formatCount(card.githubStars)}} ⭐</span>
 			<div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/50 to-transparent px-3 pointer-events-none">
-				<h3 class="block truncate text-base font-bold text-white">{{card.name}}</h3>
+				<h3 class="block truncate text-base text-right font-bold text-white">{{card.name}}</h3>
 			</div>
 		</div>
 		<a class="px-2 mt-1 mb-2 block text-sm font-semibold truncate hover:underline cursor-pointer text-red-600"  routerLink="/app" [queryParams]="{ name:card.module }">{{LMT(card.title)}}</a>

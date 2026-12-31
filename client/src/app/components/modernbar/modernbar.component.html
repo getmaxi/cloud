@@ -15,7 +15,7 @@
 		<nav class="flex-1 py-6 px-3 space-y-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-thin scrollbar-track-transparent scrollbar-thumb-white/20 hover:scrollbar-thumb-white/35">
 			<div class="px-3 text-xs font-semibold text-white/50 tracking-wider">{{LG("APP")}}</div>
 			<a routerLink="/" (click)="showSidebar = false" title="Home" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white hover:bg-modernthird transition-colors group cursor-pointer">
-					<ion-icon name="apps-outline" class="h-5 w-5"></ion-icon>
+					<ion-icon name="home-outline" class="h-5 w-5"></ion-icon>
 				<span>{{LG("Home")}}</span>
 				<span class="ml-auto text-white/50 text-xs px-2 py-0.5 rounded-full font-medium">{{global.modulesData.length}} {{LG("Apps")}}</span>
 			</a>
@@ -23,18 +23,28 @@
 					<ion-icon name="mail-outline" class="h-5 w-5"></ion-icon>
 				<span>{{LG("Mail")}}</span>
 			</a>
-			<div class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/50 group" [class]="global.settings.tags.length == 0 ? '' : 'hidden'">
-					<ion-icon name="bookmarks-outline" class="h-5 w-5"></ion-icon>
-					{{LG("No tagged app")}}
+			@if (global.settings.tags.length == 0) {
+			<div class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/50">
+				<ion-icon name="bookmarks-outline" class="h-5 w-5"></ion-icon>
+				<span>{{LG("No tagged app")}}</span>
 			</div>
-			<div class="ml-2 flex flex-col rounded-lg border-1 border-white/25" [class]="global.settings.tags.length > 0 ? '' : 'hidden'">
+			} @else {
+			<button type="button" (click)="tagsToggle()" [attr.aria-expanded]="showTags" class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white hover:bg-modernthird transition-colors cursor-pointer">
+				<ion-icon name="bookmarks-outline" class="h-5 w-5"></ion-icon>
+				<span>{{LG("Tagged apps")}}</span>
+				<ion-icon name="chevron-down-outline" class="ml-auto h-4 w-4 transition-transform" [class]="showTags ? 'rotate-180' : ''"></ion-icon>
+			</button>
+			<div *ngIf="showTags" class="ml-2 rounded-lg border-1 bg-black/10 border-white/50">
 				<div class="max-h-50 overflow-y-auto overscroll-contain scrollbar-thin scrollbar-track-transparent scrollbar-thumb-white/20 hover:scrollbar-thumb-white/35">
-					<a  *ngFor="let card of cards; let dd = index;" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white hover:bg-modernthird transition-colors group" [href]="card.link" (click)="global.openModuleClick($event, card.module)" target="_blank" rel="noopener">
-						<img class="w-5 h-5 shrink-0 object-contain" [src]="'assets/modulesicons/' + card.module + '.png'" alt="">
-						<span>{{card["title"]}}</span>
-					</a>
+					<ng-container *ngFor="let card of cards">
+						<a *ngIf="global.settings.tags.includes(card.module)" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white hover:bg-modernthird transition-colors group" [href]="card.link" (click)="global.openModuleClick($event, card.module)" target="_blank" rel="noopener">
+							<div class="w-5 h-5 shrink-0" [class]="global.colorWord3(card.category)" [style]="'mask:url(assets/modulesicons/' + card.module + '.png) center / contain no-repeat'"></div>
+							<span class="min-w-0 truncate" [class]="global.colorWord(card.category, false)">{{card.name}}</span>
+						</a>
+					</ng-container>
 				</div>
 			</div>
+			}
 			<div *ngIf="global.session?.user?.role == 'admin'">
 				<div class="px-3 text-xs font-semibold text-white/50 tracking-wider mt-6 md:mt-12">{{LG("SYSTEM")}}</div>
 				<a routerLink="/settings" (click)="showSidebar = false" title="Settings" class="flex items-center gap-3 rounded-lg px-3 py-1 text-sm font-medium text-white hover:bg-modernthird transition-colors group cursor-pointer">
@@ -182,7 +192,7 @@
 <!-- Setup banner end -->
 <header (window:keydown.escape)="showSidebar = false; showUserMenu = false; showDemoMenu = false" class="relative flex flex-wrap items-center gap-2 sm:gap-3 px-4 py-4 text-white sm:px-6 lg:flex-nowrap lg:px-8">
 	@if (PreBuyExperience == false) {
-	<button type="button" (click)="showSidebar = !showSidebar" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-1 border-transparent bg-modernsecond hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white">
+	<button type="button" (click)="showSidebar = !showSidebar" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-1 border-transparent bg-modernsecond hover:bg-modernthird text-white cursor-pointer hover:border-white"  [class]="showSidebar ? 'bg-modernthird border-white' : ''">
 		<ion-icon name="menu-outline" class="w-6 h-6 text-white"></ion-icon>
 	</button>
 	<div *ngIf="showSidebar" (click)="showSidebar = false" class="fixed inset-0 bg-black/50 z-40"></div>
@@ -224,7 +234,7 @@
 	} @else {
 <!-- Categories -->
 	<div (window:keydown.escape)="showMenuCategories = false">
-		<button type="button" class="flex h-11 w-11 items-center justify-center rounded-xl border-1 border-transparent bg-modernsecond hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white focus-visible:outline-none focus-visible:border-white" (click)="showMenuCategories = !showMenuCategories">
+		<button type="button" class="flex h-11 w-11 items-center justify-center rounded-xl border-1 border-transparent bg-modernsecond hover:bg-modernthird text-white transition-colors cursor-pointer hover:border-white" [class]="showMenuCategories ? 'bg-modernthird border-white' : ''" (click)="showMenuCategories = !showMenuCategories">
 			<div class="w-6 h-6" [class]="global.colorWord3(categoriesTitle)" style="mask:url(assets/images/categories.png) center / contain no-repeat"></div>
 		</button>
 		<ng-container *ngIf="showMenuCategories">
@@ -257,18 +267,18 @@
 	</div>
 <!-- Search -->
 	<div class="relative order-last w-full lg:order-none lg:min-w-0 lg:flex-4 lg:max-w-md">
-		<input type="text" [(ngModel)]="searchTerm" #searchTermE (input)="searchCards(true)" (window:keydown.enter)="searchEnter()" (keydown.escape)="searchTerm = ''; searchCards();" autocomplete="off" placeholder="{{LG('Search app...')}}" class="w-full h-11 pl-10 pr-9 rounded-xl border-1 border-white/25 bg-modernsecond text-white placeholder-white/50 transition-colors focus:outline-none focus:border-white focus:bg-modernthird">
+		<input type="text" [(ngModel)]="searchTerm" #searchTermE (input)="searchCards(true)" (window:keydown.enter)="searchEnter()" (keydown.escape)="searchTerm = ''; searchCards();" autocomplete="off" placeholder="{{LG('Search app...')}}" class="w-full h-11 pl-10 pr-9 rounded-xl border-1 border-white/25 bg-modernsecond text-white placeholder-white/50 transition-colors focus:bg-modernthird focus:border-white focus:outline-none hover:bg-modernthird hover:border-white">
 		<button type="button" (click)="searchTerm = ''; searchCards()" *ngIf="searchTerm != ''" class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-modernsecond cursor-pointer">
 			<ion-icon name="close-outline" class="w-4 h-4"></ion-icon>
 		</button>
 		<ion-icon name="search-outline" class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white"></ion-icon>
 		<ng-container *ngIf="searchTerm">
 			<div class="fixed inset-0 z-40" (click)="searchTerm = ''; searchCards()"></div>
-			<div class="absolute -right-0 top-full mt-2 z-50 w-full max-h-[50dvh] rounded-xl bg-slate-950 backdrop-blur-md border-1 border-white/50 shadow-2xl text-white overflow-y-auto overscroll-contain scrollbar-thin scrollbar-track-transparent scrollbar-thumb-white/20 hover:scrollbar-thumb-white/35">
+			<div class="absolute -right-0 top-full mt-2 z-50 w-full max-h-[50dvh] rounded-xl bg-modernsecond backdrop-blur-md border-1 border-white/50 shadow-2xl text-white overflow-y-auto overscroll-contain scrollbar-thin scrollbar-track-transparent scrollbar-thumb-white/20 hover:scrollbar-thumb-white/35">
 				<ul class="p-2">
 					<li *ngFor="let card of searchedCards">
-						<a class="group flex items-center gap-3 rounded-xl p-2 hover:bg-modernsecond focus-visible:bg-modernsecond transition-colors cursor-pointer" routerLink="/app" [queryParams]="{ name:card.module }">
-							<span class="relative shrink-0 w-12 aspect-[3/4] rounded-md overflow-hidden border-1 border-white/25 bg-modernsecond">
+						<a class="group flex items-center gap-3 rounded-xl p-2 hover:bg-modernthird transition-colors cursor-pointer" routerLink="/app" [queryParams]="{ name:card.module }">
+							<span class="relative shrink-0 w-12 aspect-[3/4] rounded-md overflow-hidden border-1 border-white/25">
 								<img [src]="'assets/modulesimages/' + card.module + '.poster.jpg'" class="absolute inset-0 w-full h-full object-cover" (error)="$any($event.target).style.display = 'none'">
 							</span>
 							<span class="min-w-0">
@@ -316,7 +326,7 @@
 				</div>
 				<div class="px-2 py-2">
 					<a routerLink="/" class="flex items-center gap-3 rounded-xl px-2 py-2 text-sm text-white hover:bg-modernthird transition-colors cursor-pointer">
-						<ion-icon name="apps-outline" class="h-4 w-4"></ion-icon>
+						<ion-icon name="home-outline" class="h-4 w-4"></ion-icon>
 						{{LG("Home")}}
 					</a>
 					<a routerLink="/profile" class="flex items-center gap-3 rounded-xl px-2 py-2 text-sm text-white hover:bg-modernthird transition-colors cursor-pointer">
@@ -333,7 +343,7 @@
 					</a>
 				</div>
 				<div class="border-t border-white/25 px-5 py-4 flex items-center">
-					<label class="flex h-10 min-w-0 items-center gap-2 rounded-xl border-1 border-white/25 bg-modernsecond px-4 text-sm transition-colors cursor-pointer hover:bg-modernthird focus-within:border-white focus-within:bg-modernthird w-fit">
+					<label class="flex h-10 min-w-0 items-center gap-2 rounded-xl border-1 border-white/25 bg-modernsecond hover:bg-modernthird hover:border-white px-4 text-sm cursor-pointer w-fit">
 						<ion-icon name="language-outline" class="h-5 w-5 shrink-0"></ion-icon>
 						<select [value]="global.settings.lang" (change)="global.changeLanguage($any($event.target).value); showDemoMenu = false" class="min-w-0 w-full cursor-pointer bg-transparent text-white focus:outline-none">
 							<option *ngFor="let lang of global.languages" [value]="lang.code" [lang]="lang.code" [selected]="lang.code == global.settings.lang" class="bg-modernsecond text-white">{{lang.name}}</option>
@@ -394,7 +404,7 @@
 					</a>
 				</div>
 				<div class="border-t border-white/25 px-5 py-4 flex items-center">
-					<label class="flex h-10 min-w-0 items-center gap-2 rounded-xl border-1 border-white/25 bg-modernsecond px-4 text-sm transition-colors cursor-pointer hover:bg-modernthird focus-within:border-white focus-within:bg-modernthird w-fit">
+					<label class="flex h-10 min-w-0 items-center gap-2 rounded-xl border-1 border-white/25 bg-modernsecond hover:bg-modernthird hover:border-white px-4 text-sm cursor-pointer w-fit">
 						<ion-icon name="language-outline" class="h-5 w-5 shrink-0"></ion-icon>
 						<select [value]="global.settings.lang" (change)="global.changeLanguage($any($event.target).value); showDemoMenu = false" class="min-w-0 w-full cursor-pointer bg-transparent text-white focus:outline-none">
 							<option *ngFor="let lang of global.languages" [value]="lang.code" [lang]="lang.code" [selected]="lang.code == global.settings.lang" class="bg-modernsecond text-white">{{lang.name}}</option>
