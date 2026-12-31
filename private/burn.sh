@@ -79,12 +79,12 @@ if [ $FULL = 1 ]; then
 	fi
 	echo "Copying: ${LIST}"
 	COUNT=1
-	TOTAL=$(printf "%s" $LIST | wc -w)
+	TOTAL=$(echo $LIST | wc -w)
 	for MODULE in ${LIST}; do
 		printf "\r\033[K${COUNT}/${TOTAL}: ${MODULE}"
 		COUNT=$((COUNT + 1))
 		NAME=`cd ${DOWNLOADS} && ls ${MODULE}*`
-		dd if=${DOWNLOADS}/${NAME} of=/tmp/2/fs/img/${NAME} bs=16M oflag=direct,sync
+		dd if=${DOWNLOADS}/${NAME} of=/tmp/2/fs/img/${NAME} bs=16M oflag=direct,sync 2> /dev/null
 	done
 	sync
 	umount ${DISK}* || umount ${DISK}*

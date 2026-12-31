@@ -203,7 +203,7 @@ create_os() {
 	fi
 	LIST=""
 	if [ $FULL != 3 ]; then
-		LIST=`jq -r 'to_entries[] | select(.value | has("separateSquashfs")) | .key' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesdefault.json`
+		LIST=`jq -r '[to_entries[] | select(.value | has("separateSquashfs")) | .key] | join(" ")' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesdefault.json`
 	fi
 	echo "Excluding: ${LIST}"
 	for MODULE in ${LIST}; do
@@ -230,7 +230,7 @@ create_os() {
 create_modules() {
 	mount ${DISK}2 ${ROOTFS}
 	DATESTARTS=`date +%s`
-	LIST=`jq -r 'to_entries[] | select(.value | has("separateSquashfs")) | .key' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesdefault.json`
+	LIST=`jq -r '[to_entries[] | select(.value | has("separateSquashfs")) | .key] | join(" ")' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesdefault.json`
 	for MODULE in ${LIST}; do
 		NAME=${MODULE}-$(jq -r --arg m ${MODULE} '.[$m].version' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesmeta.json)
 		#Remove older versions of modules images
@@ -312,13 +312,13 @@ EOF
 		echo "Copying _os_"
 		dd if=/tmp/_mnt_img/fs/img/_os_-${VERSION}.img of=${ROOTLOOP}/fs/img/_os_-${VERSION}.img bs=16M oflag=direct,sync
 		mount -o loop /tmp/_mnt_img/fs/img/_os_-${VERSION}.img ${ROOTFS}
-		LIST=`jq -r 'to_entries[] | select(.value | has("separateSquashfs")) | .key' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesdefault.json`
+		LIST=`jq -r '[to_entries[] | select(.value | has("separateSquashfs")) | .key] | join(" ")' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesdefault.json`
 		if [ $QUICK = 1 ]; then
 			LIST="limesurvey ollama openwebui searxng stirlingpdf umami"
 		fi
 		echo "Copying: ${LIST}"
 		COUNT=1
-		TOTAL=$(printf "%s" $LIST | wc -w)
+		TOTAL=$(echo $LIST | wc -w)
 		for MODULE in ${LIST}; do
 			printf "\r\033[K${COUNT}/${TOTAL}: ${MODULE}"
 			COUNT=$((COUNT + 1))
