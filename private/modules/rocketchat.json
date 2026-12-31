@@ -29,7 +29,7 @@
 		"addConfigBegin": "AppRemoteUser header\n\tIncludeOptional /disk/admin/modules/rocketchat/apache2.conf",
 		"config": true,
 		"container": {
-			"id": 26,
+			"id": 34,
 			"ram": 1280,
 			"storage": 1024
 		},

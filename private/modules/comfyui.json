@@ -27,7 +27,7 @@
 	],
 	"default": {
 		"container": {
-			"id": 4,
+			"id": 8,
 			"ram": 768,
 			"storage": 1024
 		},

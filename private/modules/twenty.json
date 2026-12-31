@@ -30,7 +30,7 @@
 		"aiProxy": true,
 		"config": true,
 		"container": {
-			"id": 39,
+			"id": 41,
 			"ram": 2048,
 			"storage": 1024
 		},

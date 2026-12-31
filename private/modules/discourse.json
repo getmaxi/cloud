@@ -59,7 +59,7 @@
 		},
 		"config": true,
 		"container": {
-			"id": 6,
+			"id": 10,
 			"ram": 2048,
 			"storage": 1024
 		},

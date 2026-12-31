@@ -52,7 +52,7 @@
 		],
 		"config": true,
 		"container": {
-			"id": 37,
+			"id": 26,
 			"ram": 1024,
 			"storage": 1024
 		},

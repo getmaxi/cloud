@@ -30,7 +30,7 @@
 			"/usr/local/modules2/ollama/ollama"
 		],
 		"container": {
-			"id": 15,
+			"id": 20,
 			"ram": 1024,
 			"storage": 1024
 		},

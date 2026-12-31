@@ -29,7 +29,7 @@
 		"addConfigBegin": "AppRemoteUser header\n\tIncludeOptional /disk/admin/modules/authentik/apache2.conf",
 		"config": true,
 		"container": {
-			"id": 3,
+			"id": 4,
 			"ram": 1280,
 			"storage": 1024
 		},
