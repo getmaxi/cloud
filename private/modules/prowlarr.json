@@ -34,7 +34,7 @@
 		"reverseProxy": [
 			{
 				"type": "http",
-				"port": 9696,
+				"port": 9897,
 				"path": "/"
 			}
 		],

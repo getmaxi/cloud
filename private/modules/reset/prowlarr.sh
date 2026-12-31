@@ -13,7 +13,7 @@ mkdir -p /disk/admin/modules/prowlarr/downloads
 cat > /disk/admin/modules/prowlarr/config.xml << EOF
 <Config>
 	<BindAddress>127.0.0.1</BindAddress>
-	<Port>9696</Port>
+	<Port>9897</Port>
 	<SslPort>9898</SslPort>
 	<EnableSsl>False</EnableSsl>
 	<LaunchBrowser>True</LaunchBrowser>

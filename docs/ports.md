@@ -21,7 +21,7 @@ Important ports:
 |**993**|[Dovecot](https://github.com/dovecot/core)||✅||imaps||
 |**995**|[Dovecot](https://github.com/dovecot/core)||✅||pop3s||
 |**8091**|[_Core_](https://github.com/maxi-cloud-labs/free)|✅||✅|http|Better Auth backend (/_app_/auth)|
-|9400-9608|[Apache HTTP Server](https://github.com/apache/httpd)||✅|||Local ports of all web apps (`localPort`, 9607 = cryptpad sandbox), reachable from the LAN|
+|9400-9756|[Apache HTTP Server](https://github.com/apache/httpd)||✅|||Local ports of all web apps|
 
 Main apps ports that are reverse proxied:
 |Port|App|127.0.0.1|0.0.0.0|Reverse proxied|Protocol|Comment|
@@ -186,7 +186,7 @@ Main apps ports that are reverse proxied:
 |**9091**|[Transmission](https://github.com/transmission/transmission)|✅||✅|http||
 |**9380**|[RAGFlow](https://github.com/infiniflow/ragflow)|✅||✅|http||
 |**9381**|[RAGFlow](https://github.com/infiniflow/ragflow)|✅||✅|http||
-|**9696**|[Prowlarr](https://github.com/Prowlarr/Prowlarr)|✅||✅|http||
+|**9897**|[Prowlarr](https://github.com/Prowlarr/Prowlarr)|✅||✅|http||
 |**10086**|[WGDashboard](https://github.com/WGDashboard/WGDashboard)|✅||✅|http||
 |**11334**|[Rspamd](https://github.com/rspamd/rspamd)|✅||✅|http||
 |**11434**|[Ollama](https://github.com/ollama/ollama)|✅||✅|http||
