@@ -30,8 +30,7 @@ while getopts d:fFhqrz opt; do
 		z) FORCE=1;;
 	esac
 done
-cd `dirname $0`
-PP=`pwd`/..
+PP=$(realpath "$(dirname "$0")/..")
 VERSION=`jq -r .version ${PP}/private/modules/_core_.json`
 IMG=${PP}/build/img/maxi$([ $FULL = 2 ] && echo '-full')-arm64-${VERSION}.img
 DOWNLOADS=${PP}/build/img/downloads
@@ -48,9 +47,6 @@ if [ $FORCE = 0 ]; then
 fi
 
 DATESTART=`date +%s`
-
-cd `dirname $0`
-echo "Current directory is now `pwd`"
 
 umount ${DISK}*
 umount ${DISK}*
@@ -76,13 +72,19 @@ fi
 if [ $FULL = 1 ]; then
 	mount ${DISK}2 /tmp/2
 	if [ $QUICK = 1 ]; then
-		LIST=`ls ${DOWNLOADS}/limesurvey*.img ${DOWNLOADS}/umami*.img ${DOWNLOADS}/ollama*.img ${DOWNLOADS}/openwebui*.img ${DOWNLOADS}/searxng*.img ${DOWNLOADS}/stirlingpdf*.img`
+		LIST="limesurvey ollama openwebui searxng stirlingpdf umami"
 	else
-		LIST="`ls ${DOWNLOADS}/*.img`"
+		LIST=`ls ${DOWNLOADS}/*.img`
+		LIST=`printf '%s\n' $LIST | sed 's|.*/||; s/-.*//'`
 	fi
-	for F in $LIST; do
-		echo "Copying $F"
-		dd if=${F} of=/tmp/2/fs/img/`basename ${F}` bs=16M oflag=direct,sync
+	echo "Copying: ${LIST}"
+	COUNT=1
+	TOTAL=$(printf "%s" $LIST | wc -w)
+	for MODULE in ${LIST}; do
+		printf "\r\033[K${COUNT}/${TOTAL}: ${MODULE}"
+		COUNT=$((COUNT + 1))
+		NAME=`cd ${DOWNLOADS} && ls ${MODULE}*`
+		dd if=${DOWNLOADS}/${NAME} of=/tmp/2/fs/img/${NAME} bs=16M oflag=direct,sync
 	done
 	sync
 	umount ${DISK}* || umount ${DISK}*
