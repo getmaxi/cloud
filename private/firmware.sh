@@ -2,17 +2,19 @@
 
 helper() {
 echo "*******************************************************"
-echo "Usage for firmware [-a -b app -d disk -f -F -h -k -l nb -p -q -Q -r -z]"
+echo "Usage for firmware [-a -b app -d disk -f -F -G -h -k -l nb -o folder -p -q -Q -r -z]"
 echo "a:	Clean all downloads"
 echo "b app:	Clean app image in download"
 echo "d disk:	set /dev/disk[1-2] (sda or mmcblk0p)"
 echo "f:	Create modules images"
-echo "F:	Create full image"
+echo "F:	Create full image with all modules imgs"
+echo "G:	Create full image with everything in _os_"
 echo "h:	Print this usage and exit"
 echo "k:	Use 16k-page kernel"
 echo "l nb:	Set loop number"
+echo "o folder:	Use folder for output image"
 echo "p:	Do production"
-echo "q:	Create full image but not all modules"
+echo "q:	Create full image with a few modules imgs"
 echo "Q:	Create qcow2 full image"
 echo "r:	Compress to the maximum"
 echo "z:	Force if disk size is not the usual"
@@ -30,16 +32,19 @@ PRODUCTION=0
 KERNELPAGE=4
 QUICK=0
 QCOW=0
-while getopts ab:d:fFhkl:pqQrz opt; do
+FOLDER=
+while getopts ab:d:fFGhkl:o:pqQrz opt; do
 	case "$opt" in
 		a) CLEAN=1;;
 		b) CLEAN=${OPTARG};;
 		d) DISK="/dev/${OPTARG}";;
 		f) FULL=1;;
 		F) FULL=2;;
+		G) FULL=3;;
 		h) helper;;
 		k) KERNELPAGE=16;;
 		l) LOSETUP=/dev/loop${OPTARG};;
+		o) FOLDER=${OPTARG};;
 		p) PRODUCTION=1;;
 		q) FULL=2;QUICK=1;;
 		Q) QCOW=1;;
@@ -54,10 +59,14 @@ if [ "m`id -u`" != "m0" ]; then
 fi
 
 DATESTART=`date +%s`
-cd `dirname $0`
-echo "Current directory is now `pwd`"
-PP=`pwd`/..
+PP=$(realpath "$(dirname "$0")/..")
 IMG=${PP}/build/img
+if [ -n "${FOLDER}" ]; then
+	case "$FOLDER" in
+		/*) IMG="${FOLDER}";;
+		*) IMG="`pwd`/${FOLDER}";;
+	esac
+fi
 DOWNLOADS=${IMG}/downloads
 ROOTBOOT=/tmp/1
 ROOTFS=/tmp/2
@@ -65,7 +74,7 @@ ROOTLOOP=/tmp/3
 VERSION=`jq -r .version ${PP}/private/modules/_core_.json`
 
 mkdir -p ${IMG}
-if [ $FULL = 2 ]; then
+if [ $FULL -gt 1 ]; then
 	rm -f ${IMG}/maxi-full-arm64-$VERSION.img
 elif [ $FULL = 0 ]; then
 	rm -f ${IMG}/maxi-arm64-$VERSION.img
@@ -193,9 +202,10 @@ create_os() {
 		sed -i -e '/etc\/netplan\//d' /tmp/squashfs-exclude.txt
 	fi
 	LIST=""
-	if [ $FULL != 2 ]; then
+	if [ $FULL != 3 ]; then
 		LIST=`jq -r 'to_entries[] | select(.value | has("separateSquashfs")) | .key' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesdefault.json`
 	fi
+	echo "Excluding: ${LIST}"
 	for MODULE in ${LIST}; do
 		# Its folder stays, empty: without it Apache2 refuses the first visit before error.php can mount the image
 		printf 'usr/local/modules/%s/*\nusr/local/modules/%s/.*\n' ${MODULE} ${MODULE} >> /tmp/squashfs-exclude.txt
@@ -206,7 +216,7 @@ create_os() {
 	cd ${ROOTFS}
 	DATESTARTS=`date +%s`
 	#FULL is never 2 in this function
-	mksquashfs . ${ROOTLOOP}/fs/img/_os$([ $FULL = 2 ] && echo 'FULL')_-${VERSION}.img -comp zstd -Xcompression-level $COMPRESSION -b 256K -small-readers 32 -block-readers 16 -noappend -wildcards -ef /tmp/squashfs-exclude.txt
+	mksquashfs . ${ROOTLOOP}/fs/img/_os_-${VERSION}.img -comp zstd -Xcompression-level $COMPRESSION -b 256K -small-readers 32 -block-readers 16 -noappend -wildcards -ef /tmp/squashfs-exclude.txt
 	sed -i -e 's|LABEL=rootfs  /disk|#LABEL=rootfs  /disk|' ${ROOTFS}/etc/fstab
 	rm -f /tmp/squashfs-exclude.txt
 	DATEFINISHS=`date +%s`
@@ -240,15 +250,18 @@ create_modules() {
 	echo "Squashfs files of modules done in $((DELTAS / 60))m $((DELTAS % 60))s"
 	umount ${ROOTFS}
 	umount ${DISK}* || umount ${DISK}*
+	echo "################################"
+	echo "Downloads: `du -sh ${DOWNLOADS} | cut -f 1`"
+	echo "################################"
 }
 
 image() {
-	if [ $FULL = 2 -a $QUICK = 0 ]; then
+	if [ $FULL -gt 1 -a $QUICK = 0 ]; then
 		SIZE=$((60 * 1024 * 1024 * 1024))
 	else
 		SIZE=$((15 * 1024 * 1024 * 1024))
 	fi
-	IMGF=${IMG}/maxi$([ $FULL = 2 ] && echo '-full')-arm64-$VERSION.img
+	IMGF=${IMG}/maxi$([ $FULL -gt 1 ] && echo '-full')-arm64-$VERSION.img
 	echo "Max img size: $((SIZE / 1024 / 1024 / 1024)) GiB"
 	truncate -s $SIZE ${IMGF}
 	dd if=${IMG}/sdcard-bootdelay1-m-s of=${IMGF} bs=$((1024 * 1024)) conv=notrunc
@@ -301,12 +314,15 @@ EOF
 		mount -o loop /tmp/_mnt_img/fs/img/_os_-${VERSION}.img ${ROOTFS}
 		LIST=`jq -r 'to_entries[] | select(.value | has("separateSquashfs")) | .key' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesdefault.json`
 		if [ $QUICK = 1 ]; then
-			LIST="limesurvey openwebui searxng stirlingpdf"
+			LIST="limesurvey ollama openwebui searxng stirlingpdf umami"
 		fi
-echo $LIST
+		echo "Copying: ${LIST}"
+		COUNT=1
+		TOTAL=$(printf "%s" $LIST | wc -w)
 		for MODULE in ${LIST}; do
+			printf "\r\033[K${COUNT}/${TOTAL}: ${MODULE}"
+			COUNT=$((COUNT + 1))
 			NAME=${MODULE}-$(jq -r --arg m ${MODULE} '.[$m].version' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesmeta.json)
-			echo "Copying ${NAME}"
 			dd if=${DOWNLOADS}/${NAME}.img of=${ROOTLOOP}/fs/img/${NAME}.img bs=16M oflag=direct,sync
 		done;
 		umount ${ROOTFS}
@@ -340,7 +356,7 @@ echo $LIST
 	losetup -d ${LOSETUP}
 	truncate -s $(((4 + 128 + FSMB) * 1024 * 1024)) ${IMGF}
 	echo "################################"
-	echo "Final img `basename ${IMGF}`: `ls -lah ${IMGF} | cut -d ' ' -f 5` (`du -sm ${IMGF} | cut -f 1`/`du -sbm ${IMGF} | cut -f 1` MiB)"
+	echo "`basename ${IMGF}` (full: $FULL, compression: ${COMPRESSION}): `ls -lah ${IMGF} | cut -d ' ' -f 5` (`du -sm ${IMGF} | cut -f 1`/`du -sbm ${IMGF} | cut -f 1` MiB)"
 	echo "################################"
 }
 
@@ -370,7 +386,7 @@ list() {
 	mv ${TXT}.new ${TXT}
 }
 
-if [ $FULL = 0 ]; then
+if [ $FULL = 0 -o $FULL = 3 ]; then
 	build
 fi
 if [ $FULL = 1 ]; then
