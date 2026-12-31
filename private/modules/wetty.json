@@ -11,10 +11,10 @@
 	"description": "A web-based terminal for secure shell access and server command-line sessions.",
 	"hero": "a retro terminal inside a web browser window, lit by a glowing green cursor in a dark room. nostalgic, cathode-glow, hacker",
 	"keywords": [
-		"browser",
 		"commandline",
 		"console",
 		"remote",
+		"server",
 		"session",
 		"shell",
 		"ssh",

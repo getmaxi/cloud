@@ -11,13 +11,13 @@
 	"description": "A browser-based SSH terminal for remotely accessing and administering servers.",
 	"hero": "a browser window with a glowing secure tunnel descending into a dark server, cursor blinking. cyberpunk, stealthy, direct",
 	"keywords": [
-		"administration",
+		"commandline",
 		"console",
-		"login",
 		"remote",
 		"server",
+		"session",
 		"shell",
-		"sshclient",
+		"ssh",
 		"terminal"
 	],
 	"proprietary": [
