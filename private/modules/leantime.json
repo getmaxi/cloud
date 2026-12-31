@@ -57,7 +57,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9740,
+		"localPort": 9551,
 		"path": "/usr/local/modules/leantime/public",
 		"permissions": [
 			"user"

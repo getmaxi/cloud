@@ -55,7 +55,7 @@
 			"postfix"
 		],
 		"enabled": true,
-		"localPort": 9776,
+		"localPort": 9582,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,

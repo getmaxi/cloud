@@ -54,7 +54,7 @@
 		"config": true,
 		"enabled": true,
 		"homepage": "/?h",
-		"localPort": 9702,
+		"localPort": 9447,
 		"permissions": [
 			"user"
 		],

@@ -68,7 +68,7 @@
 			"llamacpp"
 		],
 		"enabled": true,
-		"localPort": 9580,
+		"localPort": 9709,
 		"permissions": [
 			"user"
 		],

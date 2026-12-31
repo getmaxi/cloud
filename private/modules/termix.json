@@ -51,7 +51,7 @@
 		},
 		"config": true,
 		"enabled": true,
-		"localPort": 9784,
+		"localPort": 9713,
 		"path": "/usr/local/modules/termix/dist",
 		"permissions": [],
 		"permissionsPublicForbidden": true,

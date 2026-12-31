@@ -23,7 +23,7 @@
 		"DocSend"
 	],
 	"default": {
-		"localPort": 9634,
+		"localPort": 9633,
 		"permissions": []
 	}
 }

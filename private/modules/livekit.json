@@ -34,7 +34,7 @@
 	"default": {
 		"config": true,
 		"enabled": true,
-		"localPort": 9488,
+		"localPort": 9564,
 		"permissions": [
 			"user"
 		],

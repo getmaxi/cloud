@@ -65,7 +65,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9736,
+		"localPort": 9528,
 		"path": "/usr/local/modules/invoiceshelf/public",
 		"permissions": [
 			"user"

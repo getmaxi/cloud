@@ -50,7 +50,7 @@
 		},
 		"config": true,
 		"enabled": true,
-		"localPort": 9628,
+		"localPort": 9595,
 		"path": "/usr/local/modules/netalertx/front",
 		"permissions": [],
 		"permissionsPublicForbidden": true,

@@ -33,7 +33,7 @@
 		},
 		"enabled": true,
 		"homepage": "/docs",
-		"localPort": 9595,
+		"localPort": 9734,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,

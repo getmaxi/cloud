@@ -55,7 +55,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9735,
+		"localPort": 9512,
 		"path": "/usr/local/modules/grocy/public",
 		"permissions": [
 			"user"

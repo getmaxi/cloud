@@ -24,7 +24,7 @@
 		"Google Maps Timeline"
 	],
 	"default": {
-		"localPort": 9810,
+		"localPort": 9454,
 		"permissions": [],
 		"separateSquashfs": true
 	}

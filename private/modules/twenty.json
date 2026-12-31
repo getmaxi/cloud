@@ -41,7 +41,7 @@
 		],
 		"enabled": true,
 		"homepage": "/_twlogin.php",
-		"localPort": 9805,
+		"localPort": 9723,
 		"permissions": [
 			"user"
 		],

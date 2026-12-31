@@ -28,7 +28,7 @@
 			"prowlarr"
 		],
 		"enabled": true,
-		"localPort": 9555,
+		"localPort": 9666,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"reverseProxy": [

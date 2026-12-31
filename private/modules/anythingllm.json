@@ -29,7 +29,7 @@
 		"aiProxy": true,
 		"config": true,
 		"enabled": true,
-		"localPort": 9409,
+		"localPort": 9410,
 		"permissions": [
 			"user"
 		],

@@ -53,7 +53,7 @@
 		],
 		"config": true,
 		"enabled": true,
-		"localPort": 9443,
+		"localPort": 9479,
 		"permissions": [
 			"user"
 		],

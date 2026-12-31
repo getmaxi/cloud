@@ -28,7 +28,7 @@
 			"qbittorrent"
 		],
 		"enabled": true,
-		"localPort": 9551,
+		"localPort": 9662,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"reverseProxy": [

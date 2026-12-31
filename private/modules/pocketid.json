@@ -24,7 +24,7 @@
 		"Okta"
 	],
 	"default": {
-		"localPort": 9635,
+		"localPort": 9652,
 		"permissions": []
 	}
 }

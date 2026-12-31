@@ -32,7 +32,7 @@
 		],
 		"enabled": true,
 		"homepage": "/_status.php",
-		"localPort": 9503,
+		"localPort": 9587,
 		"noReset": true,
 		"permissions": [],
 		"reverseProxy": [

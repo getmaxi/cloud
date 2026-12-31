@@ -33,7 +33,7 @@
 			"postfix"
 		],
 		"enabled": true,
-		"localPort": 9626,
+		"localPort": 9522,
 		"path": "/usr/local/modules/hoppscotch/web",
 		"permissions": [
 			"user"

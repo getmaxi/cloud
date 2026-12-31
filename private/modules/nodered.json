@@ -49,7 +49,7 @@
 		},
 		"config": true,
 		"enabled": true,
-		"localPort": 9770,
+		"localPort": 9603,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,

@@ -55,7 +55,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9451,
+		"localPort": 9491,
 		"path": "/usr/local/modules/flarum/public",
 		"permissions": [
 			"user"

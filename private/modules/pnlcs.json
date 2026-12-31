@@ -57,7 +57,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9612,
+		"localPort": 9650,
 		"path": "/usr/local/modules/pnlcs/public",
 		"permissions": [
 			"user"

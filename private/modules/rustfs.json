@@ -29,7 +29,7 @@
 		"config": true,
 		"enabled": true,
 		"homepage": "/_rflogin.php",
-		"localPort": 9704,
+		"localPort": 9681,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,

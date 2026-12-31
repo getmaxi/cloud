@@ -26,7 +26,7 @@
 	"default": {
 		"enabled": true,
 		"addConfigBegin": "# Listening on 127.0.0.1 it refuses the MCP requests made to another name\n\tRequestHeader set Host \"127.0.0.1:8313\" \"expr=%{REQUEST_URI} =~ m#/(mcp|sse|message)$#\"",
-		"localPort": 9714,
+		"localPort": 9578,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,

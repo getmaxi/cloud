@@ -36,7 +36,7 @@
 		"enabled": true,
 		"followSymLinks": true,
 		"homepage": "/_rllogin",
-		"localPort": 9638,
+		"localPort": 9675,
 		"path": "/usr/local/modules/relaticle/public",
 		"permissions": [
 			"user"

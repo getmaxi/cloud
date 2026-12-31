@@ -30,7 +30,7 @@
 			"/usr/bin/pandoc"
 		],
 		"enabled": true,
-		"localPort": 9528,
+		"localPort": 9630,
 		"permissions": [
 			"user"
 		]

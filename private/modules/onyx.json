@@ -64,7 +64,7 @@
 		],
 		"enabled": true,
 		"homepage": "/auth/login",
-		"localPort": 9517,
+		"localPort": 9610,
 		"permissions": [
 			"user"
 		],

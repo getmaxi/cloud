@@ -56,7 +56,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9406,
+		"localPort": 9407,
 		"path": "/usr/local/modules/agendav/web/public",
 		"permissions": [
 			"user"

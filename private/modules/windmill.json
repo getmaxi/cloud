@@ -59,7 +59,7 @@
 		],
 		"enabled": true,
 		"homepage": "/user/login",
-		"localPort": 9800,
+		"localPort": 9747,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,

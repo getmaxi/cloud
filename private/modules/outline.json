@@ -34,7 +34,7 @@
 		],
 		"enabled": true,
 		"homepage": "/_ollogin.php",
-		"localPort": 9526,
+		"localPort": 9627,
 		"permissions": [
 			"user"
 		],

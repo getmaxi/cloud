@@ -56,7 +56,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9751,
+		"localPort": 9621,
 		"path": "/usr/local/modules/opensourcepos/public",
 		"permissions": [
 			"user"

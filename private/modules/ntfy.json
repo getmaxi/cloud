@@ -46,7 +46,7 @@
 		"config": true,
 		"enabled": true,
 		"homepage": "/login",
-		"localPort": 9513,
+		"localPort": 9604,
 		"permissions": [
 			"user"
 		],

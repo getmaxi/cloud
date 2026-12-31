@@ -30,7 +30,7 @@
 			"redis"
 		],
 		"enabled": true,
-		"localPort": 9786,
+		"localPort": 9680,
 		"permissions": [
 			"user"
 		],

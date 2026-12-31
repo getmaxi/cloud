@@ -54,7 +54,7 @@
 		"config": true,
 		"enabled": true,
 		"homepage": "/login",
-		"localPort": 9793,
+		"localPort": 9444,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,

@@ -24,7 +24,7 @@
 		"YouTube Premium"
 	],
 	"default": {
-		"localPort": 9644,
+		"localPort": 9721,
 		"permissions": [],
 		"separateSquashfs": true
 	}

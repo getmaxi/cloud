@@ -50,7 +50,7 @@
 		},
 		"config": true,
 		"enabled": true,
-		"localPort": 9600,
+		"localPort": 9743,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,

@@ -57,7 +57,7 @@
 			"postfix"
 		],
 		"enabled": true,
-		"localPort": 9633,
+		"localPort": 9620,
 		"path": "/usr/local/modules/opensign/web",
 		"permissions": [
 			"user"

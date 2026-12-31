@@ -27,7 +27,7 @@
 	"default": {
 		"aiProxy": true,
 		"enabled": true,
-		"localPort": 9519,
+		"localPort": 9615,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"reverseProxy": [

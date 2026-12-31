@@ -58,7 +58,7 @@
 		"enabled": true,
 		"homepage": "/login",
 		"followSymLinks": true,
-		"localPort": 9615,
+		"localPort": 9448,
 		"path": "/usr/local/modules/crater/public",
 		"permissions": [
 			"user"

@@ -28,7 +28,7 @@
 	"default": {
 		"addConfigBegin": "RequestHeader set Host localhost",
 		"enabled": true,
-		"localPort": 9579,
+		"localPort": 9708,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"reverseProxy": [

@@ -33,7 +33,7 @@
 		],
 		"enabled": true,
 		"homepage": "/_wklogin.php",
-		"localPort": 9804,
+		"localPort": 9741,
 		"permissions": [
 			"user"
 		],

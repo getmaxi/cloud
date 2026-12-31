@@ -59,7 +59,7 @@
 		],
 		"enabled": true,
 		"homepage": "/ui",
-		"localPort": 9486,
+		"localPort": 9562,
 		"permissions": [],
 		"resetRoot": true,
 		"reverseProxy": [

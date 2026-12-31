@@ -26,7 +26,7 @@
 		"Strong"
 	],
 	"default": {
-		"localPort": 9630,
+		"localPort": 9616,
 		"permissions": [],
 		"separateSquashfs": true
 	}

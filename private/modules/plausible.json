@@ -54,7 +54,7 @@
 			"clickhouse"
 		],
 		"enabled": true,
-		"localPort": 9543,
+		"localPort": 9649,
 		"permissions": [
 			"user"
 		],

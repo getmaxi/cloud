@@ -53,7 +53,7 @@
 		"config": true,
 		"enabled": true,
 		"homepage": "/admin/login/",
-		"localPort": 9759,
+		"localPort": 9414,
 		"permissions": [
 			"user"
 		],

@@ -30,7 +30,7 @@
 		"aiProxy": true,
 		"config": true,
 		"enabled": true,
-		"localPort": 9643,
+		"localPort": 9706,
 		"path": "/usr/local/modules/surfsense/surfsense_local/frontend/dist",
 		"permissions": [
 			"user"

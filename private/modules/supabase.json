@@ -25,7 +25,7 @@
 		"Firebase"
 	],
 	"default": {
-		"localPort": 9642,
+		"localPort": 9702,
 		"permissions": [],
 		"separateSquashfs": true
 	}

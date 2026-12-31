@@ -58,7 +58,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9616,
+		"localPort": 9423,
 		"path": "/usr/local/modules/bagisto/public",
 		"permissions": [
 			"user"

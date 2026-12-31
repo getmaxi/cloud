@@ -33,7 +33,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9752,
+		"localPort": 9690,
 		"path": "/usr/local/modules/shlink/public",
 		"permissions": [
 			"user"

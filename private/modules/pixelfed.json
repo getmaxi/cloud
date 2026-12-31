@@ -57,7 +57,7 @@
 		"enabled": true,
 		"followSymLinks": true,
 		"homepage": "/login",
-		"localPort": 9746,
+		"localPort": 9647,
 		"path": "/usr/local/modules/pixelfed/public",
 		"permissions": [
 			"user"

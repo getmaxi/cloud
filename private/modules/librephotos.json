@@ -60,7 +60,7 @@
 			"^/(login)?$"
 		],
 		"enabled": true,
-		"localPort": 9481,
+		"localPort": 9554,
 		"permissions": [
 			"user"
 		],

@@ -58,7 +58,7 @@
 		],
 		"directoryIndex": "index.php",
 		"enabled": true,
-		"localPort": 9610,
+		"localPort": 9590,
 		"path": "/usr/local/modules/moodle/public",
 		"permissions": [
 			"user"

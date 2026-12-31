@@ -69,7 +69,7 @@
 		],
 		"enabled": true,
 		"homepage": "/login",
-		"localPort": 9627,
+		"localPort": 9576,
 		"path": "/disk/admin/modules/maxun/web",
 		"permissions": [
 			"user"

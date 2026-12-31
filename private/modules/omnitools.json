@@ -28,7 +28,7 @@
 		"addLineInDirectory": "FallbackResource /index.html",
 		"directoryIndex": "index.html",
 		"enabled": true,
-		"localPort": 9724,
+		"localPort": 9607,
 		"permissions": [
 			"user"
 		]

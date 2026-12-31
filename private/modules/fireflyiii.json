@@ -53,7 +53,7 @@
 		"config": true,
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9449,
+		"localPort": 9489,
 		"path": "/usr/local/modules/fireflyiii/public",
 		"permissions": [
 			"user"

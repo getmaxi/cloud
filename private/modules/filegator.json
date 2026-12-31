@@ -67,7 +67,7 @@
 		"config": true,
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9448,
+		"localPort": 9488,
 		"path": "/usr/local/modules/filegator/dist",
 		"permissions": [
 			"user"

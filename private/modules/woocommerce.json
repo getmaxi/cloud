@@ -56,7 +56,7 @@
 		"directoryIndex": "index.php",
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9614,
+		"localPort": 9748,
 		"path": "/usr/local/modules/woocommerce",
 		"permissions": [
 			"user"

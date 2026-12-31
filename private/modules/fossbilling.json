@@ -57,7 +57,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9611,
+		"localPort": 9495,
 		"permissions": [
 			"user"
 		],

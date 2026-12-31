@@ -64,7 +64,7 @@
 		],
 		"enabled": true,
 		"homepage": "/auth/sign-in",
-		"localPort": 9768,
+		"localPort": 9537,
 		"path": "/disk/admin/modules/kaneo/web",
 		"permissions": [
 			"user"

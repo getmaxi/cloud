@@ -53,7 +53,7 @@
 			"mysql"
 		],
 		"enabled": true,
-		"localPort": 9436,
+		"localPort": 9468,
 		"permissions": [
 			"hardware"
 		],

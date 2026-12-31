@@ -63,7 +63,7 @@
 			"clickhouse"
 		],
 		"enabled": true,
-		"localPort": 9516,
+		"localPort": 9609,
 		"permissions": [],
 		"resetRoot": true,
 		"reverseProxy": [

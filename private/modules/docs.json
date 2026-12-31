@@ -25,7 +25,7 @@
 		"Notion"
 	],
 	"default": {
-		"localPort": 9816,
+		"localPort": 9461,
 		"permissions": [],
 		"separateSquashfs": true
 	}

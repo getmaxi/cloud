@@ -72,7 +72,7 @@
 		"enabled": true,
 		"followSymLinks": true,
 		"homepage": "/index.php/login",
-		"localPort": 9731,
+		"localPort": 9471,
 		"permissions": [
 			"user"
 		],

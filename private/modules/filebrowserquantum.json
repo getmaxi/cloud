@@ -26,7 +26,7 @@
 		"addConfigBegin": "AppRemoteUser header\n\tRequestHeader set X-Groups admins",
 		"config": true,
 		"enabled": true,
-		"localPort": 9709,
+		"localPort": 9486,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,

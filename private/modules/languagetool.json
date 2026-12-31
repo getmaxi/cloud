@@ -27,7 +27,7 @@
 	"default": {
 		"enabled": true,
 		"homepage": "/v2/languages",
-		"localPort": 9789,
+		"localPort": 9550,
 		"permissions": [
 			"user"
 		],

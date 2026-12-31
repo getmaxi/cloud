@@ -67,7 +67,7 @@
 			"nginx"
 		],
 		"enabled": true,
-		"localPort": 9510,
+		"localPort": 9599,
 		"path": "/usr/local/modules/nginxproxymanager/frontend",
 		"permissions": [],
 		"permissionsPublicForbidden": true,

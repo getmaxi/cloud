@@ -24,7 +24,7 @@
 		"Otter.ai"
 	],
 	"default": {
-		"localPort": 9645,
+		"localPort": 9732,
 		"permissions": [],
 		"separateSquashfs": true
 	}

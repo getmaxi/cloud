@@ -23,7 +23,7 @@
 	"proprietary": [],
 	"default": {
 		"enabled": true,
-		"localPort": 9569,
+		"localPort": 9689,
 		"permissions": [
 			"user"
 		],

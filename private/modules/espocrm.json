@@ -47,7 +47,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9732,
+		"localPort": 9480,
 		"path": "/usr/local/modules/espocrm/public",
 		"permissions": [
 			"user"

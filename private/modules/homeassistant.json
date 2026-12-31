@@ -69,7 +69,7 @@
 			"zigbee2mqtt"
 		],
 		"enabled": true,
-		"localPort": 9461,
+		"localPort": 9518,
 		"permissions": [
 			"user"
 		],

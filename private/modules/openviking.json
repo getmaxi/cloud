@@ -62,7 +62,7 @@
 		},
 		"enabled": true,
 		"homepage": "/studio/",
-		"localPort": 9522,
+		"localPort": 9622,
 		"permissions": [],
 		"resetRoot": true,
 		"reverseProxy": [

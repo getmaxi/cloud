@@ -58,7 +58,7 @@
 		"enabled": true,
 		"followSymLinks": true,
 		"homepage": "/s/login",
-		"localPort": 9743,
+		"localPort": 9575,
 		"permissions": [
 			"user"
 		],

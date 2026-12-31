@@ -52,7 +52,7 @@
 		],
 		"config": true,
 		"enabled": true,
-		"localPort": 9553,
+		"localPort": 9664,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"reverseProxy": [

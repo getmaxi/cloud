@@ -70,7 +70,7 @@
 		],
 		"enabled": true,
 		"homepage": "/account/login",
-		"localPort": 9607,
+		"localPort": 9415,
 		"path": "/disk/admin/modules/atlascmms/web",
 		"permissions": [
 			"user"

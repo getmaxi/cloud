@@ -73,7 +73,7 @@
 		],
 		"config": true,
 		"enabled": true,
-		"localPort": 9412,
+		"localPort": 9416,
 		"permissions": [
 			"user"
 		],

@@ -63,7 +63,7 @@
 		],
 		"config": true,
 		"enabled": true,
-		"localPort": 9505,
+		"localPort": 9592,
 		"permissions": [],
 		"reverseProxy": [
 			{

@@ -56,7 +56,7 @@
 			"bun"
 		],
 		"enabled": true,
-		"localPort": 9425,
+		"localPort": 9446,
 		"permissions": [
 			"user"
 		],

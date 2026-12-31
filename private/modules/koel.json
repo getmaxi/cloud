@@ -56,7 +56,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9739,
+		"localPort": 9544,
 		"path": "/usr/local/modules/koel/public",
 		"permissions": [
 			"user"

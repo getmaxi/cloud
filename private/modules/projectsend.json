@@ -84,7 +84,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9548,
+		"localPort": 9659,
 		"path": "/usr/local/modules/projectsend/public",
 		"permissions": [
 			"user"

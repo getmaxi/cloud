@@ -29,7 +29,7 @@
 		"config": true,
 		"enabled": true,
 		"homepage": "/health",
-		"localPort": 9589,
+		"localPort": 9725,
 		"permissions": [],
 		"reverseProxy": [
 			{

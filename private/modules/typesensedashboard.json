@@ -30,7 +30,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9590,
+		"localPort": 9726,
 		"permissions": [],
 		"reverseProxy": [
 			{

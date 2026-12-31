@@ -56,7 +56,7 @@
 			"meilisearch"
 		],
 		"enabled": true,
-		"localPort": 9629,
+		"localPort": 9611,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,

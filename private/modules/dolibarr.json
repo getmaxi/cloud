@@ -55,7 +55,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9730,
+		"localPort": 9467,
 		"path": "/usr/local/modules/dolibarr/htdocs",
 		"permissions": [
 			"user"

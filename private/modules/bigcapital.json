@@ -68,7 +68,7 @@
 		],
 		"enabled": true,
 		"homepage": "/auth/login",
-		"localPort": 9812,
+		"localPort": 9429,
 		"path": "/usr/local/modules/bigcapital/packages/webapp/dist",
 		"permissions": [
 			"user"

@@ -56,7 +56,7 @@
 		"directoryIndex": "index.php",
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9602,
+		"localPort": 9749,
 		"path": "/usr/local/modules/wordpress",
 		"permissions": [
 			"user"

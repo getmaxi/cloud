@@ -52,7 +52,7 @@
 			"^/\\.auth/central/login$"
 		],
 		"enabled": true,
-		"localPort": 9571,
+		"localPort": 9692,
 		"permissions": [],
 		"reverseProxy": [
 			{

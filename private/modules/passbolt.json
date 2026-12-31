@@ -34,7 +34,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9530,
+		"localPort": 9634,
 		"path": "/usr/local/modules/passbolt/webroot",
 		"permissions": [
 			"user"

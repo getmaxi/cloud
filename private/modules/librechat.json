@@ -69,7 +69,7 @@
 			"mongodb"
 		],
 		"enabled": true,
-		"localPort": 9480,
+		"localPort": 9552,
 		"permissions": [
 			"user"
 		],

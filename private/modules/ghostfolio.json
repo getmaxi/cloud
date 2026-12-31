@@ -32,7 +32,7 @@
 		],
 		"enabled": true,
 		"homepage": "/_gflogin.php",
-		"localPort": 9764,
+		"localPort": 9502,
 		"permissions": [
 			"user"
 		],

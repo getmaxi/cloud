@@ -29,7 +29,7 @@
 		"config": true,
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9504,
+		"localPort": 9589,
 		"path": "/usr/local/modules/monica/public",
 		"permissions": [
 			"user"

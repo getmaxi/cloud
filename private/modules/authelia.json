@@ -54,7 +54,7 @@
 		],
 		"config": true,
 		"enabled": true,
-		"localPort": 9413,
+		"localPort": 9418,
 		"permissions": [],
 		"resetRoot": true,
 		"reverseProxy": [

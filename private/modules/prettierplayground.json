@@ -24,7 +24,7 @@
 	"default": {
 		"enabled": true,
 		"homepage": "/playground",
-		"localPort": 9546,
+		"localPort": 9657,
 		"permissions": [
 			"user"
 		]

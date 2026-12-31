@@ -51,7 +51,7 @@
 		],
 		"config": true,
 		"enabled": true,
-		"localPort": 9718,
+		"localPort": 9711,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,

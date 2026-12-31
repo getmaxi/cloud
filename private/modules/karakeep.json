@@ -56,7 +56,7 @@
 			"meilisearch"
 		],
 		"enabled": true,
-		"localPort": 9474,
+		"localPort": 9538,
 		"permissions": [
 			"user"
 		],

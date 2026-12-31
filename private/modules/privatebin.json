@@ -26,7 +26,7 @@
 	"default": {
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9547,
+		"localPort": 9658,
 		"permissions": [
 			"user"
 		],

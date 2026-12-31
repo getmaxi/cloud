@@ -27,7 +27,7 @@
 		"addConfigBegin": "AppRemoteUser header\n\tIncludeOptional /disk/admin/modules/owncast/apache2.conf",
 		"config": true,
 		"enabled": true,
-		"localPort": 9707,
+		"localPort": 9628,
 		"permissions": [
 			"user"
 		],

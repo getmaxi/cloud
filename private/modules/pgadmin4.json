@@ -57,7 +57,7 @@
 			"postgresql"
 		],
 		"enabled": true,
-		"localPort": 9532,
+		"localPort": 9637,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,

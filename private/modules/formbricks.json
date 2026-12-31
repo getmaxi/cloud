@@ -68,7 +68,7 @@
 			"postfix"
 		],
 		"enabled": true,
-		"localPort": 9453,
+		"localPort": 9494,
 		"permissions": [
 			"user"
 		],

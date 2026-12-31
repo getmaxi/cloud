@@ -59,7 +59,7 @@
 		],
 		"enabled": true,
 		"homepage": "/ghost/",
-		"localPort": 9763,
+		"localPort": 9501,
 		"permissions": [
 			"user"
 		],

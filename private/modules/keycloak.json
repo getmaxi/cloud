@@ -58,7 +58,7 @@
 			"mysql"
 		],
 		"enabled": true,
-		"localPort": 9475,
+		"localPort": 9541,
 		"permissions": [],
 		"resetRoot": true,
 		"reverseProxy": [

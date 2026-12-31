@@ -83,7 +83,7 @@
 		},
 		"config": true,
 		"enabled": true,
-		"localPort": 9403,
+		"localPort": 9404,
 		"permissions": [],
 		"permissionsPublicForbidden": true
 	}

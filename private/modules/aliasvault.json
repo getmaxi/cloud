@@ -56,7 +56,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9408,
+		"localPort": 9409,
 		"path": "/usr/local/modules/aliasvault/client",
 		"permissions": [
 			"user"

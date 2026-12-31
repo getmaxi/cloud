@@ -30,7 +30,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9433,
+		"localPort": 9462,
 		"path": "/disk/admin/modules/docsify",
 		"permissions": [
 			"public"

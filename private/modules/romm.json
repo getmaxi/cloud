@@ -35,7 +35,7 @@
 		],
 		"enabled": true,
 		"homepage": "/_rmlogin.php",
-		"localPort": 9639,
+		"localPort": 9677,
 		"path": "/usr/local/modules/romm/frontend/dist",
 		"permissions": [
 			"user"

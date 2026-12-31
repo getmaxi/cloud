@@ -57,7 +57,7 @@
 		"enabled": true,
 		"followSymLinks": true,
 		"homepage": "/en/login",
-		"localPort": 9738,
+		"localPort": 9543,
 		"path": "/usr/local/modules/kimai/public",
 		"permissions": [
 			"user"

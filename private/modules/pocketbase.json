@@ -53,7 +53,7 @@
 		"config": true,
 		"enabled": true,
 		"homepage": "/_/",
-		"localPort": 9701,
+		"localPort": 9651,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,

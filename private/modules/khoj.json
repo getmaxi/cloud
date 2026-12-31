@@ -39,7 +39,7 @@
 		],
 		"enabled": true,
 		"homepage": "/_khlogin.php",
-		"localPort": 9476,
+		"localPort": 9542,
 		"permissions": [
 			"user"
 		],

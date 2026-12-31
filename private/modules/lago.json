@@ -64,7 +64,7 @@
 		],
 		"directoryIndex": "index.html",
 		"enabled": true,
-		"localPort": 9620,
+		"localPort": 9547,
 		"path": "/usr/local/modules/lago/front",
 		"permissions": [
 			"user"

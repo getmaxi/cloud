@@ -64,7 +64,7 @@
 		],
 		"enabled": true,
 		"indexes": true,
-		"localPort": 9415,
+		"localPort": 9420,
 		"multiViews": true,
 		"permissions": [
 			"user"

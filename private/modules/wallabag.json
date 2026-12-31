@@ -58,7 +58,7 @@
 		"directoryIndex": "app.php",
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9749,
+		"localPort": 9736,
 		"path": "/usr/local/modules/wallabag/web",
 		"permissions": [
 			"user"

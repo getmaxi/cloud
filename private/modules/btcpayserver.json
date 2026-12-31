@@ -25,7 +25,7 @@
 		"Coinbase Commerce"
 	],
 	"default": {
-		"localPort": 9813,
+		"localPort": 9434,
 		"permissions": [],
 		"separateSquashfs": true
 	}

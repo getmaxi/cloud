@@ -33,7 +33,7 @@
 		],
 		"enabled": true,
 		"homepage": "/_wjlogin.php",
-		"localPort": 9773,
+		"localPort": 9746,
 		"permissions": [
 			"user"
 		],

@@ -55,7 +55,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9572,
+		"localPort": 9694,
 		"path": "/usr/local/modules/snipeit/public",
 		"permissions": [
 			"user"

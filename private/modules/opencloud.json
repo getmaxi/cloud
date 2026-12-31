@@ -53,7 +53,7 @@
 		"config": true,
 		"enabled": true,
 		"homepage": "/files/",
-		"localPort": 9721,
+		"localPort": 9614,
 		"permissions": [
 			"user"
 		],

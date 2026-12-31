@@ -28,7 +28,7 @@
 	"default": {
 		"config": true,
 		"enabled": true,
-		"localPort": 9477,
+		"localPort": 9546,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,

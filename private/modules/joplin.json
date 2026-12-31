@@ -50,7 +50,7 @@
 		},
 		"config": true,
 		"enabled": true,
-		"localPort": 9472,
+		"localPort": 9533,
 		"permissions": [
 			"user"
 		],

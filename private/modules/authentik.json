@@ -38,7 +38,7 @@
 		],
 		"enabled": true,
 		"homepage": "/_aklogin.php",
-		"localPort": 9414,
+		"localPort": 9419,
 		"permissions": [],
 		"resetRoot": true,
 		"reverseProxy": [

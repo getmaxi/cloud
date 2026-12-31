@@ -61,7 +61,7 @@
 			"mysql"
 		],
 		"enabled": true,
-		"localPort": 9499,
+		"localPort": 9583,
 		"permissions": [
 			"user"
 		],

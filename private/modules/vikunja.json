@@ -62,7 +62,7 @@
 		],
 		"config": true,
 		"enabled": true,
-		"localPort": 9710,
+		"localPort": 9733,
 		"permissions": [
 			"user"
 		],

@@ -68,7 +68,7 @@
 			"postgresql"
 		],
 		"enabled": true,
-		"localPort": 9431,
+		"localPort": 9458,
 		"permissions": [
 			"user"
 		],

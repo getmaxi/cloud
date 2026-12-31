@@ -61,7 +61,7 @@
 			"postgresql"
 		],
 		"enabled": true,
-		"localPort": 9570,
+		"localPort": 9691,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"reverseProxy": [

@@ -31,7 +31,7 @@
 			"searxng"
 		],
 		"enabled": true,
-		"localPort": 9785,
+		"localPort": 9730,
 		"permissions": [
 			"user"
 		],

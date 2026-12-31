@@ -35,7 +35,7 @@
 			"storage": 1024
 		},
 		"enabled": true,
-		"localPort": 9514,
+		"localPort": 9606,
 		"permissions": [],
 		"reverseProxy": [
 			{

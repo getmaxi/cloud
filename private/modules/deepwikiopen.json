@@ -25,7 +25,7 @@
 		"Swimm"
 	],
 	"default": {
-		"localPort": 9617,
+		"localPort": 9455,
 		"permissions": []
 	}
 }

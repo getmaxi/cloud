@@ -60,7 +60,7 @@
 		},
 		"config": true,
 		"enabled": true,
-		"localPort": 9502,
+		"localPort": 9586,
 		"permissions": [],
 		"reverseProxy": [
 			{

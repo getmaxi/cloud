@@ -55,7 +55,7 @@
 		],
 		"enabled": true,
 		"homepage": "/admin",
-		"localPort": 9604,
+		"localPort": 9751,
 		"permissions": [
 			"hardware",
 			"user"

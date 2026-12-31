@@ -52,7 +52,7 @@
 		],
 		"config": true,
 		"enabled": true,
-		"localPort": 9720,
+		"localPort": 9470,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,

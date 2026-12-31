@@ -51,7 +51,7 @@
 		"enabled": true,
 		"followSymLinks": true,
 		"homepage": "/ucp.php?mode=login",
-		"localPort": 9535,
+		"localPort": 9640,
 		"permissions": [
 			"user"
 		],

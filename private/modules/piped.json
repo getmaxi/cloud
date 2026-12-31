@@ -35,7 +35,7 @@
 			"postgresql"
 		],
 		"enabled": true,
-		"localPort": 9541,
+		"localPort": 9646,
 		"path": "/usr/local/modules/piped/dist",
 		"permissions": [
 			"user"

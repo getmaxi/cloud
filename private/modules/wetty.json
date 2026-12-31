@@ -31,7 +31,7 @@
 		],
 		"enabled": true,
 		"frameable": true,
-		"localPort": 9599,
+		"localPort": 9742,
 		"permissions": [
 			"superadmin"
 		],

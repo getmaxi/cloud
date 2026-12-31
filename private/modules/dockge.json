@@ -33,7 +33,7 @@
 		],
 		"enabled": true,
 		"homepage": "/_dklogin.php",
-		"localPort": 9432,
+		"localPort": 9459,
 		"permissions": [],
 		"permissionsPublicForbidden": true,
 		"resetRoot": true,

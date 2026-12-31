@@ -57,7 +57,7 @@
 		],
 		"enabled": true,
 		"followSymLinks": true,
-		"localPort": 9748,
+		"localPort": 9695,
 		"path": "/usr/local/modules/solidtime/public",
 		"permissions": [
 			"user"
