@@ -20,6 +20,8 @@ curl -fsSL https://downloads.claude.ai/keys/claude-code.asc -o /etc/apt/keyrings
 echo "deb [arch=arm64 signed-by=/etc/apt/keyrings/claude-code.asc] https://downloads.claude.ai/claude-code/apt/stable stable main" > /etc/apt/sources.list.d/claude-code.list
 apt-get update
 apt-get install -y claude-code
+# bubblewrap: sandbox() of _core_/ai/aiEngine.inc runs claude and codex in it
+apt-get install -y bubblewrap
 
 cd /home/ai/build
 npm -g install @openai/codex

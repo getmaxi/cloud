@@ -228,6 +228,30 @@ function promptImages($messages) {
 
 /*
 ################################
+Sandbox of the CLIs
+################################
+*/
+// claude and codex run in bubblewrap: the system read-only, CWD the only folder seen and writable. Nothing else of the
+// disk is visible: keys (ai-maxi.inc, _config_), databases, sites, the folders of the other clouds on the server
+function sandbox($command) {
+	if (!is_executable("/usr/bin/bwrap"))
+		throw new RuntimeException("bubblewrap missing (apt-get install bubblewrap)");
+	$sandbox = ["/usr/bin/bwrap", "--die-with-parent", "--new-session", "--unshare-all", "--share-net", "--ro-bind", "/usr", "/usr"];
+	// Merged /usr: /bin, /lib... are links to usr/
+	foreach (["/bin", "/sbin", "/lib", "/lib64"] as $dir)
+		if (is_link($dir))
+			array_push($sandbox, "--symlink", readlink($dir), $dir);
+		else if (is_dir($dir))
+			array_push($sandbox, "--ro-bind", $dir, $dir);
+	// From /etc only what DNS, TLS, users and the dynamic linker need
+	foreach (["resolv.conf", "hosts", "host.conf", "nsswitch.conf", "gai.conf", "ssl", "ca-certificates", "ca-certificates.conf", "passwd", "group", "localtime", "alternatives", "ld.so.cache", "ld.so.conf", "ld.so.conf.d"] as $file)
+		array_push($sandbox, "--ro-bind-try", "/etc/" . $file, "/etc/" . $file);
+	array_push($sandbox, "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--bind", CWD, CWD, "--chdir", CWD, "--setenv", "HOME", CWD, "--");
+	return array_merge($sandbox, $command);
+}
+
+/*
+################################
 Claude backend
 ################################
 */
@@ -271,7 +295,7 @@ function claudeRun($prompt, $modelType, $schema = null, $onEvent = null) {
 		$deltaType = $schema !== null ? "input_json_delta" : "text_delta";
 		$deltaKey = $schema !== null ? "partial_json" : "text";
 		$descriptors = [0 => ["pipe", "r"], 1 => ["pipe", "w"], 2 => ["pipe", "w"]];
-		$process = proc_open($command, $descriptors, $pipes, CWD, $env);
+		$process = proc_open(sandbox($command), $descriptors, $pipes, CWD, $env);
 		if (!is_resource($process))
 			throw new RuntimeException("Failed to start Claude");
 		// Claude reads the whole prompt before writing anything, so a blocking write cannot deadlock
@@ -424,9 +448,11 @@ function codexRun($prompt, $modelType, $schema = null, $onEvent = null) {
 	$completed = false;
 	$start = microtime(true);
 	try {
-		$command = ["/usr/local/bin/codex", "app-server"];
+		// No shell for the model (like --tools "" of claude): in the sandbox it would only see CWD, its own login included.
+		// Its read-only sandbox can't start inside bubblewrap anyway (no nested namespace), so a command would fail
+		$command = ["/usr/local/bin/codex", "app-server", "--disable", "shell_tool", "--disable", "unified_exec"];
 		$descriptors = [0 => ["pipe", "r"], 1 => ["pipe", "w"], 2 => ["pipe", "w"]];
-		$process = proc_open($command, $descriptors, $pipes, CWD, $env);
+		$process = proc_open(sandbox($command), $descriptors, $pipes, CWD, $env);
 		if (!is_resource($process))
 			throw new RuntimeException("Failed to start Codex app-server");
 		stream_set_blocking($pipes[1], false);
