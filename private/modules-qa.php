@@ -47,7 +47,7 @@ foreach ($files as $file) {
 		continue;
 	$data = json_decode(file_get_contents($fullPath), true);
 	$module = $data["module"];
-	if ($data["web"] == true) {
+	if ($data["web"] ?? false == true) {
 		$out[$module] = array();
 		$out[$module]["test"] = "";
 		$out[$module]["wake (state)"] = $wake[$module]["state"] ?? "";
