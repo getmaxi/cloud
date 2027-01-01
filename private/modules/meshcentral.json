@@ -8,7 +8,7 @@
 	"ready": false,
 	"web": true,
 	"database": "",
-	"github": "Ylianst/MeshCentral",
+	"github": "MeshCentral-org/MeshCentral",
 	"description": "Remote management of all your PCs.",
 	"hero": "a mesh of light connecting computers of a whole building. commanding, connected, vigilant",
 	"keywords": [
