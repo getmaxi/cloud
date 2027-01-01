@@ -33,3 +33,5 @@ elif [ $OS = "pios" ]; then
 	cd ..
 	apt-mark hold mariadb-common
 fi
+
+DATATODISK mysql mysql.service

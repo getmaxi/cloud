@@ -4,3 +4,6 @@
 
 apt-get -y install postgresql
 apt-get -y install postgresql-17-pgvector
+
+# Not postgresql.service: its stop doesn't wait for the end of the database
+DATATODISK postgresql postgresql@17-main.service

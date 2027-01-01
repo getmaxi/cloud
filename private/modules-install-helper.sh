@@ -60,4 +60,12 @@ TAILWIND() {
 	rm -f "$F"
 }
 
+# DATATODISK name service: moves /var/lib/name to /disk/admin/modules, the data is kept when an OS upgrade replaces the rest
+DATATODISK() {
+	[ -L "/var/lib/$1" ] && return 0
+	systemctl stop "$2"
+	mv "/var/lib/$1" /disk/admin/modules/ && ln -s "/disk/admin/modules/$1" "/var/lib/$1"
+	systemctl start "$2"
+}
+
 echo "Installing $MODULE $VERSION"
