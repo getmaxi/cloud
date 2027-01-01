@@ -1,7 +1,7 @@
 # Homebrew: to copy to Casks/ of getmaxi/homebrew-tap. version and sha256 are written by prepare.sh
 cask "maxi-cloud" do
 	version "1.0"
-	sha256 "2317f8475328c10ce4be0db61a1df0591d04ffc00743b666237d7efad668fe6d"
+	sha256 "7bbff626f963816c6de1955dc07fbbc53158babe766cbeb02c2de2b7522daed8"
 
 	url "https://downloads.maxi.cloud/mac/#{version}/maxi-macos-#{version}.zip"
 	name "mAxI.cloud"
