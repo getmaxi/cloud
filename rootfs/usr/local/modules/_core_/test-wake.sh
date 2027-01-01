@@ -9,6 +9,7 @@ echo "*******************************************************"
 echo "Usage for test-wake [-h -t seconds] [module ...]"
 echo "h:	Print this usage and exit"
 echo "t:	Timeout per module in seconds (default 300)"
+echo "w:	Wait setup2 is done"
 echo "Without module, every web module of modulesdefault.json is tested"
 echo "Results: /var/log/_core_/wake.csv (date;module;type;seconds;http;state)"
 exit 0
@@ -19,16 +20,24 @@ HELPER=/usr/local/modules/_core_/helper.sh
 CSV=/var/log/_core_/wake.csv
 TIMEOUT=300
 CLOUDNAME=$(jq -r ".info.name" /disk/admin/modules/_config_/_core_.json)
-while getopts ht:u: opt; do
+WAIT=0
+while getopts ht:u:w opt; do
 	case "$opt" in
 		h) helper;;
 		t) TIMEOUT=$OPTARG;;
+		w) WAIT=1;;
 		*) helper;;
 	esac
 done
 shift $((OPTIND -1))
 
 case "$TIMEOUT" in ""|*[!0-9]*) echo "Bad timeout"; exit 1;; esac
+
+if [ $WAIT = 1 ]; then
+	while [ "`jq -r .info.setup /disk/admin/modules/_config_/_core_.json`" != "done2" ]; do
+		sleep 60
+	done
+fi
 
 CLOUDNAME=$(jq -r ".info.name" /disk/admin/modules/_config_/_core_.json)
 case "$CLOUDNAME" in ""|null|*[!a-z0-9_-]*) echo "Bad cloudname"; exit 1;; esac
