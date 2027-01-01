@@ -309,7 +309,7 @@ function generateImageCodex($data, $kind) {
 	generateCodex($command);
 }
 
-function generateImagesCodex($data) {
+function generateImagesCodex2($data) {
 	$backdrop = $data["backdrop"];
 	$poster = $data["poster"];
 	// Codex resends its whole context at each step: dictate the steps to keep them to a minimum
@@ -331,6 +331,21 @@ function generateImagesCodex($data) {
 
 function generateIconCodex($module, $path) {
 	$prompt = "Generate a png icon image with aspect ratio 1:1 (512x512), fully transparent with only black RGB(0,0,0) color, and save it to " . $path . ". It should be a simple generic icon depicting a software project name \"" . $module["name"] . "\" which description is: " . $module["description"];
+	$command = "codex exec --cd " . __DIR__ . " --sandbox workspace-write --json " . escapeshellarg($prompt);
+	printf("Generating icon: %s\n", $module["name"]);
+	generateCodex($command);
+}
+
+function generateIconCodex2($module, $path) {
+	// The image is drawn in black on white, then convert turns the darkness into opacity: pure black RGB(0,0,0) on transparent
+	$convert = "convert ICON_PNG -background white -alpha remove -alpha off -colorspace Gray -negate -level 5%,95% -resize 512x512! -background black -alpha shape PNG32:" . $path;
+	$prompt = implode("\n", [
+		"Generate one icon in exactly two steps. Do not read any skill, list tools, search files or check the result.",
+		"Step 1: in a single script, call tools.image_gen__imagegen exactly once, with transparent_background false and the ICON text below as prompt, word for word, without rewriting, shortening or completing it. Print only the full output_hint of the result: it contains the path of the saved png file.",
+		"Step 2: run this single command, after replacing ICON_PNG by this path: " . $convert,
+		"Then answer only \"done\".",
+		"ICON: Square 1:1 format. A simple generic icon depicting a software project named \"" . $module["name"] . "\" which description is: " . $module["description"] . " Flat solid pure black shapes on a plain pure white background, no gray, no gradient, no shadow, no frame. No text, no letters. The icon is centered and fills most of the image.",
+	]);
 	$command = "codex exec --cd " . __DIR__ . " --sandbox workspace-write --json " . escapeshellarg($prompt);
 	printf("Generating icon: %s\n", $module["name"]);
 	generateCodex($command);
@@ -522,11 +537,11 @@ function generateImage($data, $kind) {
 }
 
 function generateImages($data) {
-	generateImagesCodex($data);
+	generateImagesCodex2($data);
 }
 
 function generateIcon($module, $fullPathIcon) {
-	generateIconCodex($module, $fullPathIcon);
+	generateIconCodex2($module, $fullPathIcon);
 }
 
 function store($p, $o) {
