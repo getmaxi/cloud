@@ -323,8 +323,9 @@ EOF
 			printf "\r\033[K${COUNT}/${TOTAL}: ${MODULE}"
 			COUNT=$((COUNT + 1))
 			NAME=${MODULE}-$(jq -r --arg m ${MODULE} '.[$m].version' ${ROOTFS}/usr/local/modules/_core_/web/assets/modulesmeta.json)
-			dd if=${DOWNLOADS}/${NAME}.img of=${ROOTLOOP}/fs/img/${NAME}.img bs=16M oflag=direct,sync
+			dd if=${DOWNLOADS}/${NAME}.img of=${ROOTLOOP}/fs/img/${NAME}.img bs=16M oflag=direct,sync 2> /dev/null
 		done;
+		echo
 		umount ${ROOTFS}
 		umount  /tmp/_mnt_img
 		rmdir /tmp/_mnt_img

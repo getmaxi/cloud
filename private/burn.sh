@@ -72,8 +72,7 @@ if [ $FULL = 1 ]; then
 	if [ $QUICK = 1 ]; then
 		LIST="limesurvey ollama openwebui searxng stirlingpdf umami"
 	else
-		LIST=`ls ${DOWNLOADS}/*.img`
-		LIST=`printf '%s\n' $LIST | sed 's|.*/||; s/-.*//'`
+		LIST=$(ls "${DOWNLOADS}"/*.img | sed 's|.*/||; s|-.*\.img$||' | tr '\n' ' ')
 	fi
 	echo "Copying: ${LIST}"
 	COUNT=1
@@ -84,6 +83,7 @@ if [ $FULL = 1 ]; then
 		NAME=`cd ${DOWNLOADS} && ls ${MODULE}*`
 		dd if=${DOWNLOADS}/${NAME} of=/tmp/2/fs/img/${NAME} bs=16M oflag=direct,sync 2> /dev/null
 	done
+	echo
 	sync
 	umount ${DISK}* || umount ${DISK}*
 fi
