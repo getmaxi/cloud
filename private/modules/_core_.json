@@ -7,7 +7,7 @@
 	"installMethod": "install",
 	"web": true,
 	"database": "",
-	"github": "maxi-cloud-labs/free",
+	"github": "getmaxi/cloud",
 	"description": "A central dashboard for configuring and managing your personal cloud and self-hosted applications.",
 	"hero": "a tiny glowing cloud floating above a Raspberry Pi board like a captured star, tethered by a thin light beam. heroic, intimate, sovereign",
 	"keywords": [
