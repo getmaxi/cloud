@@ -950,7 +950,8 @@ export const auth = betterAuth({
 	baseURL: "http://localhost:" + port + "/auth",
 	trustedOrigins: async () => getTrustedOrigins(),
 	database: new Database(databasePath),
-	emailAndPassword: { enabled:true, autoSignIn:false },
+	// Same minimum as the setup and login pages (better-auth default is 8)
+	emailAndPassword: { enabled:true, autoSignIn:false, minPasswordLength:6 },
 	advanced: { disableOriginCheck: process.env.PRODUCTION !== "true", disableCSRFCheck: process.env.PRODUCTION !== "true" },
 	user: {
 		deleteUser: {
